@@ -1,0 +1,42 @@
+name: Daily refresh
+
+on:
+  schedule:
+    - cron: "31 21 * * *"   # 4:31 PM New York standard time (5:31 PM in summer time)
+    - cron: "31 23 * * *"   # second pass, picks up closes that posted late
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install yfinance==0.2.* pandas
+      - name: Rebuild page and widget feed from Yahoo closes
+        run: python scripts/yahoo_update.py data
+      - name: Save updated data
+        run: |
+          git config user.name "top100-bot"
+          git config user.email "top100-bot@users.noreply.github.com"
+          git add data/data.json
+          git diff --cached --quiet || git commit -m "Data for $(date -u +%F)"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: data/site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      - run: cat data/site/report.txt >> "$GITHUB_STEP_SUMMARY"
