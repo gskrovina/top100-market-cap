@@ -9,6 +9,10 @@ on:
     - cron: "40 22 * * *"
     - cron: "10 0 * * *"
     - cron: "10 2 * * *"
+  # A push to any other branch runs a dry run: build and report from live sources,
+  # no commit, no publish. This checks a change before it reaches main.
+  push:
+    branches-ignore: [main]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -22,7 +26,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: refresh
+  group: refresh-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -50,7 +54,7 @@ jobs:
             { echo '```'; cat data/site/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Save updated data and feed
-        if: ${{ !inputs.dry_run }}
+        if: ${{ github.event_name != 'push' && !inputs.dry_run }}
         run: |
           git config user.name "top100-bot"
           git config user.email "top100-bot@users.noreply.github.com"
@@ -60,13 +64,13 @@ jobs:
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q && exit 0; sleep 10; done
           exit 1
       - uses: actions/configure-pages@v5
-        if: ${{ !inputs.dry_run }}
+        if: ${{ github.event_name != 'push' && !inputs.dry_run }}
       - uses: actions/upload-pages-artifact@v3
-        if: ${{ !inputs.dry_run }}
+        if: ${{ github.event_name != 'push' && !inputs.dry_run }}
         with:
           path: data/site
       - id: deploy
-        if: ${{ !inputs.dry_run }}
+        if: ${{ github.event_name != 'push' && !inputs.dry_run }}
         uses: actions/deploy-pages@v4
       - name: Coverage check
         # Fails the run (and GitHub emails the repo owner) when too few names are current.
