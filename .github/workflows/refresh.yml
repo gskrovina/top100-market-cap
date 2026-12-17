@@ -46,6 +46,7 @@ jobs:
       - name: Rebuild page and widget feed
         env:
           PYTHONWARNINGS: ignore
+          REFRESH_SKIP: yahoo,yahoo2,yfinance
         run: python scripts/refresh.py data
       - name: Run report
         if: always()
