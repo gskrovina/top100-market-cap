@@ -11,7 +11,7 @@ Order of sources for a symbol:
   4. Stooq daily CSV (independent provider; covers US, Germany, UK, Japan, Hong Kong)
   5. CoinGecko (crypto only)
 """
-import csv, datetime as dt, io, json, time
+import csv, datetime as dt, io, json, os, time
 from zoneinfo import ZoneInfo
 
 try:  # curl_cffi comes with yfinance and looks like a browser to Yahoo
@@ -174,6 +174,9 @@ SOURCES = [
     ("coingecko", coingecko),
 ]
 
+# REFRESH_SKIP=yahoo,yahoo2 drops sources by name, to rehearse an outage.
+_skip = {x.strip() for x in os.environ.get("REFRESH_SKIP", "").split(",") if x.strip()}
+SOURCES = [x for x in SOURCES if x[0] not in _skip]
 
 # A source that returns nothing for this many symbols in a row is treated as down for
 # the rest of the run, so an outage costs seconds, not an hour of retries.
