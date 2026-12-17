@@ -30,7 +30,7 @@ SYM = {"GOLD": "GC=F", "SILVER": "SI=F", "PLAT": "PL=F", "BTC": "BTC-USD"}
 FX = {".SR": "SAR", ".SS": "CNY", ".SZ": "CNY", ".HK": "HKD", ".SW": "CHF", ".PA": "EUR", ".DE": "EUR",
       ".MC": "EUR", ".AS": "EUR", ".MI": "EUR", ".NS": "INR", ".AX": "AUD", ".AE": "AED", ".KS": "KRW",
       ".T": "JPY", ".L": "GBP", ".TO": "CAD", ".TW": "TWD", ".CO": "DKK", ".ST": "SEK"}
-FAMILY = {"yahoo": "yahoo", "yahoo2": "yahoo", "yfinance": "yahoo", "stooq": "stooq", "coingecko": "coingecko"}
+FAMILY = {"yahoo": "yahoo", "yahoo2": "yahoo", "yfinance": "yahoo", "nasdaq": "nasdaq", "coingecko": "coingecko", "frankfurter": "frankfurter"}
 BIG_MOVE = 0.25
 MIN_UPDATED = 60
 COVERAGE_TARGET = 95
@@ -186,7 +186,7 @@ def main(sources=None, now=None):
         r["d1"] = None
     d30ref = snap - dt.timedelta(days=30)
     D.setdefault("meta", {}).update({"snap": snap.isoformat(), "read": now.date().isoformat(), "d30ref": d30ref.isoformat(),
-                                     "source": "Yahoo Finance, with Stooq and CoinGecko as fallbacks"})
+                                     "source": "Yahoo Finance, with Nasdaq and CoinGecko as fallbacks"})
     D["meta"].setdefault("home", "https://gskrovina.github.io/top100-market-cap/")
     note = title = lst = ""
     if stale:

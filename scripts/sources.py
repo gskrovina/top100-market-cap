@@ -8,8 +8,9 @@ Order of sources for a symbol:
   1. Yahoo chart API on query1.finance.yahoo.com
   2. Yahoo chart API on query2.finance.yahoo.com (separate host, same data)
   3. yfinance library (its own cookie and crumb handling)
-  4. Stooq daily CSV (independent provider; covers US, Germany, UK, Japan, Hong Kong)
+  4. Nasdaq quote API (independent provider; US listings, ADRs and ETFs)
   5. CoinGecko (crypto only)
+  6. Frankfurter ECB rates (exchange rates only; fixed rates for SAR and AED)
 """
 import csv, datetime as dt, io, json, os, time
 from zoneinfo import ZoneInfo
@@ -114,37 +115,58 @@ def yfinance_hist(sym, days=400):
         return []
 
 
-STOOQ_SFX = {"": ".us", ".DE": ".de", ".L": ".uk", ".T": ".jp", ".HK": ".hk"}
-STOOQ_SPECIAL = {"GC=F": "gc.f", "SI=F": "si.f", "PL=F": "pl.f", "BTC-USD": "btcusd"}
-
-
-def stooq_symbol(sym):
-    if sym in STOOQ_SPECIAL:
-        return STOOQ_SPECIAL[sym]
-    if sym.endswith("USD=X"):
-        return sym[:3].lower() + "usd"
-    s = suffix(sym)
-    if s not in STOOQ_SFX:
+def nasdaq_symbol(sym):
+    """Nasdaq's quote API covers US listings (stocks, ADRs, ETFs). None for anything else."""
+    if suffix(sym) != "" or not sym.replace("-", "").isalnum():
         return None
-    base = sym[: len(sym) - len(s)] if s else sym
-    if s == ".HK":
-        base = base.lstrip("0")
-    return (base + STOOQ_SFX[s]).lower()
+    return sym.replace("-", ".")
 
 
-def stooq_daily(sym, days=400):
-    ss = stooq_symbol(sym)
-    if not ss:
+def nasdaq_daily(sym, days=400):
+    ns = nasdaq_symbol(sym)
+    if not ns:
         return []
-    start = (dt.date.today() - dt.timedelta(days=days + 40)).strftime("%Y%m%d")
-    body = _get(f"https://stooq.com/q/d/l/?s={ss}&i=d&d1={start}")
-    if not body or not body.startswith("Date"):
+    start = (dt.date.today() - dt.timedelta(days=days + 40)).isoformat()
+    for ac in ("stocks", "etf"):
+        body = _get(f"https://api.nasdaq.com/api/quote/{ns}/historical?assetclass={ac}&fromdate={start}&limit=9999", tries=2)
+        try:
+            rows = json.loads(body)["data"]["tradesTable"]["rows"] if body else None
+        except Exception:
+            rows = None
+        if rows:
+            try:
+                pairs = [(dt.datetime.strptime(r["date"], "%m/%d/%Y").date(),
+                          float(r["close"].replace("$", "").replace(",", ""))) for r in rows]
+                return _clean(pairs)[-days:]
+            except Exception:
+                return []
+    return []
+
+
+PEGGED = {"SAR": 1 / 3.75, "AED": 1 / 3.6725}
+
+
+def frankfurter_fx(sym, days=400):
+    """ECB reference rates via frankfurter.app, for XXXUSD=X symbols. Pegged Gulf
+    currencies use their fixed rate when nothing else answers."""
+    if not sym.endswith("USD=X"):
         return []
+    cur = sym[:3]
+    start = (dt.date.today() - dt.timedelta(days=days + 40)).isoformat()
+    body = _get(f"https://api.frankfurter.app/{start}..?from={cur}&to=USD", tries=2)
     try:
-        rows = csv.DictReader(io.StringIO(body))
-        return _clean([(dt.date.fromisoformat(r["Date"]), float(r["Close"])) for r in rows if r.get("Close")])[-days:]
+        rates = json.loads(body)["rates"] if body else {}
+        out = _clean([(dt.date.fromisoformat(d), v["USD"]) for d, v in rates.items()])
+        if out:
+            return out[-days:]
     except Exception:
-        return []
+        pass
+    if cur in PEGGED:
+        d, end, out = dt.date.today() - dt.timedelta(days=days), dt.date.today(), []
+        while d <= end:
+            out.append((d, PEGGED[cur])); d += dt.timedelta(days=1)
+        return out
+    return []
 
 
 COINGECKO = {"BTC-USD": "bitcoin", "ETH-USD": "ethereum"}
@@ -170,8 +192,9 @@ SOURCES = [
     ("yahoo", lambda s: yahoo_chart(s, "query1")),
     ("yahoo2", lambda s: yahoo_chart(s, "query2")),
     ("yfinance", yfinance_hist),
-    ("stooq", stooq_daily),
+    ("nasdaq", nasdaq_daily),
     ("coingecko", coingecko),
+    ("frankfurter", frankfurter_fx),
 ]
 
 # REFRESH_SKIP=yahoo,yahoo2 drops sources by name, to rehearse an outage.
@@ -198,7 +221,7 @@ def fetch(sym, sources=None, now=None, want=None):
         tried.append((name, ser[-1][0] if ser else None))
         if raw:
             _misses[name] = 0
-        elif not (name == "coingecko" or (name == "stooq" and not stooq_symbol(sym))):
+        elif not (name in ("coingecko", "frankfurter") or (name == "nasdaq" and not nasdaq_symbol(sym))):
             _misses[name] = _misses.get(name, 0) + 1
         if len(ser) < 2:
             continue

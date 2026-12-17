@@ -62,17 +62,17 @@ def test_all_sources_up(tmp_path):
 
 def test_yahoo_down_falls_back(tmp_path):
     down = lambda s: []
-    d, cov, rep = run(tmp_path, [("yahoo", down), ("yahoo2", down), ("stooq", src(dt.date(2026, 12, 22)))])
-    assert cov["sources"].get("stooq", 0) > 90, rep
+    d, cov, rep = run(tmp_path, [("yahoo", down), ("yahoo2", down), ("nasdaq", src(dt.date(2026, 12, 22)))])
+    assert cov["sources"].get("nasdaq", 0) > 90, rep
     assert "yahoo down" in rep or cov["pct"] >= 99
 
 
 def test_partial_source_filled_by_next(tmp_path):
     srcs = [("yahoo", src(dt.date(2026, 12, 22), skip=(".PA", ".DE", "IHC.AE"))),
-            ("stooq", src(dt.date(2026, 12, 22)))]
+            ("nasdaq", src(dt.date(2026, 12, 22)))]
     d, cov, rep = run(tmp_path, srcs)
     assert cov["pct"] == 100, rep
-    assert cov["sources"]["stooq"] >= 4
+    assert cov["sources"]["nasdaq"] >= 4
 
 
 def test_open_session_bar_is_ignored(tmp_path):
@@ -92,7 +92,7 @@ def test_unconfirmed_big_move_rejected(tmp_path):
 
 
 def test_confirmed_big_move_accepted(tmp_path):
-    srcs = [("yahoo", src(dt.date(2026, 12, 22), jump="AAPL")), ("stooq", src(dt.date(2026, 12, 22), jump="AAPL"))]
+    srcs = [("yahoo", src(dt.date(2026, 12, 22), jump="AAPL")), ("nasdaq", src(dt.date(2026, 12, 22), jump="AAPL"))]
     d, cov, rep = run(tmp_path, srcs)
     assert "confirmed AAPL" in rep
 
@@ -101,7 +101,7 @@ def test_breaker_stops_retrying_dead_source(tmp_path):
     calls = []
     def dead(sym):
         calls.append(sym); return []
-    run(tmp_path, [("yahoo", dead), ("stooq", src(dt.date(2026, 12, 22)))])
+    run(tmp_path, [("yahoo", dead), ("nasdaq", src(dt.date(2026, 12, 22)))])
     assert len(calls) <= S.BREAKER + 1
 
 
@@ -118,10 +118,9 @@ def test_rerun_same_day_is_stable(tmp_path):
     assert all(abs(a[t] - b[t]) <= 1 for t in a)
 
 
-def test_stooq_symbols():
-    assert S.stooq_symbol("AAPL") == "aapl.us"
-    assert S.stooq_symbol("BRK-B") == "brk-b.us"
-    assert S.stooq_symbol("0941.HK") == "941.hk"
-    assert S.stooq_symbol("SIE.DE") == "sie.de"
-    assert S.stooq_symbol("EURUSD=X") == "eurusd"
-    assert S.stooq_symbol("OR.PA") is None
+def test_nasdaq_symbols():
+    assert S.nasdaq_symbol("AAPL") == "AAPL"
+    assert S.nasdaq_symbol("BRK-B") == "BRK.B"
+    assert S.nasdaq_symbol("SIE.DE") is None
+    assert S.nasdaq_symbol("GC=F") is None
+    assert S.nasdaq_symbol("BTC-USD") is None
