@@ -2,9 +2,23 @@ name: Daily refresh
 
 on:
   schedule:
-    - cron: "31 21 * * *"   # 4:31 PM New York standard time (5:31 PM in summer time)
-    - cron: "31 23 * * *"   # second pass, picks up closes that posted late
+    # GitHub often starts scheduled runs late, and sometimes skips one. Four passes each
+    # evening make one missed or late start harmless. Every pass is safe to repeat: it only
+    # moves a name forward when a source has a newer closed session.
+    - cron: "40 21 * * *"   # 4:40 PM New York standard time
+    - cron: "40 22 * * *"
+    - cron: "10 0 * * *"
+    - cron: "10 2 * * *"
+  # A push to any other branch runs a dry run: build and report from live sources,
+  # no commit, no publish. This checks a change before it reaches main.
+  push:
+    branches-ignore: [main]
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and report only; do not commit or publish"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -12,31 +26,59 @@ permissions:
   id-token: write
 
 concurrency:
-  group: refresh
+  group: refresh-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install yfinance==0.2.* pandas
-      - name: Rebuild page and widget feed from Yahoo closes
-        run: python scripts/yahoo_update.py data
-      - name: Save updated data
+      - name: Install
+        run: |
+          for i in 1 2 3; do pip install -q "yfinance>=0.2.54,<0.3" pandas pytest && break; sleep 20; done
+      - name: Offline tests
+        run: python -m pytest -q tests
+      - name: Rebuild page and widget feed
+        env:
+          PYTHONWARNINGS: ignore
+        run: python scripts/refresh.py data
+      - name: Run report
+        if: always()
+        run: |
+          if [ -f data/site/report.txt ]; then
+            { echo '```'; cat data/site/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Save updated data and feed
+        if: ${{ github.event_name != 'push' && !inputs.dry_run }}
         run: |
           git config user.name "top100-bot"
           git config user.email "top100-bot@users.noreply.github.com"
-          git add data/data.json
-          git diff --cached --quiet || git commit -m "Data for $(date -u +%F)"
-          git push
+          git add data/data.json data/site
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Data for close $(python -c 'import json;print(json.load(open("data/site/coverage.json"))["close"])')"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q && exit 0; sleep 10; done
+          exit 1
       - uses: actions/configure-pages@v5
+        if: ${{ github.event_name != 'push' && !inputs.dry_run }}
       - uses: actions/upload-pages-artifact@v3
+        if: ${{ github.event_name != 'push' && !inputs.dry_run }}
         with:
           path: data/site
       - id: deploy
+        if: ${{ github.event_name != 'push' && !inputs.dry_run }}
         uses: actions/deploy-pages@v4
-      - run: cat data/site/report.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Coverage check
+        # Fails the run (and GitHub emails the repo owner) when too few names are current.
+        run: |
+          python - <<'PY'
+          import json, sys
+          c = json.load(open("data/site/coverage.json"))
+          print(f"{c['fresh']} of {c['total']} current ({c['pct']}%), target {c['target']}%")
+          if c["stale"]: print("older close:", ", ".join(c["stale"]))
+          sys.exit(0 if c["pct"] >= c["target"] else 1)
+          PY
