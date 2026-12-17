@@ -1,0 +1,127 @@
+"""Offline tests for the refresh: fake sources, no network.  Run: python -m pytest tests"""
+import datetime as dt, importlib, json, os, random, shutil, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import sources as S
+
+# Tuesday Dec 22 2026, 23:00 UTC: every market has closed that day
+NOW = dt.datetime(2026, 12, 22, 23, 0, tzinfo=dt.timezone.utc)
+
+
+def walk(sym, end, n=420, seed=None):
+    rnd = random.Random(seed or sym)
+    v, out, d = 100.0, [], end - dt.timedelta(days=n)
+    while d <= end:
+        if d.weekday() < 5 or sym.endswith("-USD"):
+            v *= 1 + rnd.uniform(-0.02, 0.02)
+            out.append((d, round(v, 4)))
+        d += dt.timedelta(days=1)
+    return out
+
+
+def src(end, skip=(), jump=None):
+    def fn(sym):
+        if any(sym.endswith(x) or sym == x for x in skip):
+            return []
+        ser = walk(sym, end)
+        if jump and sym == jump:
+            ser[-1] = (ser[-1][0], ser[-1][1] * 3)
+        return ser
+    return fn
+
+
+def run(tmp, sources, now=NOW, data=None):
+    d = tmp / "d"
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir()
+    shutil.copy(os.path.join(ROOT, "data", "template.html"), d)
+    D = json.load(open(data or os.path.join(ROOT, "data", "data.json")))
+    if not data:  # fake prices start fresh: no stored close to chain from
+        for r in D["rows"]:
+            r.pop("pl", None); r.pop("src", None); r.pop("fxl", None)
+            if r.get("pd", "") > "2026-12-18":
+                r["pd"] = "2026-12-18"
+    json.dump(D, open(d / "data.json", "w"))
+    sys.argv = ["refresh.py", str(d)]
+    S._misses.clear()
+    import refresh
+    importlib.reload(refresh)
+    refresh.main(sources=sources, now=now)
+    return d, json.load(open(d / "site" / "coverage.json")), open(d / "site" / "report.txt").read()
+
+
+def test_all_sources_up(tmp_path):
+    d, cov, rep = run(tmp_path, [("yahoo", src(dt.date(2026, 12, 22)))])
+    assert cov["close"] == "2026-12-22"
+    assert cov["pct"] >= 99, rep
+    html = open(d / "site" / "index.html").read()
+    assert "{{" not in html and "@@D@@" not in html
+
+
+def test_yahoo_down_falls_back(tmp_path):
+    down = lambda s: []
+    d, cov, rep = run(tmp_path, [("yahoo", down), ("yahoo2", down), ("stooq", src(dt.date(2026, 12, 22)))])
+    assert cov["sources"].get("stooq", 0) > 90, rep
+    assert "yahoo down" in rep or cov["pct"] >= 99
+
+
+def test_partial_source_filled_by_next(tmp_path):
+    srcs = [("yahoo", src(dt.date(2026, 12, 22), skip=(".PA", ".DE", "IHC.AE"))),
+            ("stooq", src(dt.date(2026, 12, 22)))]
+    d, cov, rep = run(tmp_path, srcs)
+    assert cov["pct"] == 100, rep
+    assert cov["sources"]["stooq"] >= 4
+
+
+def test_open_session_bar_is_ignored(tmp_path):
+    # 15:00 UTC Dec 22 = 10:00 New York, Europe has not closed either
+    now = dt.datetime(2026, 12, 22, 15, 0, tzinfo=dt.timezone.utc)
+    d, cov, rep = run(tmp_path, [("yahoo", src(dt.date(2026, 12, 22)))], now=now)
+    rows = {r["t"]: r for r in json.load(open(d / "data.json"))["rows"]}
+    assert rows["AAPL"]["pd"] == "2026-12-21"
+    assert rows["OR.PA"]["pd"] == "2026-12-21"
+    assert rows["005930.KS"]["pd"] == "2026-12-22"  # Seoul closed hours ago
+    assert cov["close"] == "2026-12-21"
+
+
+def test_unconfirmed_big_move_rejected(tmp_path):
+    d, cov, rep = run(tmp_path, [("yahoo", src(dt.date(2026, 12, 22), jump="AAPL"))])
+    assert "rejected AAPL" in rep
+
+
+def test_confirmed_big_move_accepted(tmp_path):
+    srcs = [("yahoo", src(dt.date(2026, 12, 22), jump="AAPL")), ("stooq", src(dt.date(2026, 12, 22), jump="AAPL"))]
+    d, cov, rep = run(tmp_path, srcs)
+    assert "confirmed AAPL" in rep
+
+
+def test_breaker_stops_retrying_dead_source(tmp_path):
+    calls = []
+    def dead(sym):
+        calls.append(sym); return []
+    run(tmp_path, [("yahoo", dead), ("stooq", src(dt.date(2026, 12, 22)))])
+    assert len(calls) <= S.BREAKER + 1
+
+
+def test_rerun_same_day_is_stable(tmp_path):
+    srcs = [("yahoo", src(dt.date(2026, 12, 22)))]
+    d, cov, rep = run(tmp_path, srcs)
+    first = json.load(open(d / "data.json"))
+    keep = tmp_path / "first.json"
+    json.dump(first, open(keep, "w"))
+    d2, cov2, rep2 = run(tmp_path, srcs, data=str(keep))
+    second = json.load(open(d2 / "data.json"))
+    a = {r["t"]: r["m"] for r in first["rows"]}
+    b = {r["t"]: r["m"] for r in second["rows"]}
+    assert all(abs(a[t] - b[t]) <= 1 for t in a)
+
+
+def test_stooq_symbols():
+    assert S.stooq_symbol("AAPL") == "aapl.us"
+    assert S.stooq_symbol("BRK-B") == "brk-b.us"
+    assert S.stooq_symbol("0941.HK") == "941.hk"
+    assert S.stooq_symbol("SIE.DE") == "sie.de"
+    assert S.stooq_symbol("EURUSD=X") == "eurusd"
+    assert S.stooq_symbol("OR.PA") is None
