@@ -12,6 +12,8 @@ on:
     - cron: "0 17 * * *"
     - cron: "0 19 * * *"
   workflow_dispatch:
+  push:
+    branches: [claude/project-thread-a0x8uf-clocktest]
 
 permissions:
   actions: write
@@ -31,4 +33,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: python3 scripts/clock.py 340
+        run: |
+          python3 scripts/clock.py 340 --dry | head -5
+          gh workflow run refresh.yml --ref claude/project-thread-a0x8uf-clocktest -f mode=intraday
