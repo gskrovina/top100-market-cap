@@ -1,5 +1,13 @@
 name: Daily refresh
 
+# Two modes:
+# - close (default): after the US close. Saves closes to data/data.json, commits the built
+#   site, deploys Pages. An outside timer starts it at 4:31 PM New York time; the
+#   schedule below is a backup because GitHub often starts scheduled runs hours late.
+# - intraday: every 15 minutes in US market hours, started by the outside timer with
+#   inputs.mode = intraday. Builds from live prices and deploys Pages only. It commits
+#   nothing, so the saved closes and the Claude artifact copy stay on the last close.
+
 on:
   schedule:
     # GitHub often starts scheduled runs late, and sometimes skips one. Four passes each
@@ -15,6 +23,11 @@ on:
     branches-ignore: [main]
   workflow_dispatch:
     inputs:
+      mode:
+        description: "close or intraday"
+        type: choice
+        options: [close, intraday]
+        default: close
       dry_run:
         description: "Build and report only; do not commit or publish"
         type: boolean
@@ -26,7 +39,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: refresh-${{ github.ref }}
+  group: refresh-${{ github.ref }}-${{ inputs.mode || 'close' }}
   cancel-in-progress: false
 
 jobs:
@@ -43,12 +56,25 @@ jobs:
           for i in 1 2 3; do pip install -q "yfinance>=0.2.54,<0.3" pandas pytest && break; sleep 20; done
       - name: Offline tests
         run: python -m pytest -q tests
+      - name: Market hours check
+        id: hours
+        if: ${{ inputs.mode == 'intraday' }}
+        # A late-starting intraday run after the close must not replace the close page.
+        run: |
+          python - >> "$GITHUB_OUTPUT" <<'PY'
+          import datetime as dt, zoneinfo
+          t = dt.datetime.now(zoneinfo.ZoneInfo("America/New_York"))
+          open_ = t.weekday() < 5 and (9, 30) <= (t.hour, t.minute) < (16, 20)
+          print("skip=" + ("false" if open_ else "true"))
+          PY
       - name: Rebuild page and widget feed
+        if: ${{ steps.hours.outputs.skip != 'true' }}
         env:
           PYTHONWARNINGS: ignore
-        run: python scripts/refresh.py data
+        run: python scripts/refresh.py data ${{ inputs.mode == 'intraday' && '--intraday' || '' }}
       - name: Publish gate
         id: gate
+        if: ${{ steps.hours.outputs.skip != 'true' }}
         # Below half the top 100 current, keep the last published page and data.
         run: |
           python -c "import json;c=json.load(open('data/site/coverage.json'));print('ok=' + ('true' if c['pct'] >= 50 else 'false'))" >> "$GITHUB_OUTPUT"
@@ -59,7 +85,7 @@ jobs:
             { echo '```'; cat data/site/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Save updated data and feed
-        if: ${{ github.event_name != 'push' && !inputs.dry_run && steps.gate.outputs.ok == 'true' }}
+        if: ${{ github.event_name != 'push' && !inputs.dry_run && steps.gate.outputs.ok == 'true' && inputs.mode != 'intraday' }}
         run: |
           git config user.name "top100-bot"
           git config user.email "top100-bot@users.noreply.github.com"
@@ -79,6 +105,8 @@ jobs:
         uses: actions/deploy-pages@v4
       - name: Coverage check
         # Fails the run (and GitHub emails the repo owner) when too few names are current.
+        # Close runs only, so a bad morning does not send 26 emails.
+        if: ${{ inputs.mode != 'intraday' }}
         run: |
           python - <<'PY'
           import json, sys

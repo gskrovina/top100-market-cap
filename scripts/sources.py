@@ -52,9 +52,13 @@ def suffix(sym):
     return ""
 
 
+# Intraday mode (refresh.py --intraday) keeps today's open-session bar as a live price.
+LIVE = False
+
+
 def closed_only(ser, sym, now=None):
     """Drop a last bar whose session has not closed yet, and any bar dated in the future."""
-    if not ser:
+    if not ser or LIVE:
         return ser
     now = now or dt.datetime.now(dt.timezone.utc)
     tz, (hh, mm) = EXCH[suffix(sym)]

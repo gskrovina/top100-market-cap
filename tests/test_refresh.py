@@ -137,3 +137,31 @@ def test_yahoo_meta_adds_missing_latest_session(monkeypatch):
     monkeypatch.setattr(S, "_get", lambda url, **k: _j.dumps(body))
     ser = S.yahoo_chart("AAPL")
     assert ser[-1] == (dt.date(2026, 12, 17), 110.0)
+
+
+
+def test_intraday_uses_live_bar_and_keeps_saved_closes(tmp_path):
+    now = dt.datetime(2026, 12, 22, 17, 0, tzinfo=dt.timezone.utc)  # noon in New York
+    d = tmp_path / "d"
+    d.mkdir()
+    shutil.copy(os.path.join(ROOT, "data", "template.html"), d)
+    D = json.load(open(os.path.join(ROOT, "data", "data.json")))
+    for r in D["rows"]:
+        r.pop("pl", None); r.pop("src", None); r.pop("fxl", None)
+        r["pd"] = min(r.get("pd") or "2026-12-18", "2026-12-18")
+    json.dump(D, open(d / "data.json", "w"))
+    before = open(d / "data.json").read()
+    argv = sys.argv
+    try:
+        sys.argv = ["refresh.py", str(d), "--intraday"]
+        S._misses.clear()
+        import refresh
+        importlib.reload(refresh)
+        refresh.main(sources=[("yahoo", src(dt.date(2026, 12, 22)))], now=now)
+    finally:
+        sys.argv = argv
+        S.LIVE = False
+    assert open(d / "data.json").read() == before
+    cov = json.load(open(d / "site" / "coverage.json"))
+    assert cov["mode"] == "intraday" and cov["close"] == "2026-12-22"
+    assert "12:00 PM ET" in open(d / "site" / "index.html").read()

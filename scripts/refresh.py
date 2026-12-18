@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild the Top 100 page and the widget feed from daily closes.
 
-Usage: python scripts/refresh.py DIR
+Usage: python scripts/refresh.py DIR [--intraday]
   DIR holds data.json and template.html. The script rewrites data.json and writes
   DIR/site/index.html, DIR/site/widget-data.json, DIR/site/report.txt and
   DIR/site/coverage.json.
@@ -15,6 +15,8 @@ Rules:
   close on the held date. Mixing two providers' price levels never moves a figure.
 - A move above 25% needs a second source family to agree within 2% before it is used.
 - A name with no fresh close keeps its older values and date, and the page names it.
+- --intraday builds the page from live prices during market hours. It reads the saved
+  closes but never writes data.json, so the evening close run stays the record.
 """
 import json, os, sys, datetime as dt
 from collections import Counter
@@ -22,7 +24,10 @@ from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sources as S
 
-DIR = sys.argv[1] if len(sys.argv) > 1 else "."
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+DIR = ARGS[0] if ARGS else "."
+INTRADAY = "--intraday" in sys.argv[1:]
+ET = __import__("zoneinfo").ZoneInfo("America/New_York")
 SITE = os.path.join(DIR, "site")
 MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -76,6 +81,10 @@ def main(sources=None, now=None):
     os.makedirs(SITE, exist_ok=True)
     now = now or dt.datetime.now(dt.timezone.utc)
     srcs = S.SOURCES if sources is None else sources
+    S.LIVE = INTRADAY
+    if INTRADAY and sources is None:
+        # live prices come from Yahoo only; the other sources publish closes
+        srcs = [x for x in srcs if FAMILY[x[0]] == "yahoo"]
     syms = {r["t"]: SYM.get(r["t"], r["t"]) for r in D["rows"]}
     curs = sorted({cur_of(t) for t in syms} - {"USD"})
     fx = {}
@@ -194,8 +203,17 @@ def main(sources=None, now=None):
         note = f" · {len(stale)} {'name' if len(stale) == 1 else 'names'} older"
         title = "Still on an older close: " + names
         lst = f" {len(stale)} {'name keeps' if len(stale) == 1 else 'names keep'} an older close because no source had a new close: " + names + "."
+    if INTRADAY:
+        t = now.astimezone(ET)
+        clock = t.strftime("%I:%M %p").lstrip("0") + " ET"
+        tpl = (tpl.replace("Prices are the close on {{SNAPFULL}}", "Prices are intraday, read at {{SNAPFULL}}")
+                  .replace("at the {{SNAPLONG}} close", "at {{SNAPLONG}} prices"))
     html = tpl.replace("@@D@@", json.dumps(D, separators=(",", ":"), ensure_ascii=False))
-    for k, v in {"SNAPLONG": long(snap), "SNAPSHORT": short(snap), "SNAPFULL": full(snap), "READ": long(now.date()),
+    labels = {"SNAPLONG": long(snap), "SNAPSHORT": short(snap), "SNAPFULL": full(snap)}
+    if INTRADAY:
+        labels = {"SNAPLONG": f"{short(snap)}, {clock}", "SNAPSHORT": f"{short(snap)} {clock}",
+                  "SNAPFULL": f"{clock} on {full(snap)}"}
+    for k, v in {**labels, "READ": long(now.date()),
                  "D30REF": short(d30ref), "STALENOTE": note, "STALETITLE": title.replace('"', "'"), "STALELIST": lst}.items():
         html = html.replace("{{" + k + "}}", v)
     open(os.path.join(SITE, "index.html"), "w", encoding="utf-8").write(html)
@@ -219,9 +237,10 @@ def main(sources=None, now=None):
                   "url": "https://finance.yahoo.com/quote/" + syms[r["t"]]} for r in co[:10]],
          "board": D.get("meta", {}).get("home", "")}
     json.dump(w, open(os.path.join(SITE, "widget-data.json"), "w"), indent=1)
-    json.dump(D, open(os.path.join(DIR, "data.json"), "w"), separators=(",", ":"))
+    if not INTRADAY:
+        json.dump(D, open(os.path.join(DIR, "data.json"), "w"), separators=(",", ":"))
     stale_t = {r["t"] for r in stale}
-    cov = {"close": snap.isoformat(), "at": w["at"], "total": len(co), "fresh": sum(1 for r in co if r["t"] not in stale_t),
+    cov = {"close": snap.isoformat(), "at": w["at"], "mode": "intraday" if INTRADAY else "close", "total": len(co), "fresh": sum(1 for r in co if r["t"] not in stale_t),
            "stale": [r["n"] for r in co if r["t"] in stale_t], "updated": len(done), "rows": len(D["rows"]),
            "sources": dict(used), "target": COVERAGE_TARGET}
     cov["pct"] = round(cov["fresh"] / cov["total"] * 100, 1) if cov["total"] else 0.0
