@@ -1,8 +1,8 @@
-close 2026-12-16, read 2026-12-18T01:44+00:00
+close 2026-12-17, read 2026-12-18T05:10+00:00
 updated 110 of 111
-sources: yahoo 109, coingecko 1
-coverage: 21 of 100 top-100 companies current (21.0%, target 95%)
+sources: yahoo 96, nasdaq 13, coingecko 1
+coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
 not re-read this run but still current: 0
-older close kept: 86: Apple, Alphabet (Google), Microsoft, NVIDIA, Amazon, SpaceX, Anthropic, Meta Platforms, TSMC, Broadcom, Tesla, Berkshire Hathaway, Eli Lilly, Vanguard S&P 500 ETF, Walmart, Micron Technology, Visa, JPMorgan Chase, AMD, SPDR S&P 500 ETF, Vanguard Total Stock Market ETF, Johnson & Johnson, Exxon Mobil, Mastercard, ASML, AbbVie, Cisco, Costco, Invesco QQQ Trust, Palantir, Coca-Cola, Procter & Gamble, Chevron, Palo Alto Networks, Oracle, Merck, General Electric, Home Depot, Bank of America, UnitedHealth, Intel, Novartis, Philip Morris International, AstraZeneca, RTX, Thermo Fisher Scientific, Arista Networks, HSBC, IBM, Amgen, Morgan Stanley, Shell, Texas Instruments, Caterpillar, Netflix, Royal Bank of Canada, CrowdStrike, Applied Materials, Toyota, Lam Research, Goldman Sachs, Linde, SAP, Wells Fargo, Shopify, Walt Disney, Vanguard FTSE Developed Markets ETF, Alibaba, Mitsubishi UFJ Financial, Vanguard Growth ETF, GE Vernova, Dell, Verizon, McDonald's, American Express, Gilead Sciences, Welltower, PepsiCo, International Holding Company, Vanguard Value ETF, KLA, Amphenol, Abbott Laboratories, BHP Group, Novo Nordisk, TotalEnergies
-top 100 total $59.1 T, 1-day 0.1%
+older close kept: 1: International Holding Company
+top 100 total $61.03 T, 1-day 3.3%
 no data: IHC.AE International Holding Company (tried yahoo none, yahoo2 none, yfinance none, nasdaq none, coingecko none, frankfurter none)
