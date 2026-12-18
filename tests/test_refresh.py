@@ -165,3 +165,17 @@ def test_intraday_uses_live_bar_and_keeps_saved_closes(tmp_path):
     cov = json.load(open(d / "site" / "coverage.json"))
     assert cov["mode"] == "intraday" and cov["close"] == "2026-12-22"
     assert "12:00 PM ET" in open(d / "site" / "index.html").read()
+
+
+def test_clock_plan():
+    import clock
+    ny = clock.ET
+    start = dt.datetime(2026, 12, 22, 9, 0, tzinfo=ny)  # Tuesday
+    plan = clock.upcoming(start, start + dt.timedelta(minutes=340))
+    modes = [m for _, m in plan]
+    assert modes.count("intraday") == 20 and plan[0][0].strftime("%H:%M") == "09:45"
+    late = dt.datetime(2026, 12, 22, 13, 0, tzinfo=ny)
+    plan = clock.upcoming(late, late + dt.timedelta(minutes=340))
+    assert ("close" in [m for _, m in plan]) and plan[-1][0].strftime("%H:%M") == "16:31"
+    sat = dt.datetime(2026, 12, 26, 12, 0, tzinfo=ny)
+    assert [m for _, m in clock.upcoming(sat, sat + dt.timedelta(minutes=340))] == ["close"]
