@@ -124,3 +124,16 @@ def test_nasdaq_symbols():
     assert S.nasdaq_symbol("SIE.DE") is None
     assert S.nasdaq_symbol("GC=F") is None
     assert S.nasdaq_symbol("BTC-USD") is None
+
+
+def test_yahoo_meta_adds_missing_latest_session(monkeypatch):
+    import json as _j
+    tz_ts = lambda y, m, d: int(dt.datetime(y, m, d, 14, 30, tzinfo=dt.timezone.utc).timestamp())
+    body = {"chart": {"result": [{"meta": {"exchangeTimezoneName": "America/New_York",
+            "regularMarketTime": int(dt.datetime(2026, 12, 17, 21, 0, tzinfo=dt.timezone.utc).timestamp()),
+            "regularMarketPrice": 110.0},
+            "timestamp": [tz_ts(2026, 12, 15), tz_ts(2026, 12, 16)],
+            "indicators": {"quote": [{"close": [100.0, 105.0]}]}}]}}
+    monkeypatch.setattr(S, "_get", lambda url, **k: _j.dumps(body))
+    ser = S.yahoo_chart("AAPL")
+    assert ser[-1] == (dt.date(2026, 12, 17), 110.0)

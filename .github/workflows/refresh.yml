@@ -47,6 +47,11 @@ jobs:
         env:
           PYTHONWARNINGS: ignore
         run: python scripts/refresh.py data
+      - name: Publish gate
+        id: gate
+        # Below half the top 100 current, keep the last published page and data.
+        run: |
+          python -c "import json;c=json.load(open('data/site/coverage.json'));print('ok=' + ('true' if c['pct'] >= 50 else 'false'))" >> "$GITHUB_OUTPUT"
       - name: Run report
         if: always()
         run: |
@@ -54,7 +59,7 @@ jobs:
             { echo '```'; cat data/site/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Save updated data and feed
-        if: ${{ github.event_name != 'push' && !inputs.dry_run }}
+        if: ${{ github.event_name != 'push' && !inputs.dry_run && steps.gate.outputs.ok == 'true' }}
         run: |
           git config user.name "top100-bot"
           git config user.email "top100-bot@users.noreply.github.com"
@@ -64,13 +69,13 @@ jobs:
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q && exit 0; sleep 10; done
           exit 1
       - uses: actions/configure-pages@v5
-        if: ${{ github.event_name != 'push' && !inputs.dry_run }}
+        if: ${{ github.event_name != 'push' && !inputs.dry_run && steps.gate.outputs.ok == 'true' }}
       - uses: actions/upload-pages-artifact@v3
-        if: ${{ github.event_name != 'push' && !inputs.dry_run }}
+        if: ${{ github.event_name != 'push' && !inputs.dry_run && steps.gate.outputs.ok == 'true' }}
         with:
           path: data/site
       - id: deploy
-        if: ${{ github.event_name != 'push' && !inputs.dry_run }}
+        if: ${{ github.event_name != 'push' && !inputs.dry_run && steps.gate.outputs.ok == 'true' }}
         uses: actions/deploy-pages@v4
       - name: Coverage check
         # Fails the run (and GitHub emails the repo owner) when too few names are current.
