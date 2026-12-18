@@ -1,0 +1,126 @@
+{
+ "at": "2026-12-18T01:00:26Z",
+ "close": "2026-12-16",
+ "totalT": 59.1,
+ "top10T": 25.7,
+ "d1": {
+  "all": 0.1,
+  "top10": null,
+  "rest": 0.1,
+  "shareThen": 0.0,
+  "shareNow": 0.0,
+  "up": 5,
+  "count": 21
+ },
+ "d7": {
+  "all": -2.83,
+  "top10": -2.33,
+  "rest": -3.22,
+  "shareThen": 43.26,
+  "shareNow": 43.48,
+  "up": 15,
+  "count": 100
+ },
+ "d30": {
+  "all": -5.66,
+  "top10": -7.74,
+  "rest": -4.1,
+  "shareThen": 42.7,
+  "shareNow": 41.75,
+  "up": 24,
+  "count": 99
+ },
+ "top": [
+  {
+   "name": "Apple",
+   "ticker": "AAPL",
+   "capT": 4.745,
+   "d1": null,
+   "d7": -7.3,
+   "d30": -7.43,
+   "url": "https://finance.yahoo.com/quote/AAPL"
+  },
+  {
+   "name": "Alphabet",
+   "ticker": "GOOG",
+   "capT": 3.22,
+   "d1": null,
+   "d7": -5.97,
+   "d30": -6.86,
+   "url": "https://finance.yahoo.com/quote/GOOG"
+  },
+  {
+   "name": "Microsoft",
+   "ticker": "MSFT",
+   "capT": 3.135,
+   "d1": null,
+   "d7": -7.77,
+   "d30": -18.48,
+   "url": "https://finance.yahoo.com/quote/MSFT"
+  },
+  {
+   "name": "NVIDIA",
+   "ticker": "NVDA",
+   "capT": 2.958,
+   "d1": null,
+   "d7": -7.18,
+   "d30": -21.05,
+   "url": "https://finance.yahoo.com/quote/NVDA"
+  },
+  {
+   "name": "Amazon",
+   "ticker": "AMZN",
+   "capT": 2.706,
+   "d1": null,
+   "d7": -2.82,
+   "d30": -2.89,
+   "url": "https://finance.yahoo.com/quote/AMZN"
+  },
+  {
+   "name": "SpaceX",
+   "ticker": "SPCX",
+   "capT": 1.998,
+   "d1": null,
+   "d7": 6.69,
+   "d30": 7.17,
+   "url": "https://finance.yahoo.com/quote/SPCX"
+  },
+  {
+   "name": "Anthropic",
+   "ticker": "ANT",
+   "capT": 1.755,
+   "d1": null,
+   "d7": 10.91,
+   "d30": null,
+   "url": "https://finance.yahoo.com/quote/ANT"
+  },
+  {
+   "name": "Meta",
+   "ticker": "META",
+   "capT": 1.733,
+   "d1": null,
+   "d7": 4.11,
+   "d30": 8.22,
+   "url": "https://finance.yahoo.com/quote/META"
+  },
+  {
+   "name": "TSMC",
+   "ticker": "TSM",
+   "capT": 1.729,
+   "d1": null,
+   "d7": -2.35,
+   "d30": -10.72,
+   "url": "https://finance.yahoo.com/quote/TSM"
+  },
+  {
+   "name": "Broadcom",
+   "ticker": "AVGO",
+   "capT": 1.721,
+   "d1": null,
+   "d7": 14.01,
+   "d30": 8.18,
+   "url": "https://finance.yahoo.com/quote/AVGO"
+  }
+ ],
+ "board": "https://gskrovina.github.io/top100-market-cap/"
+}
