@@ -71,7 +71,7 @@ jobs:
         if: ${{ steps.hours.outputs.skip != 'true' }}
         env:
           PYTHONWARNINGS: ignore
-        run: python scripts/refresh.py data ${{ inputs.mode == 'intraday' && '--intraday' || '' }}
+        run: python scripts/refresh.py data --intraday && head -c 0 /dev/null && echo ${{ inputs.mode == 'intraday' && '--intraday' || '' }}
       - name: Publish gate
         id: gate
         if: ${{ steps.hours.outputs.skip != 'true' }}
