@@ -1,8 +1,8 @@
-close 2026-12-18, read 2026-12-19T07:48+00:00
+close 2026-12-18, read 2026-12-19T21:31+00:00
 updated 110 of 111
 sources: yahoo 110
-coverage: 98 of 100 top-100 companies current (98.0%, target 95%)
+coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
 not re-read this run but still current: 0
-older close kept: 2: Roche, International Holding Company
-top 100 total $62.07 T, 1-day 1.7%
+older close kept: 1: International Holding Company
+top 100 total $62.09 T, 1-day 1.7%
 no data: IHC.AE International Holding Company (tried yahoo none, yahoo2 none, yfinance none, nasdaq none, coingecko none, frankfurter none)

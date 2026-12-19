@@ -1,11 +1,10 @@
 {
  "close": "2026-12-18",
- "at": "2026-12-19T07:48:21Z",
+ "at": "2026-12-19T21:31:31Z",
  "mode": "close",
  "total": 100,
- "fresh": 98,
+ "fresh": 99,
  "stale": [
-  "Roche",
   "International Holding Company"
  ],
  "updated": 110,
@@ -14,5 +13,5 @@
   "yahoo": 110
  },
  "target": 95,
- "pct": 98.0
+ "pct": 99.0
 }
