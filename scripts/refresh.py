@@ -90,7 +90,7 @@ def main(sources=None, now=None):
     fx = {}
     for c in curs:
         fx[c] = S.fetch(c + "USD=X", srcs, now)[1]
-    log, done, used = [], [], Counter()
+    log, done, used, kept = [], [], Counter(), []
 
     for r in D["rows"]:
         t = r["t"]; sym = syms[t]
@@ -101,7 +101,8 @@ def main(sources=None, now=None):
             continue
         last_day, close = ser[-1]
         if held and last_day < held:
-            log.append(f"source older than held: {t} ({name} {last_day}, held {held})"); continue
+            log.append(f"source older than held: {t} ({name} {last_day}, held {held})")
+            kept.append(t); continue
         fam = FAMILY[name]
         # Base for the move: the exact close stored last time when it came from the same
         # family (rows written before sources were recorded came from Yahoo), otherwise
@@ -173,7 +174,8 @@ def main(sources=None, now=None):
         done.append(t)
         used[name] += 1
 
-    if len(done) < MIN_UPDATED:
+    # A name the sources have not caught up with yet still counts if what we hold is newer.
+    if len(done) + len(kept) < MIN_UPDATED:
         print("\n".join(log)); sys.exit(f"Only {len(done)} names had fresh data; keeping the last page.")
     D["rows"].sort(key=lambda r: -r["m"])
     # The snapshot is the US close most rows sit on; a late run that also sees Asia's

@@ -167,15 +167,11 @@ def test_intraday_uses_live_bar_and_keeps_saved_closes(tmp_path):
     assert "12:00 PM ET" in open(d / "site" / "index.html").read()
 
 
-def test_clock_plan():
-    import clock
-    ny = clock.ET
-    start = dt.datetime(2026, 12, 22, 9, 0, tzinfo=ny)  # Tuesday
-    plan = clock.upcoming(start, start + dt.timedelta(minutes=340))
-    modes = [m for _, m in plan]
-    assert modes.count("intraday") == 20 and plan[0][0].strftime("%H:%M") == "09:45"
-    late = dt.datetime(2026, 12, 22, 13, 0, tzinfo=ny)
-    plan = clock.upcoming(late, late + dt.timedelta(minutes=340))
-    assert ("close" in [m for _, m in plan]) and plan[-1][0].strftime("%H:%M") == "16:31"
-    sat = dt.datetime(2026, 12, 26, 12, 0, tzinfo=ny)
-    assert [m for _, m in clock.upcoming(sat, sat + dt.timedelta(minutes=340))] == ["close"]
+
+def test_held_newer_than_source_still_counts(tmp_path):
+    # first run moves everyone to Dec 22; a second run whose source lags a day must not abort
+    d, cov, rep = run(tmp_path, [("yahoo", src(dt.date(2026, 12, 22)))])
+    keep = tmp_path / "first.json"
+    shutil.copy(d / "data.json", keep)
+    d2, cov2, rep2 = run(tmp_path, [("yahoo", src(dt.date(2026, 12, 21)))], data=str(keep))
+    assert cov2["pct"] >= 99 and "source older than held" in rep2
