@@ -1,8 +1,8 @@
-close 2026-12-17, read 2026-12-18T08:06+00:00
+close 2026-12-18, read 2026-12-19T00:54+00:00
 updated 110 of 111
-sources: yahoo 110
+sources: yahoo 109, coingecko 1
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
 not re-read this run but still current: 0
 older close kept: 1: International Holding Company
-top 100 total $61.05 T, 1-day 3.26%
+top 100 total $62.06 T, 1-day 1.68%
 no data: IHC.AE International Holding Company (tried yahoo none, yahoo2 none, yfinance none, nasdaq none, coingecko none, frankfurter none)
