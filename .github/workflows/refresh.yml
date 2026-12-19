@@ -2,8 +2,8 @@ name: Daily refresh
 
 # Two modes:
 # - close (default): after the US close. Saves closes to data/data.json, commits the built
-#   site, deploys Pages. An outside timer starts it at 4:31 PM New York time; the
-#   schedule below is a backup because GitHub often starts scheduled runs hours late.
+#   site, deploys Pages. An outside timer (cron-job.org) starts it at 4:31 PM New York
+#   time; the schedule below is a backup because GitHub often starts scheduled runs late.
 # - intraday: every 15 minutes in US market hours, started by the outside timer with
 #   inputs.mode = intraday. Builds from live prices and deploys Pages only. It commits
 #   nothing, so the saved closes and the Claude artifact copy stay on the last close.
@@ -14,9 +14,7 @@ on:
     # evening make one missed or late start harmless. Every pass is safe to repeat: it only
     # moves a name forward when a source has a newer closed session.
     - cron: "40 21 * * *"   # 4:40 PM New York standard time
-    - cron: "40 22 * * *"
     - cron: "10 0 * * *"
-    - cron: "10 2 * * *"
   # A push to any other branch runs a dry run: build and report from live sources,
   # no commit, no publish. This checks a change before it reaches main.
   push:
