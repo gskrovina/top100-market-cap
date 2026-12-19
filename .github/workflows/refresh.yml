@@ -2,9 +2,9 @@ name: Daily refresh
 
 # Two modes:
 # - close (default): after the US close. Saves closes to data/data.json, commits the built
-#   site, deploys Pages. An outside timer (cron-job.org) starts it at 4:31 PM New York
+#   site, deploys Pages. The clock workflow starts it at 4:31 PM New York
 #   time; the schedule below is a backup because GitHub often starts scheduled runs late.
-# - intraday: every 15 minutes in US market hours, started by the outside timer with
+# - intraday: every 15 minutes in US market hours, started by the clock workflow with
 #   inputs.mode = intraday. Builds from live prices and deploys Pages only. It commits
 #   nothing, so the saved closes and the Claude artifact copy stay on the last close.
 
