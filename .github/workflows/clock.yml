@@ -1,0 +1,34 @@
+name: Clock
+
+# Starts the refresh workflow on time. GitHub runs these kicks late, but each one stays
+# awake for up to ~5.7 hours and fires the refresh at exact New York times (see
+# scripts/clock.py). With kicks spread through the day, one is almost always awake at
+# 4:31 PM. If none is, the refresh workflow's own evening schedule is the backup.
+
+on:
+  schedule:
+    - cron: "0 13 * * *"
+    - cron: "0 15 * * *"
+    - cron: "0 17 * * *"
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: clock
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fire refresh runs at their times
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 scripts/clock.py 340
