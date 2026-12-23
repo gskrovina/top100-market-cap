@@ -1,15 +1,9 @@
-close 2026-12-22, read 2026-12-23T05:52+00:00
-updated 103 of 111
-sources: nasdaq 84, yahoo 18, coingecko 1
+close 2026-12-22, read 2026-12-23T11:00+00:00
+updated 109 of 111
+sources: nasdaq 84, yahoo 25
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
-not re-read this run but still current: 7: Tencent, Roche, L'Oréal, Siemens, Inditex, LVMH, Allianz SE
+not re-read this run but still current: 1: Tencent
 older close kept: 1: International Holding Company
-top 100 total $61.96 T, 1-day -0.78%
+top 100 total $61.98 T, 1-day -0.65%
 source older than held: TCEHY (yahoo 2026-12-21, held 2026-12-22)
-source older than held: RO.SW (yahoo 2026-12-21, held 2026-12-22)
-source older than held: OR.PA (yahoo 2026-12-21, held 2026-12-22)
-source older than held: SIE.DE (yahoo 2026-12-21, held 2026-12-22)
-source older than held: ITX.MC (yahoo 2026-12-21, held 2026-12-22)
-source older than held: MC.PA (yahoo 2026-12-21, held 2026-12-22)
-source older than held: ALV.DE (yahoo 2026-12-21, held 2026-12-22)
 no data: IHC.AE International Holding Company (tried yahoo none, yahoo2 none, yfinance none, nasdaq none, coingecko none, frankfurter none)
