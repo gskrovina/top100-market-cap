@@ -175,6 +175,10 @@ def test_held_newer_than_source_still_counts(tmp_path):
     shutil.copy(d / "data.json", keep)
     d2, cov2, rep2 = run(tmp_path, [("yahoo", src(dt.date(2026, 12, 21)))], data=str(keep))
     assert cov2["pct"] >= 99 and "source older than held" in rep2
+    # the lagging source still fills the history
+    import history
+    aapl = history.decode(json.load(open(d2 / "history.json"))["px"]["AAPL"])
+    assert dt.date(2026, 12, 21) in aapl and dt.date(2026, 12, 22) in aapl
 
 
 def test_clock_plan():

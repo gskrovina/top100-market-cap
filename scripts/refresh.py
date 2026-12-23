@@ -105,6 +105,8 @@ def main(sources=None, now=None):
         last_day, close = ser[-1]
         if held and last_day < held:
             log.append(f"source older than held: {t} ({name} {last_day}, held {held})")
+            # A source that lags a session still has the earlier closes for the history.
+            closes[t] = ser + ([(held, r["pl"])] if r.get("pl") else [])
             kept.append(t); continue
         fam = FAMILY[name]
         # Base for the move: the exact close stored last time when it came from the same

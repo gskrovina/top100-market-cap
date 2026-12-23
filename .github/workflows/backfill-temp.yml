@@ -1,4 +1,4 @@
-name: Temporary history backfill
+name: Temporary history backfill (second pass)
 on:
   push:
     branches: [claude/project-thread-5drd6t]
