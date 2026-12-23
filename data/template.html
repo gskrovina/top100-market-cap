@@ -55,9 +55,37 @@ button{font:inherit;color:inherit}
 .search input{all:unset;flex:1;min-width:0;padding:8px 0;font:400 14px/1.2 var(--body);color:var(--ink)}
 .search input::placeholder{color:var(--muted)}
 kbd{font:500 11px/1 var(--num);border:1px solid var(--line);border-radius:4px;padding:3px 5px;color:var(--muted);background:var(--surface)}
-.stamp{font:500 11.5px/1 var(--num);color:var(--muted);white-space:nowrap}
-.stamp b{color:var(--ink);font-weight:500}
-@media (max-width:700px){.stamp{display:none}.search kbd{display:none}.search{flex:1 1 100%}}
+.stamp{display:flex;align-items:center;gap:4px;font:500 12px/1 var(--num);white-space:nowrap}
+.daybtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:500 12px/1 var(--num);color:var(--ink);white-space:nowrap}
+.daybtn:hover,.daybtn[aria-expanded="true"]{border-color:var(--ink)}
+.daybtn:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.daybtn svg{flex:none;color:var(--muted)}
+.daybtn .old{color:var(--muted)}
+.daybtn .sh{display:none}
+@media (max-width:1560px){.daybtn .old{display:none}}
+@media (min-width:701px) and (max-width:1400px){.search{flex:1 1 170px;max-width:330px}}
+.daybtn.past{background:var(--mark);color:var(--on-mark);border-color:var(--ink)}
+.daybtn.past svg{color:inherit}
+.stamp .ib:disabled{color:var(--line);cursor:default;background:none;border-color:var(--line)}
+@media (max-width:700px){.stamp .ib,.daybtn .lg,.daybtn .old{display:none}.daybtn .sh{display:inline}.daybtn{padding:0 9px;gap:6px}.brand h1{font-size:17px}.brand{gap:9px}.search kbd{display:none}.search{flex:1 1 100%}}
+.cal{position:fixed;z-index:70;width:304px;max-width:calc(100vw - 20px);background:var(--surface);border:1px solid var(--ink);border-radius:12px;padding:12px;box-shadow:0 10px 34px rgba(0,0,0,.24)}
+.cal-h{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.cal-h b{flex:1;text-align:center;font:800 16px/1.2 var(--display)}
+.cal .ib:disabled{color:var(--line);cursor:default;background:none;border-color:var(--line)}
+.cal-g{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.cal-g span{font:500 11px/1 var(--body);color:var(--muted);text-align:center;padding:4px 0}
+.cal-d{all:unset;box-sizing:border-box;cursor:pointer;height:40px;border-radius:7px;background:var(--c,var(--hm-0));color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 13px/1 var(--num)}
+.cal-d small{font:400 10px/1 var(--num);opacity:.85}
+.cal-d:hover{outline:2px solid var(--ink);outline-offset:-2px}
+.cal-d:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.cal-d[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:-3px;box-shadow:inset 0 0 0 5px var(--mark)}
+.cal-d:disabled{background:none;color:var(--muted);opacity:.45;cursor:default;outline:0}
+.cal-q{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cal-q .chip{padding:7px 10px;font-size:12.5px}
+.cal p{margin:9px 0 0;font-size:11.5px;line-height:1.4;color:var(--muted)}
+.daybar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--mark) 30%,var(--surface));font-size:13.5px;line-height:1.4}
+.daybar p{margin:0;flex:1 1 320px;max-width:96ch}
+.daybar b{font-weight:600}
 </style>
 <header class="top">
   <div class="brand"><i aria-hidden="true"></i><h1>Top 100 by market cap</h1></div>
@@ -73,7 +101,11 @@ kbd{font:500 11px/1 var(--num);border:1px solid var(--line);border-radius:4px;pa
     <kbd>/</kbd>
   </label>
   <button type="button" class="ib" id="theme" aria-label="Color theme"></button>
-  <div class="stamp" title="{{STALETITLE}}">Snapshot <b>{{SNAPLONG}} close</b>{{STALENOTE}}</div>
+  <div class="stamp">
+    <button type="button" class="ib" id="day-prev" aria-label="Previous close" title="Previous close">&lsaquo;</button>
+    <button type="button" class="daybtn" id="day" aria-haspopup="dialog" aria-expanded="false" title="{{STALETITLE}}"></button>
+    <button type="button" class="ib" id="day-next" aria-label="Next close" title="Next close">&rsaquo;</button>
+  </div>
 </header>
 
 <style>
@@ -87,6 +119,7 @@ kbd{font:500 11px/1 var(--num);border:1px solid var(--line);border-radius:4px;pa
 </style>
 <div class="main" id="main">
 <div class="list" id="list">
+<div class="daybar" id="daybar" hidden></div>
 
 <style>
 .hero{display:flex;flex-direction:column;gap:12px;container-type:inline-size}
@@ -159,21 +192,37 @@ small.mv.up{color:var(--up)} small.mv.down{color:var(--down)}
 :root[data-theme="light"] .tip .up{color:#6fe0aa} :root[data-theme="light"] .tip .down{color:#ffa391}
 .tmg{position:absolute;height:15px;padding-left:3px;font:600 10.5px/15px var(--body);letter-spacing:.02em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .cmpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.cchip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:4px 5px 4px 11px;font:500 13px/1.2 var(--body);background:var(--surface)}
-.cchip i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
-.cchip a{text-decoration:none}
-.cchip a:hover{text-decoration:underline}
-.cchip button{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:11px}
-.cchip button:hover{background:var(--bg);color:var(--ink)}
-.cchip button:focus-visible{outline:2px solid var(--ink)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+@media (max-width:560px){.slots{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.slot{display:flex;flex-direction:column;gap:9px;min-width:0;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:10px 12px 12px;background:var(--surface)}
+.slot-n{display:flex;align-items:center;gap:6px;min-width:0}
+.slot-n a{flex:1;min-width:0;font-weight:600;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot-n a:hover{text-decoration:underline}
+.slot-n button{all:unset;cursor:pointer;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:11px}
+.slot-n button:hover{background:var(--bg);color:var(--ink)}
+.slot-n button:focus-visible,.slot-x:focus-visible{outline:2px solid var(--ink)}
+.slot .daybtn{width:100%;justify-content:space-between;height:36px}
+.slot-v{font:600 17px/1.1 var(--num)}
+.slot-x{all:unset;cursor:pointer;font:500 12.5px/1.2 var(--body);color:var(--muted);text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:3px}
+.slot-x:hover{color:var(--ink)}
+.cmsg{margin:0;font-size:13px;color:var(--down)}
+.vs{border-radius:12px;padding:14px 16px;background:color-mix(in srgb,var(--mark) 30%,var(--surface));font-size:15.5px;line-height:1.5;margin:0;max-width:none}
+.vs b{font-weight:600}
+.cmpt th small,.cmpt tr.sec td small{display:block;font:500 11.5px/1.3 var(--num);color:var(--muted);margin-top:3px;letter-spacing:0;text-transform:none}
+.cmpt td.df,.cmpt th.df{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+.mk{stroke:var(--c);stroke-width:1.2;stroke-dasharray:3 3;opacity:.75}
+.mkd{fill:var(--c);stroke:var(--surface);stroke-width:2}
+.cur{stroke:var(--ink);stroke-width:1;opacity:.5}
+#dsvg{touch-action:pan-y;cursor:crosshair}
 .cadd input{font:400 13.5px/1.2 var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:220px;max-width:100%}
 .cadd input:focus{outline:2px solid var(--ink);outline-offset:1px}
 .cfull{font-size:12.5px;color:var(--muted)}
 .cmpt{overflow-x:auto}
 .cmpt table{min-width:100%;table-layout:fixed}
 .cmpt th.l{width:168px}
+@media (max-width:640px){.cmpt th.l{width:124px}.cmpt td.l{white-space:normal}}
 .hctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
-@media (max-width:700px){.top{gap:8px 10px;padding:9px 14px}.brand{order:0}#theme{order:1}.top nav.seg{order:2;flex:1 1 100%}.top nav.seg a{flex:1;text-align:center;padding:7px 4px}.top .search{order:3}.hctl{margin-left:0}}
+@media (max-width:700px){.top{gap:8px 10px;padding:9px 14px}.brand{order:0}.stamp{order:1}#theme{order:1}.top nav.seg{order:2;flex:1 1 100%}.top nav.seg a{flex:1;text-align:center;padding:7px 4px}.top .search{order:3}.hctl{margin-left:0}}
 .cmpt th{position:static;padding:8px 10px;text-align:right;vertical-align:bottom;font:600 13px/1.25 var(--body);color:var(--ink);background:none;white-space:normal;min-width:104px}
 .cmpt th i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}
 .cmpt th a{text-decoration:none}
@@ -396,7 +445,8 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 <section class="notes" id="notes">
   <h2>How to use this page</h2>
   <p>Select any row or map block to open its details beside the list. With details open, <kbd>&uarr;</kbd> and <kbd>&darr;</kbd> move through the list and <kbd>Esc</kbd> closes them. Press <kbd>/</kbd> to search by name, ticker, sector or country, and <kbd>Enter</kbd> to open the first match. Stars are saved in this browser only.</p>
-  <p>The Extra column menu swaps the last number column. Choosing a column also sorts the list by it. Copy as CSV copies the rows you see, with every column. The Insights tab adds up the 100 companies. The Compare tab puts up to 6 names side by side. A small arrow under a rank shows places gained or lost over the chosen period, among today's 100.</p>
+  <p>The Extra column menu swaps the last number column. Choosing a column also sorts the list by it. Copy as CSV copies the rows you see, with every column. The Insights tab adds up the 100 companies. The Compare tab puts up to 6 columns side by side, and each column has its own date. A small arrow under a rank shows places gained or lost over the chosen period, among today's 100.</p>
+  <p>Select the date at the top right to see the page at any earlier US close. In the calendar, the color of a day is the total change of the 100 companies on that day. In Compare, each column has its own calendar, so you can put a company next to its own past or next to another company on another date.</p>
   <p>This page is rebuilt every evening after the US market close from Yahoo Finance daily closes. Prices are the close on {{SNAPFULL}}, read on {{READ}}. Gold, silver, platinum and Bitcoin are the price when read.{{STALELIST}} <span id="n-missing"></span></p>
   <h2>Sources</h2>
   <div class="reft"><table>
@@ -434,6 +484,8 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
     <li>Group figures follow today's members. They do not rebuild who was in the top 100 a week or a month ago, so a name that just entered or left a group is not tracked.</li>
     <li>The history chart in the details shows each name's own past value. It is not a record of past rankings.</li>
     <li>The 7-day and 30-day changes mix sources. For shares listed outside the US they leave out currency moves against the dollar.</li>
+    <li>A market cap on an earlier date is that day's close times today's share count. Buybacks and new shares since then are left out. Checked against recorded values at the end of 2025, the typical gap is about 2.5%, and it is above 10% for about one name in ten.</li>
+    <li>Earlier dates rank today's names only. A company that has since dropped out of the top 100 is missing, and a company appears from its first day of trading. Valuation and business figures are shown for the latest close only.</li>
     <li>Revenue and EBIT cover different fiscal periods across companies.</li>
     <li id="lim-old" hidden>Figures marked &sect; come from source pages stored more than 7 days before the snapshot. Rescaling to the {{SNAPSHORT}} price corrects the price in a ratio. It does not correct earnings or dividends that changed after the page was stored.</li>
     <li>The ranking covers companies with listed shares, as companiesmarketcap.com defines them. SpaceX listed in June 2026 and Anthropic in November 2026, so their price histories are short.</li>
@@ -499,15 +551,17 @@ svg.ch{display:block;width:100%;height:auto}
 </style>
 <aside class="pane" id="pane" hidden aria-label="Details"></aside>
 <div class="tip" id="tip" hidden></div>
+<div class="cal" id="cal" role="dialog" aria-label="Choose a close" hidden></div>
 </div>
 
 <script>
 const D = @@D@@;
+const HX = @@H@@;
 const KINDLONG = {co:"Company", metal:"Precious metal", crypto:"Cryptocurrency", etf:"ETF"};
 const PLABEL = {d1:"today", d7:"over 7 days", d30:"over 30 days"};
 const PCAP = {d1:3, d7:8, d30:20};
 const HUE = {Technology:225, Financials:155, Healthcare:335, "Consumer Discretionary":25, "Consumer Staples":90, Energy:10, Industrials:195, "Communication Services":275, Materials:48, "Real Estate":175};
-const state = {grp:false, view:"companies", sort:"rank", dir:1, q:"", country:"", sector:"", kind:"", starOnly:false, period:"d1", sel:null, aggOpen:false, extra:"trend"};
+const state = {grp:false, view:"companies", day:null, sort:"rank", dir:1, q:"", country:"", sector:"", kind:"", starOnly:false, period:"d1", sel:null, aggOpen:false, extra:"trend"};
 let inited = false;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
@@ -516,7 +570,7 @@ const shortT = t => t.split(".")[0];
 const hue = r => r.k === "metal" ? 45 : r.k === "crypto" ? 30 : r.k === "etf" ? 255 : (HUE[r.sec] === undefined ? 210 : HUE[r.sec]);
 const av = r => '<span class="av" style="--h:' + hue(r) + '" aria-hidden="true">' + esc(r.n.charAt(0)) + "</span>";
 
-D.rows.forEach(r => {
+function prep(r){
   if (r.rev > 0) r.ps = r.m / r.rev;
   if (r.emp) r.cpe = r.m / r.emp;
   if (r.rev > 0 && r.earn != null){ const v = 100 * r.earn / r.rev; if (v > -200 && v < 100) r.om = v; }
@@ -526,7 +580,47 @@ D.rows.forEach(r => {
     if (a5) r.c5 = (r.m / a5 - 1) * 100;
     if (a10) r.c10 = (r.m / a10 - 1) * 100;
   }
-});
+  return r;
+}
+D.rows.forEach(prep);
+
+/* Earlier closes. A day is a whole number of days since 1970; null means the latest snapshot. */
+const LATEST = {rows:D.rows, agg:D.agg, ctx:D.ctx};
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const dn = iso => Math.round(Date.parse(iso + "T00:00:00Z") / 864e5), dt = n => new Date(n * 864e5), iso = n => dt(n).toISOString().slice(0, 10);
+const dShort = n => MON[dt(n).getUTCMonth()] + " " + dt(n).getUTCDate(), dLong = n => dShort(n) + ", " + dt(n).getUTCFullYear(), dFull = n => WD[dt(n).getUTCDay()] + ", " + dLong(n);
+const SNAP = dn(D.meta.snap), H0 = dn(HX.start), PXC = {};
+const series = (kind, k) => { const id = kind + k; if (!PXC[id]) PXC[id] = (HX[kind][k] || "").split(",").map(x => x === "" ? null : +x); return PXC[id]; };
+function atOB(a, n){ let i = Math.min(n - H0, a.length - 1); while (i >= 0 && a[i] === null) i--; return i < 0 ? null : [i + H0, a[i]]; }
+// The first month only feeds the 30-day change, so the calendar starts after it.
+const SESS = HX.s.map(i => i + H0).filter(n => n >= H0 + 31 && n < SNAP);
+const sessAt = n => { let best = SESS[0]; for (const x of SESS){ if (x <= n) best = x; else break; } return best; };
+const FIXED = ["t","n","k","c","y","yl","yn","desc","cats","sec","ind","ex","ipo","hq","ceo","web"];
+function fxRatio(r, n){
+  const c = HX.cur[r.t]; if (!c) return 1;
+  const f = atOB(series("fx", c), n); return f && r.fxl ? f[1] / r.fxl : null;
+}
+function rowAt(b, n){
+  const a = series("px", b.t), hit = atOB(a, n), o = {past:1, d1:null, d7:null, d30:null, ytd:null};
+  FIXED.forEach(k => { if (b[k] !== undefined) o[k] = b[k]; });
+  if (!hit || !b.pl){
+    // No daily source for this name: its one stored close counts from its own date on.
+    if (hit || !b.pd || n < dn(b.pd) || HX.px[b.t]) return null;
+    return prep(Object.assign(o, {m:b.m, p:b.p, pd:b.pd}));
+  }
+  const fx = fxRatio(b, hit[0]); if (fx === null) return null;
+  const k = hit[1] / b.pl * fx, chgTo = x => x ? Math.round((hit[1] / x[1] - 1) * 1e4) / 100 : null;
+  o.m = Math.round(b.m * k); o.p = b.p * k; o.pd = iso(hit[0]);
+  if (n - hit[0] <= 4){
+    o.d1 = chgTo(atOB(a, hit[0] - 1)); o.d7 = chgTo(atOB(a, hit[0] - 7)); o.d30 = chgTo(atOB(a, hit[0] - 30));
+  }
+  const ye = dn((dt(SNAP).getUTCFullYear() - 1) + "-12-31");
+  if (hit[0] > ye) o.ytd = chgTo(atOB(a, ye));
+  if (b.h){ const y = dt(n).getUTCFullYear(); o.h = b.h.filter(e => e[0] < y).concat([[y, o.m]]); }
+  return prep(o);
+}
+const ROWSC = {};
+function rowsAt(n){ if (n === null) return LATEST.rows; if (!ROWSC[n]) ROWSC[n] = LATEST.rows.map(r => rowAt(r, n)).filter(Boolean).sort((a,b) => b.m - a.m); return ROWSC[n]; }
 const XL = {trend:"12-year trend", ytd:"Since end of 2025", c5:"Since end of 2021", c10:"Since end of 2016", off:"From 52-week high",
   pe:"P/E ratio", fpe:"Forward P/E", ps:"Price to sales", dy:"Dividend yield", beta:"Beta",
   rg:"Revenue growth", ng:"Profit growth", om:"Operating margin", nm:"Net margin",
@@ -555,7 +649,7 @@ function extraCell(r){
 }
 function csv(){
   const cols = [["rank", r => r.rank], ["name", r => r.n], ["ticker", r => r.t], ["type", r => KINDLONG[r.k]], ["country", r => r.c], ["sector", r => r.sec], ["industry", r => r.ind],
-    ["market_cap_usd", r => r.m], ["price_usd", r => r.p], ["change_1d_pct", r => r.d1], ["change_7d_pct", r => r.d7], ["change_30d_pct", r => r.d30], ["founded", r => r.yl || r.y],
+    ["close_date", r => r.pd], ["market_cap_usd", r => r.m], ["price_usd", r => r.p], ["change_1d_pct", r => r.d1], ["change_7d_pct", r => r.d7], ["change_30d_pct", r => r.d30], ["founded", r => r.yl || r.y],
     ["employees", r => r.emp], ["revenue_usd", r => r.rev], ["ebit_usd", r => r.earn], ["pe", r => r.pe], ["forward_pe", r => r.fpe], ["dividend_yield_pct", r => r.dy], ["beta", r => r.beta], ["price_to_sales", r => r.ps ? +r.ps.toFixed(2) : null],
     ["net_income_usd", r => r.ni], ["operating_margin_pct", r => r.om != null ? +r.om.toFixed(1) : null], ["net_margin_pct", r => r.nm != null ? +r.nm.toFixed(1) : null],
     ["revenue_growth_pct", r => r.rg], ["net_income_growth_pct", r => r.ng], ["change_since_2025_pct", r => r.ytd], ["change_since_2021_pct", r => r.c5 != null ? +r.c5.toFixed(1) : null], ["change_since_2016_pct", r => r.c10 != null ? +r.c10.toFixed(1) : null],
@@ -671,7 +765,7 @@ function sectorVal(full){
       d(wo.length >= 2 ? (100 * wsum(wo, r => r.earn) / wsum(wo, r => r.rev)).toFixed(1) + "%" : null).replace("<td", '<td class="hn"') +
       d(wh.length >= 2 ? sg1(median(wh.map(r => r.off))) : null) + "</tr>";
   };
-  return '<table><thead><tr><th class="l">Sector</th><th class="hn">Names</th><th>P/E ratio</th><th class="hn">P/E, profitable names</th><th>Dividend yield</th><th>Revenue growth</th><th class="hn">Operating margin</th><th>From 52-week high</th></tr></thead><tbody>' + gs.map(one).join("") + one({k:"All 100", n:full.length, list:full}).replace("<tr>", '<tr class="base">') + "</tbody></table>";
+  return '<table><thead><tr><th class="l">Sector</th><th class="hn">Names</th><th>P/E ratio</th><th class="hn">P/E, profitable names</th><th>Dividend yield</th><th>Revenue growth</th><th class="hn">Operating margin</th><th>From 52-week high</th></tr></thead><tbody>' + gs.map(one).join("") + one({k:"All " + full.length, n:full.length, list:full}).replace("<tr>", '<tr class="base">') + "</tbody></table>";
 }
 function assetCard(){
   const co = R.companies, tot = wsum(co, r => r.m), A = D.rows.filter(r => r.k !== "co").sort((a,b) => b.m - a.m);
@@ -679,9 +773,9 @@ function assetCard(){
   const G = A.filter(r => r.k !== "etf").map(r => ({k:'<a href="#' + slug(r.t) + '">' + esc(r.n) + "</a>", list:[r]}));
   const etf = A.filter(r => r.k === "etf");
   if (etf.length) G.push({k:etf.length + " largest ETFs", list:etf});
-  G.push({k:"100 largest companies", list:co, base:1});
+  G.push({k:co.length + " largest companies", list:co, base:1});
   const c = (list, k) => { const a = aggOf(list, k); return "<td>" + (a.then ? sgn(a.chg) : "&ndash;") + "</td>"; };
-  const html = '<table><thead><tr><th class="l">Asset</th><th>Value</th><th class="hn">Next to the 100 companies</th><th>1 day</th><th>7 days</th><th>30 days</th></tr></thead><tbody>' + G.map(g => {
+  const html = '<table><thead><tr><th class="l">Asset</th><th>Value</th><th class="hn">Next to the companies</th><th>1 day</th><th>7 days</th><th>30 days</th></tr></thead><tbody>' + G.map(g => {
     const m = wsum(g.list, r => r.m);
     return "<tr" + (g.base ? ' class="base"' : "") + '><td class="l">' + g.k + "</td><td>" + cap(m) + '</td><td class="hn">' + (g.base ? "&ndash;" : (100 * m / tot).toFixed(1) + "%") + "</td>" + c(g.list, "d1") + c(g.list, "d7") + c(g.list, "d30") + "</tr>";
   }).join("") + "</tbody></table>";
@@ -709,23 +803,23 @@ function ages(full){
 function renderInsights(){
   const full = R.companies, tot = wsum(full, r => r.m), p = state.period, HEAD = {d1:"1 day", d7:"7 days", d30:"30 days"}, C = D.ctx || {}, all = D.agg && D.agg.all;
   const card = (title, take, body, src, id) => '<div class="aggc"' + (id ? ' id="' + id + '"' : "") + "><h3>" + title + "</h3>" + (take ? '<p class="take">' + take + "</p>" : "") + body + (src ? '<p class="src">' + src + "</p>" : "") + "</div>";
-  let h = '<div class="ihead"><div><h2>What the 100 largest companies add up to</h2><p>Size, change, concentration, make-up and valuation. Every figure is computed from the rows in the Companies list, at the {{SNAPLONG}} close. The list follows companiesmarketcap.com, which ranks companies with listed shares. SpaceX listed in June 2026 and Anthropic in November 2026.</p></div>' +
-    '<div class="seg" role="group" aria-label="Period for the change figures">' + ["d1","d7","d30"].map(k => '<button type="button" data-p="' + k + '" aria-pressed="' + (k === p) + '">' + (k === "d1" ? "Today" : HEAD[k]) + "</button>").join("") + "</div></div>";
+  let h = '<div class="ihead"><div><h2>What ' + (state.day === null ? "the 100 largest" : "today\u2019s largest") + ' companies add up to</h2><p>Size, change, concentration, make-up and valuation. Every figure is computed from the rows in the Companies list, ' + (state.day === null ? "at the {{SNAPLONG}} close" : "at the " + dLong(state.day) + " close") + '. The list follows companiesmarketcap.com, which ranks companies with listed shares. SpaceX listed in June 2026 and Anthropic in November 2026.</p></div>' +
+    '<div class="seg" role="group" aria-label="Period for the change figures">' + ["d1","d7","d30"].map(k => '<button type="button" data-p="' + k + '" aria-pressed="' + (k === p) + '">' + (k === "d1" && state.day === null ? "Today" : HEAD[k]) + "</button>").join("") + "</div></div>";
 
-  let st = '<div class="st"><div class="k">Combined value</div><div class="v">' + cap(tot) + '</div><div class="s">100 companies</div></div>';
+  let st = '<div class="st"><div class="k">Combined value</div><div class="v">' + cap(tot) + '</div><div class="s">' + full.length + ' companies</div></div>';
   if (all && all.total) st += '<div class="st"><div class="k">Share of all listed companies</div><div class="v">' + (100 * tot / all.total).toFixed(1) + '%</div><div class="s">' + all.count.toLocaleString("en-US") + " companies worth " + capShort(all.total) + "</div></div>";
   if (C.gdp) st += '<div class="st"><div class="k">Compared with world GDP</div><div class="v">' + (100 * tot / C.gdp).toFixed(0) + '%</div><div class="s">' + esc(C.gdpLabel) + " of " + capShort(C.gdp) + "</div></div>";
   else if (D.agg && D.agg.t900) st += '<div class="st"><div class="k">Share of the top 1,000</div><div class="v">' + (100 * tot / (tot + D.agg.t900.now)).toFixed(1) + '%</div><div class="s">The top 1,000 are worth ' + cap(tot + D.agg.t900.now) + "</div></div>";
   const FU = fundamentals(full), a100 = aggOf(full, p), a10 = aggOf(full.slice(0, 10), p), vals = full.map(r => r[p]).filter(x => x !== null && x !== undefined);
   const gcB = groupRows(full, "c"), gsB = groupRows(full, "sec"), sA = aggOf(gsB[0].list, p), dShare = (a10.now / a100.now - a10.then / a100.then) * 100;
   const brief = [
-    "The 100 largest companies are worth <b>" + cap(tot) + "</b>" + (all && all.total ? ", which is <b>" + (100 * tot / all.total).toFixed(1) + "%</b> of the value of all listed companies." : "."),
+    (state.day === null ? "The 100 largest companies are worth <b>" : full.length + " of today\u2019s largest companies were worth <b>") + cap(tot) + "</b>" + (all && all.total ? ", which is <b>" + (100 * tot / all.total).toFixed(1) + "%</b> of the value of all listed companies." : "."),
     "Over " + HEAD[p] + " the group " + (a100.chg >= 0 ? "rose" : "fell") + " <b>" + Math.abs(a100.chg).toFixed(2) + "%</b>" + (a100.miss ? ", like for like" : "") + ". " + vals.filter(x => x > 0.004).length + " of " + vals.length + " names rose, and the median name " + (median(vals) >= 0 ? "rose " : "fell ") + Math.abs(median(vals)).toFixed(2) + "%.",
     "The 10 largest hold <b>" + (100 * wsum(full.slice(0, 10), r => r.m) / tot).toFixed(1) + "%</b> of the group. Their share " + (dShare >= 0 ? "rose " : "fell ") + Math.abs(dShare).toFixed(2) + " points over " + HEAD[p] + (a100.miss ? ", like for like." : "."),
     esc(gcB[0].k) + " holds <b>" + (100 * gcB[0].m / tot).toFixed(0) + "%</b> of the value and " + esc(gsB[0].k) + " holds <b>" + (100 * gsB[0].m / tot).toFixed(0) + "%</b>. " + esc(gsB[0].k) + " names " + (sA.chg >= 0 ? "rose " : "fell ") + Math.abs(sA.chg).toFixed(2) + "% over " + HEAD[p] + ".",
     FU.pe ? "The group trades at <b>" + FU.pe.toFixed(1) + " times</b> its net income. That is an earnings yield of " + (100 / FU.pe).toFixed(1) + "%" + (C.t10 ? ", " + (100 / FU.pe > C.t10 ? "above" : "below") + " the " + C.t10.toFixed(2) + "% yield on a 10-year US Treasury." : ".") : ""
   ].filter(Boolean);
-  h += '<nav class="jump" aria-label="Sections">' + [["j-change", "Change"], ["j-conc", "Concentration"], ["j-movers", "Movers"], ["j-breadth", "Breadth"], ["j-makeup", "Countries and sectors"], ["j-val", "Valuation"], ["j-assets", "Other assets"]].map(x => '<button type="button" class="chip" data-jump="' + x[0] + '">' + x[1] + "</button>").join("") + "</nav>";
+  h += '<nav class="jump" aria-label="Sections">' + [["j-change", "Change"], ["j-conc", "Concentration"], ["j-movers", "Movers"], ["j-breadth", "Breadth"], ["j-makeup", "Countries and sectors"], ["j-val", "Valuation"], ["j-assets", "Other assets"]].filter(x => state.day === null || x[0] !== "j-val").map(x => '<button type="button" class="chip" data-jump="' + x[0] + '">' + x[1] + "</button>").join("") + "</nav>";
   h += '<div class="aggc brief"><h3>In brief</h3><ol>' + brief.map(x => "<li>" + x + "</li>").join("") + "</ol></div>";
   h += '<div class="aggc"><h3>Size</h3><div class="stats">' + st + "</div>" + (C.gdp ? '<p class="src">World GDP is one year of output and market cap is a stock of value, so the last figure shows scale only.</p>' : "") + "</div>";
 
@@ -741,7 +835,7 @@ function renderInsights(){
   const br = breadth(full), ag = ages(full), bs = br.s[p], AC = assetCard();
   h += '<div class="igrid">' +
     card("Largest moves over " + HEAD[p], esc(pm.top[0].n) + " rose the most, " + pct(pm.top[0][p]) + ". " + esc(pm.bot[0].n) + " fell the most, " + pct(pm.bot[0][p]) + ".", pm.html, "Percent change in price, with each name’s market cap below it.", "j-movers") +
-    card("Breadth", "Over " + HEAD[p] + " the total " + (bs.tot >= 0 ? "rose " : "fell ") + Math.abs(bs.tot).toFixed(2) + "% and the median name " + (bs.med >= 0 ? "rose " : "fell ") + Math.abs(bs.med).toFixed(2) + "%. " + (bs.tot > bs.med ? "The largest names did better than the typical name." : "The typical name did better than the largest names."), br.html, "The middle half runs from the 25th to the 75th percentile of names. Each row counts the names with a value at the start of the period" + (function(){ const m = full.filter(r => r.ytd === null || r.ytd === undefined).map(r => esc(r.n)); return m.length ? ", so 2026 so far leaves out " + m.join(", ").replace(/, ([^,]*)$/, " and $1") : ""; })() + ".", "j-breadth") +
+    card("Breadth", "Over " + HEAD[p] + " the total " + (bs.tot >= 0 ? "rose " : "fell ") + Math.abs(bs.tot).toFixed(2) + "% and the median name " + (bs.med >= 0 ? "rose " : "fell ") + Math.abs(bs.med).toFixed(2) + "%. " + (bs.tot > bs.med ? "The largest names did better than the typical name." : "The typical name did better than the largest names."), br.html, "The middle half runs from the 25th to the 75th percentile of names. Each row counts the names with a value at the start of the period" + (function(){ const m = full.filter(r => r.ytd === null || r.ytd === undefined).map(r => esc(r.n)); return m.length && m.length < full.length ? ", so 2026 so far leaves out " + m.join(", ").replace(/, ([^,]*)$/, " and $1") : ""; })() + ".", "j-breadth") +
     "</div>";
   h += '<div class="igrid">' +
     (fh ? card("Distance from the high", "The median name is " + Math.abs(fh.med).toFixed(1) + "% below its 52-week high. " + fh.deep + " of " + fh.n + " names are down 20% or more, and they hold " + fh.deepShare.toFixed(0) + "% of the value counted here.", fh.html, "Counts the " + fh.n + " names whose source page gave a 52-week range within 14 days of the snapshot. Prices are in the listing currency.") : "") +
@@ -753,29 +847,117 @@ function renderInsights(){
     card("Which sectors it sits in", esc(gs[0].k) + " holds " + (100 * gs[0].m / tot).toFixed(0) + "% of the value with " + gs[0].n + " names.", groupTable(full, "sec", "Sector", 11), "Sector labels come from stockanalysis.com company profiles. The 7-day and 30-day figures use each share's listing currency.") +
     "</div>";
 
+  if (state.day === null){
   h += card("Sectors side by side", "", sectorVal(full), "P/E is the sector\u2019s combined value divided by its combined net income, losses included. One large loss can lift it a lot, so the next column leaves out the loss-making names and says how many. Dividend yield is value-weighted. Revenue growth and distance from the 52-week high are the median name. Sectors with one name are left out.", "j-val");
   h += '<div class="igrid">' +
     card("Valuation", "", FU.val, "Net income is the market cap divided by the P/E ratio, or the reported loss for a loss-making name. EBIT yield is before interest and tax, so it is not the inverse of the P/E ratio. " + FU.age) +
     card("Profit and scale", "", FU.biz, "Figures in US dollars. Each line counts only the names that report it. Fiscal periods differ by company. Revenue and EBIT come from companiesmarketcap.com and net income from the P/E sources, so the margins are approximate.") +
     "</div>";
+  } else h += '<div class="aggc"><h3>Valuation</h3><p>Valuation and business figures are shown for the latest close only. No past profit or revenue was stored for these names.</p></div>';
   if (AC) h += card("Companies next to other assets", AC.take, AC.html, "Metal values are estimates: all the metal above ground times the spot price. ETFs hold shares of listed companies, so their value is already inside company market caps. For that reason the rows are not added together.", "j-assets");
   $("ins").innerHTML = h;
   renderAgg("ins-agg");
 }
 
-function ranked(view){
-  const all = D.rows.slice().sort((a,b) => b.m - a.m);
+function ranked(view, rows){
+  const all = (rows || D.rows).slice().sort((a,b) => b.m - a.m);
   const base = view === "companies" ? all.filter(r => r.k === "co") : all;
   return base.slice(0,100).map((r,i) => Object.assign({rank:i+1}, r));
 }
 const R = {companies: ranked("companies"), assets: ranked("assets")};
 const BY = {}; D.rows.forEach(r => { BY[slug(r.t)] = r; });
+const RC = {};
+function ranksAt(n){ const k = String(n); return RC[k] = RC[k] || {companies:ranked("companies", rowsAt(n)), assets:ranked("assets", rowsAt(n))}; }
+function applyDay(n){
+  state.day = n;
+  D.rows = rowsAt(n); D.agg = n === null ? LATEST.agg : null;
+  D.ctx = n === null || !LATEST.ctx ? LATEST.ctx : {gdp:LATEST.ctx.gdp, gdpLabel:LATEST.ctx.gdpLabel};
+  const q = ranksAt(n); R.companies = q.companies; R.assets = q.assets;
+  Object.keys(BY).forEach(k => { delete BY[k]; }); D.rows.forEach(r => { BY[slug(r.t)] = r; });
+  PLABEL.d1 = n === null ? "today" : "that day";
+}
+function setDay(n){
+  if (n === state.day) return;
+  applyDay(n); paintDay();
+  filtersUI(); renderHero(); renderTable(); renderMap(false);
+  if (!$("ins").hidden) renderInsights();
+  if (state.sel){ const r = BY[slug(state.sel)]; if (r) renderPane(r); else location.hash = state.view; }
+}
+const CALICON = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3.2" width="12" height="10.8" rx="2"/><path d="M2 6.8h12M5.3 1.6v3M10.7 1.6v3"/></svg>';
+function stepDay(n, d){ const all = SESS.concat([SNAP]), i = all.indexOf(n === null ? SNAP : n) + d; return i < 0 || i >= all.length ? undefined : all[i] === SNAP ? null : all[i]; }
+function paintDay(){
+  const n = state.day, b = $("day");
+  b.classList.toggle("past", n !== null);
+  b.innerHTML = CALICON + (n === null ? '<span class="lg">{{SNAPLONG}}{{SNAPWORD}}</span><span class="sh">{{SNAPSHORT}}</span><span class="old">{{STALENOTE}}</span>' : '<span class="lg">' + dLong(n) + ' close</span><span class="sh">' + dShort(n) + "</span>");
+  b.setAttribute("aria-label", (n === null ? "Showing the latest prices, {{SNAPLONG}}" : "Showing the close of " + dFull(n)) + ". Select to choose another date.");
+  $("day-prev").disabled = stepDay(n, -1) === undefined; $("day-next").disabled = stepDay(n, 1) === undefined;
+  $("daybar").hidden = n === null || !$("cmp").hidden;
+  if (n !== null){
+    const c = R.companies.length, gone = LATEST.rows.filter(r => r.k === "co").length - c;
+    $("daybar").innerHTML = "<p><b>Close of " + dFull(n) + ".</b> " + (gone > 0 ? c + " of today\u2019s 100 largest companies had a close by then. " : "These are today\u2019s 100 largest companies, ranked at that close. ") + "Values use today\u2019s share counts.</p>" + '<button type="button" class="clear" id="day-latest">Back to latest</button>';
+  }
+  document.querySelectorAll('.seg button[data-p="d1"], th[data-s="d1"] button').forEach(x => { x.textContent = n === null ? "Today" : "1 day"; });
+}
+
+/* One calendar serves the page date and every Compare column. */
+let cal = null;
+const TINT = {};
+function dayChange(n, t){
+  const id = n + (t || ""); if (TINT[id] !== undefined) return TINT[id];
+  let v = null;
+  if (t){ const r = pick(t, n); v = r ? r.d1 : null; }
+  else { const a = aggOf(ranksAt(n).companies, "d1"); v = a.then ? a.chg : null; }
+  return TINT[id] = v;
+}
+function openCal(anchor, o){
+  closeCal();
+  const at = o.day === null ? SNAP : o.day;
+  cal = Object.assign({anchor:anchor, y:dt(at).getUTCFullYear(), mo:dt(at).getUTCMonth()}, o);
+  anchor.setAttribute("aria-expanded", "true");
+  drawCal(); $("cal").hidden = false; placeCal();
+  const f = $("cal").querySelector('[aria-pressed="true"]') || $("cal").querySelector(".cal-d:not(:disabled)"); if (f) f.focus({preventScroll:true});
+}
+function closeCal(back){
+  if (!cal) return;
+  const a = cal.anchor; cal = null; $("cal").hidden = true;
+  a.setAttribute("aria-expanded", "false"); if (back && a.isConnected) a.focus();
+}
+function placeCal(){
+  const b = cal.anchor.getBoundingClientRect(), c = $("cal"), w = c.offsetWidth, h = c.offsetHeight;
+  c.style.left = Math.max(10, Math.min(window.innerWidth - w - 10, cal.right ? b.right - w : b.left)) + "px";
+  c.style.top = Math.max(10, b.bottom + 6 + h > window.innerHeight - 10 ? Math.min(window.innerHeight - h - 10, b.top - h - 6) : b.bottom + 6) + "px";
+}
+function drawCal(){
+  const y = cal.y, mo = cal.mo, first = dn(iso(Date.UTC(y, mo, 1) / 864e5)), days = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), on = cal.day === null ? SNAP : cal.day;
+  const lo = dt(SESS.length ? SESS[0] : SNAP), hi = dt(SNAP), key = y * 12 + mo, scale = cal.t ? 5 : 2;
+  let g = ["Mon","Tue","Wed","Thu","Fri"].map(x => "<span>" + x + "</span>").join("");
+  const w0 = dt(first).getUTCDay();
+  if (w0 >= 2 && w0 <= 5) g += "<span></span>".repeat(w0 - 1);
+  for (let i = 0; i < days; i++){
+    const n = first + i, w = dt(n).getUTCDay(); if (w === 0 || w === 6) continue;
+    const ok = (n === SNAP || SESS.indexOf(n) >= 0) && (!cal.t || pick(cal.t, n === SNAP ? null : n)), v = ok ? dayChange(n === SNAP ? null : n, cal.t) : null;
+    const tint = v === null || Math.abs(v) < 0.005 ? "var(--hm-0)" : "color-mix(in srgb,var(" + (v > 0 ? "--hm-up" : "--hm-down") + ") " + Math.round(18 + 72 * Math.min(1, Math.abs(v) / scale)) + "%,var(--hm-0))";
+    g += '<button type="button" class="cal-d" data-n="' + n + '"' + (ok ? ' style="--c:' + tint + '" aria-pressed="' + (n === on) + '" aria-label="' + dFull(n) + (v === null ? "" : ", " + pct(v)) + '"' : " disabled") + ">" + (i + 1) + (v === null ? "" : "<small>" + (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(1) + "</small>") + "</button>";
+  }
+  const q = [["Latest", null]].concat(SPOTS().filter(x => !cal.t || pick(cal.t, x[1])));
+  $("cal").innerHTML = '<div class="cal-h"><button type="button" class="ib" data-mo="-1" aria-label="Previous month"' + (key <= lo.getUTCFullYear() * 12 + lo.getUTCMonth() ? " disabled" : "") + '>\u2039</button><b aria-live="polite">' + ["January","February","March","April","May","June","July","August","September","October","November","December"][mo] + " " + y + '</b><button type="button" class="ib" data-mo="1" aria-label="Next month"' + (key >= hi.getUTCFullYear() * 12 + hi.getUTCMonth() ? " disabled" : "") + '>\u203a</button></div><div class="cal-g">' + g + '</div><div class="cal-q">' + q.map(x => '<button type="button" class="chip" data-n="' + (x[1] === null ? SNAP : x[1]) + '" aria-pressed="' + (x[1] === cal.day) + '">' + x[0] + "</button>").join("") + "</div><p>" + (cal.t ? "Color and figure: the 1-day change of " + esc(LATEST.rows.find(r => r.t === cal.t).n) + ", in percent." : "Color and figure: the total 1-day change of the 100 companies, in percent.") + "</p>";
+}
+// Named dates that fall inside the history, as [label, day].
+function SPOTS(){
+  if (!SESS.length) return [];
+  const ye = dn((dt(SNAP).getUTCFullYear() - 1) + "-12-31"), out = [["30 days ago", SNAP - 30], ["End of " + (dt(SNAP).getUTCFullYear() - 1), ye], ["A year ago", SNAP - 365]];
+  return out.filter(x => x[1] >= SESS[0]).map(x => [x[0], sessAt(x[1])]);
+}
 
 let stars = new Set();
 try { stars = new Set(JSON.parse(localStorage.getItem("mc100-stars") || "[]")); } catch (e) {}
 const CMAX = 6;
 let cmp = [];
-try { cmp = JSON.parse(localStorage.getItem("mc100-compare") || "[]").filter(t => D.rows.some(r => r.t === t)).slice(0, CMAX); } catch (e) { cmp = []; }
+const ckey = (t, n) => n === null || n === undefined ? t : t + "@" + iso(n);
+const cpart = k => { const i = k.lastIndexOf("@"); return i < 0 ? {t:k, n:null} : {t:k.slice(0, i), n:dn(k.slice(i + 1))}; };
+function pick(t, n){ return rowsAt(n).find(r => r.t === t) || null; }
+const colOf = k => { const c = cpart(k); if (c.n !== null && SESS.indexOf(c.n) < 0) return null; const r = pick(c.t, c.n); return r ? {k:k, t:c.t, n:c.n, r:r} : null; };
+try { cmp = JSON.parse(localStorage.getItem("mc100-compare") || "[]").filter(k => typeof k === "string").map(k => { const c = cpart(k); return c.n === SNAP ? c.t : k; }).filter((k,i,a) => a.indexOf(k) === i && colOf(k)).slice(0, CMAX); } catch (e) { cmp = []; }
 const rowOf = t => D.rows.find(r => r.t === t);
 function saveCmp(){ try { localStorage.setItem("mc100-compare", JSON.stringify(cmp)); } catch (e) {} $("cmp-n").textContent = cmp.length ? String(cmp.length) : ""; }
 function toggleCmp(t){
@@ -785,6 +967,8 @@ function toggleCmp(t){
 }
 const CMPICON = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12.5 6 7l3 3 5-7"/><path d="M2 4.5 6 9l3-2 5 6" opacity=".45"/></svg>';
 const PRESETS = [
+  ["NVIDIA now, 30 days ago and a year ago", () => [["NVDA", null]].concat(SPOTS().filter(x => !/^End/.test(x[0])).map(x => ["NVDA", x[1]])).map(x => ckey(x[0], x[1])), 1],
+  ["Apple now and NVIDIA at the end of 2025", () => SPOTS().filter(x => /^End/.test(x[0])).map(x => ckey("NVDA", x[1])).concat(["AAPL"]).reverse(), 1],
   ["The 5 largest companies", () => R.companies.slice(0, 5).map(r => r.t)],
   ["Apple, Microsoft and NVIDIA", () => ["AAPL", "MSFT", "NVDA"]],
   ["Gold, Bitcoin and the 2 largest companies", () => D.rows.filter(r => r.n === "Gold" || r.k === "crypto").map(r => r.t).concat(R.companies.slice(0, 2).map(r => r.t))],
@@ -794,8 +978,8 @@ const PRESETS = [
 ];
 function cmpChart(list, mode){
   const W = 900, H = 330, L = 58, Rt = 78, T = 14, B = 28, base = mode === "i2016" ? 2016 : mode === "i2021" ? 2021 : null;
-  const ser = list.map((r,i) => {
-    let pts = (r.h || []).filter(d => d[1] > 0);
+  const ser = list.map(x => {
+    const r = x.r, i = x.i; let pts = (r.h || []).filter(d => d[1] > 0);
     if (base){ const b0 = pts.find(d => d[0] === base); pts = b0 ? pts.filter(d => d[0] >= base).map(d => [d[0], 100 * d[1] / b0[1], d[1]]) : []; }
     return {r:r, i:i, pts:pts};
   });
@@ -823,9 +1007,75 @@ function cmpChart(list, mode){
   });
   return {svg:s + "</svg>", out:out};
 }
-function cmpVal(r, k){
-  const v = r[k], na = v === null || v === undefined || v === "";
-  if (k === "rank"){ const a = R.companies.find(x => x.t === r.t), b = R.assets.find(x => x.t === r.t); return (a ? "#" + a.rank + " company" : "") + (a && b ? "<small>#" + b.rank + " asset</small>" : b ? "#" + b.rank + " asset" : ""); }
+// Daily market cap of each name, with a marker at every chosen date.
+let DC = null;
+function dailyChart(names, cols){
+  const slim = window.innerWidth < 640, W = slim ? 440 : 900, H = slim ? 300 : 340, L = 58, Rt = slim ? 56 : 78, T = 26, B = 28, days = SESS.concat([SNAP]);
+  const ser = names.map(x => ({r:x.r, i:x.i, pts:days.map(n => { const r = pick(x.r.t, n === SNAP ? null : n); return r ? [n, r.m] : null; }).filter(Boolean)}));
+  const all = [].concat.apply([], ser.map(x => x.pts.map(p => p[1]))), mn = Math.min.apply(null, all), mx = Math.max.apply(null, all);
+  const lo = Math.log10(mn / 1.04), hi = Math.log10(mx * 1.04), n0 = days[0], n1 = SNAP;
+  const X = n => L + (W - L - Rt) * (n - n0) / Math.max(1, n1 - n0), Y = v => T + (H - T - B) * (1 - (Math.log10(v) - lo) / (hi - lo));
+  let ticks = [];
+  if (hi - lo < 0.75){ const st = niceStep(mx - mn || mx); for (let v = Math.ceil(mn / st) * st; v <= mx * 1.04; v += st) ticks.push(v); }
+  else [[1], [1, 3], [1, 2, 5]].some(ms => { ticks = []; for (let e = Math.floor(lo) - 1; e <= Math.ceil(hi); e++) ms.forEach(m => { const v = m * Math.pow(10, e); if (Math.log10(v) >= lo && Math.log10(v) <= hi) ticks.push(v); }); return ticks.length >= 4; });
+  let s = '<svg class="ch" id="dsvg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Daily market cap from ' + dLong(n0) + " to " + dLong(n1) + ', on a log scale">';
+  ticks.forEach(v => { s += '<line class="grid" x1="' + L + '" x2="' + (W - Rt) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/><text class="ax" x="' + (L - 8) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + capShort(v) + "</text>"; });
+  for (let y = dt(n0).getUTCFullYear(), m = dt(n0).getUTCMonth(); ; m++){ const n = Date.UTC(y, m, 1) / 864e5; if (n > n1) break; if (n < n0 || dt(n).getUTCMonth() % 2) continue; s += '<text class="ax" x="' + X(n).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + MON[dt(n).getUTCMonth()] + (dt(n).getUTCMonth() === 0 ? " " + dt(n).getUTCFullYear() : "") + "</text>"; }
+  const ends = ser.map(x => ({x:x, y0:Y(x.pts[x.pts.length - 1][1]), y:Y(x.pts[x.pts.length - 1][1])})).sort((a,b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+  ser.forEach(x => { const e = ends.find(q => q.x === x);
+    s += '<g style="--c:var(--c' + (x.i + 1) + ')"><path class="cl" d="' + x.pts.map((p,j) => (j ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("") + '"/><text class="clab" x="' + (W - Rt + 9) + '" y="' + (e.y + 4).toFixed(1) + '">' + esc(shortT(x.r.t)) + "</text></g>"; });
+  const seen = {};
+  cols.forEach((c,i) => { const n = c.n === null ? SNAP : c.n, x = X(n).toFixed(1), y = Y(c.r.m).toFixed(1);
+    s += '<g style="--c:var(--c' + (i + 1) + ')"><line class="mk" x1="' + x + '" x2="' + x + '" y1="' + T + '" y2="' + (H - B) + '"/><circle class="mkd" cx="' + x + '" cy="' + y + '" r="6"/></g>';
+    if (!seen[n]){ seen[n] = 1; const near = Object.keys(seen).some(q => +q !== n && Math.abs(X(+q) - X(n)) < 62); if (!near) s += '<text class="ax lab" x="' + x + '" y="' + (T - 9) + '" text-anchor="' + (n - n0 < 14 ? "start" : "middle") + '">' + dShort(n) + "</text>"; } });
+  DC = {days:days, ser:ser, X:X, W:W, L:L, Rt:Rt, n0:n0, n1:n1};
+  return s + '<line class="cur" id="dcur" y1="' + T + '" y2="' + (H - B) + '" hidden/></svg>';
+}
+function dailyTip(e){
+  const g = $("dsvg"), tip = $("tip"); if (!g || !DC) return;
+  const b = g.getBoundingClientRect(), x = (e.clientX - b.left) * DC.W / b.width, f = (x - DC.L) / (DC.W - DC.L - DC.Rt);
+  if (f < -0.02 || f > 1.02){ hideDaily(); return; }
+  const at = DC.n0 + f * (DC.n1 - DC.n0); let n = DC.days[0]; DC.days.forEach(d => { if (Math.abs(d - at) < Math.abs(n - at)) n = d; });
+  const c = $("dcur"); c.removeAttribute("hidden"); c.setAttribute("x1", DC.X(n)); c.setAttribute("x2", DC.X(n));
+  tip.innerHTML = "<b>" + dFull(n) + "</b>" + DC.ser.map(s => { const p = s.pts.find(q => q[0] === n); return "<span>" + esc(shortT(s.r.t)) + "  " + (p ? cap(p[1]) : "\u2013") + "</span>"; }).join("");
+  tip.dataset.t = ""; tip.hidden = false;
+  tip.style.left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, e.clientX + 14)) + "px";
+  tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 14) + "px";
+}
+function hideDaily(){ $("tip").hidden = true; const c = $("dcur"); if (c) c.setAttribute("hidden", ""); }
+// How two columns differ. b is the later one, or the first column when both share a date.
+function pairOf(cols){
+  if (cols.length !== 2) return null;
+  const d = c => c.n === null ? SNAP : c.n;
+  return d(cols[1]) > d(cols[0]) ? {a:cols[0], b:cols[1]} : {a:cols[1], b:cols[0]};
+}
+const cDate = c => dLong(c.n === null ? SNAP : c.n);
+function verdict(pr){
+  const a = pr.a, b = pr.b, d = b.r.m - a.r.m, same = a.t === b.t;
+  if (same) return "<b>" + esc(b.r.n) + "</b> went from <b>" + cap(a.r.m) + "</b> on " + cDate(a) + " to <b>" + cap(b.r.m) + "</b> on " + cDate(b) + ". That is " + (d >= 0 ? "a rise" : "a fall") + " of " + cap(Math.abs(d)) + ", or " + '<b class="' + (d >= 0 ? "up" : "down") + '">' + pct(100 * d / a.r.m) + "</b>.";
+  const hi = d >= 0 ? b : a, lo = d >= 0 ? a : b, x = hi.r.m / lo.r.m;
+  return "<b>" + esc(hi.r.n) + "</b> on " + cDate(hi) + " was worth <b>" + cap(hi.r.m) + "</b>. That is " + (x >= 1.995 ? "<b>" + x.toFixed(1) + " times</b> " : "<b>" + ((x - 1) * 100).toFixed(1) + "% more</b> than ") + "<b>" + esc(lo.r.n) + "</b> on " + cDate(lo) + ", at <b>" + cap(lo.r.m) + "</b>. The gap is " + cap(Math.abs(d)) + ".";
+}
+const PTS = {d1:1, d7:1, d30:1, ytd:1, c5:1, c10:1, off:1, dy:1, rg:1, ng:1, om:1, nm:1};
+function diffCell(pr, k){
+  const NA = '<span class="na">&ndash;</span>', cls = v => v > 0 ? "up" : v < 0 ? "down" : "";
+  if (k === "rank"){
+    const f = c => { const q = ranksAt(c.n), v = c.r.k === "co" && pr.a.r.k === "co" && pr.b.r.k === "co" ? q.companies : q.assets, x = v.find(r => r.t === c.t); return x ? x.rank : null; }, x = f(pr.a), y = f(pr.b);
+    if (x === null || y === null) return NA; const d = x - y;
+    return d ? '<span class="' + cls(d) + '">' + (d > 0 ? "\u25B2 " : "\u25BC ") + Math.abs(d) + (Math.abs(d) === 1 ? " place" : " places") + "</span>" : "same";
+  }
+  const x = pr.a.r[k], y = pr.b.r[k];
+  if (typeof x !== "number" || typeof y !== "number" || k === "y" || (k === "p" && pr.a.t !== pr.b.t)) return NA;
+  if (PTS[k]) return pts(y - x);
+  if (x <= 0 || y <= 0) return NA;
+  const v = 100 * (y / x - 1);
+  return '<span class="' + (k === "m" || k === "p" ? cls(v) : "") + '">' + big(v) + "</span>" + (k === "m" ? "<small>" + money(y - x) + "</small>" : "");
+}
+function cmpVal(c, k){
+  const r = c.r, v = r[k], na = v === null || v === undefined || v === "";
+  if (k === "close") return dLong(dn(r.pd || D.meta.snap));
+  if (k === "rank"){ const q = ranksAt(c.n), a = q.companies.find(x => x.t === r.t), b = q.assets.find(x => x.t === r.t); return (a ? "#" + a.rank + " company" : "") + (a && b ? "<small>#" + b.rank + " asset</small>" : b ? "#" + b.rank + " asset" : ""); }
   if (k === "kind") return esc(r.k === "co" ? (r.sec || "Company") : KINDLONG[r.k]);
   if (k === "y") return r.k === "etf" ? esc(String(r.y || "")) : year(r);
   if (na) return '<span class="na">&ndash;</span>';
@@ -840,35 +1090,57 @@ function cmpVal(r, k){
   if (k === "emp") return v.toLocaleString("en-US");
   return esc(String(v));
 }
-const CROWS = [["Size", [["Market cap", "m"], ["Rank", "rank"], ["Price", "p"]]],
-  ["Change", [["Today", "d1"], ["7 days", "d7"], ["30 days", "d30"], ["Since end of 2025", "ytd"], ["Since end of 2021", "c5"], ["Since end of 2016", "c10"], ["From 52-week high", "off"]]],
+const CROWS = [["Size", [["Close used", "close"], ["Market cap", "m"], ["Rank", "rank"], ["Price", "p"]]],
+  ["Change", [["1 day", "d1"], ["7 days", "d7"], ["30 days", "d30"], ["Since end of 2025", "ytd"], ["Since end of 2021", "c5"], ["Since end of 2016", "c10"], ["From 52-week high", "off"]]],
   ["Valuation", [["P/E ratio", "pe"], ["Forward P/E", "fpe"], ["Price to sales", "ps"], ["Dividend yield", "dy"], ["Beta", "beta"]]],
   ["Business", [["Revenue", "rev"], ["Revenue growth", "rg"], ["EBIT", "earn"], ["Operating margin", "om"], ["Net income", "ni"], ["Net margin", "nm"], ["Employees", "emp"], ["Value per employee", "cpe"]]],
   ["Profile", [["Sector or type", "kind"], ["Country", "c"], ["Founded or launched", "y"]]]];
 function renderCompare(){
-  const list = cmp.map(rowOf).filter(Boolean);
-  let h = '<div class="ihead"><div><h2>Compare</h2><p>Put up to ' + CMAX + " names side by side. Add a name here, or use the Compare button at the top of any name\u2019s details. Your picks are saved in this browser.</p></div></div>";
-  h += '<div class="cmpbar">' + list.map((r,i) => '<span class="cchip" style="--c:var(--c' + (i + 1) + ')"><i></i><a href="#' + slug(r.t) + '">' + esc(r.n) + '</a><button type="button" data-rm="' + esc(r.t) + '" aria-label="Remove ' + esc(r.n) + '">\u2715</button></span>').join("") +
-    (list.length < CMAX ? '<label class="cadd"><input id="cmp-add" list="cmp-names" placeholder="Add a name or ticker" aria-label="Add a name to compare" autocomplete="off"></label><datalist id="cmp-names">' + D.rows.filter(r => cmp.indexOf(r.t) < 0).sort((a,b) => b.m - a.m).map(r => '<option value="' + esc(r.n) + '">' + esc(shortT(r.t)) + "</option>").join("") + "</datalist>" : '<span class="cfull">' + CMAX + " is the most. Remove one to add another.</span>") +
+  const cols = cmp.map(colOf).filter(Boolean), names = cols.filter((c,i) => cols.findIndex(x => x.t === c.t) === i).map(c => ({r:LATEST.rows.find(r => r.t === c.t), i:cols.indexOf(c)}));
+  let h = '<div class="ihead"><div><h2>Compare</h2><p>Put up to ' + CMAX + " columns side by side. Each column is one name on one date. Use the same name twice to see how it changed, or put two names on different dates. Your picks are saved in this browser.</p></div></div>";
+  if (cols.length) h += '<div class="slots">' + cols.map((c,i) => '<div class="slot" style="--c:var(--c' + (i + 1) + ')"><div class="slot-n"><a href="#' + slug(c.t) + '" title="Open ' + esc(c.r.n) + '">' + esc(c.r.n) + '</a><button type="button" data-rm="' + i + '" aria-label="Remove ' + esc(c.r.n) + ", " + cDate(c) + '">\u2715</button></div>' +
+    '<button type="button" class="daybtn' + (c.n === null ? "" : " past") + '" data-slot="' + i + '" aria-haspopup="dialog" aria-expanded="false" aria-label="Date for ' + esc(c.r.n) + ": " + cDate(c) + '. Select to change.">' + cDate(c) + CALICON + '</button><div class="slot-v">' + cap(c.r.m) + "</div>" +
+    (cols.length < CMAX && SESS.length ? '<button type="button" class="slot-x" data-dup="' + i + '" aria-haspopup="dialog">Add another date</button>' : "") + "</div>").join("") + "</div>";
+  h += '<div class="cmpbar">' +
+    (cols.length < CMAX ? '<label class="cadd"><input id="cmp-add" list="cmp-names" placeholder="Add a name or ticker" aria-label="Add a name to compare" autocomplete="off"></label><datalist id="cmp-names">' + D.rows.slice().sort((a,b) => b.m - a.m).map(r => '<option value="' + esc(r.n) + '">' + esc(shortT(r.t)) + "</option>").join("") + "</datalist>" + (state.day === null ? "" : '<span class="cfull">New names start at ' + dLong(state.day) + ", the date at the top.</span>") : '<span class="cfull">' + CMAX + " is the most. Remove one to add another.</span>") +
     (stars.size ? '<button type="button" class="chip" data-preset="stars">Use my starred names</button>' : "") +
-    (list.length ? '<button type="button" class="clear" data-preset="none">Clear all</button>' : "") + "</div>";
-  if (list.length < 2){
-    h += '<div class="aggc"><h3>' + (list.length ? "Add one more name" : "Pick names to compare") + '</h3><p>Or start from one of these sets.</p><div class="chips">' + PRESETS.map((p,i) => p[1]().length > 1 ? '<button type="button" class="chip" data-preset="' + i + '">' + p[0] + "</button>" : "").join("") + "</div></div>";
-  } else {
-    const mode = state.cmode || "value", ch = cmpChart(list, mode), by = mode === "i2016" ? 2016 : 2021, names = l => l.map(r => esc(r.n)).join(", ").replace(/, ([^,]*)$/, " and $1");
-    h += '<div class="aggc"><div class="chead"><h3>' + (mode === "value" ? "Market cap over time" : "Growth since the end of " + by) + '</h3><div class="seg" role="group" aria-label="Chart shows">' + [["value", "Value"], ["i2021", "Growth since 2021"], ["i2016", "Growth since 2016"]].map(x => '<button type="button" data-cm="' + x[0] + '" aria-pressed="' + (x[0] === mode) + '">' + x[1] + "</button>").join("") + "</div></div>" +
-      '<p class="take">' + (mode === "value" ? "Value at the end of each year." : "Every line starts at 100 at the end of " + by + ", so a line at 300 means the value tripled.") + " The axis is a log scale, so equal steps up are equal percentage rises.</p>" +
-      (ch.svg || '<p class="src">None of these names has a value for that year.</p>') + (ch.out.length ? '<p class="src">' + (mode === "value" ? "No year by year history for " : "No end of " + by + " value for ") + names(ch.out) + ".</p>" : "") + "</div>";
-    let old = false;
+    (cols.length ? '<button type="button" class="clear" data-preset="none">Clear all</button>' : "") + "</div>";
+  if (state.cmsg) h += '<p class="cmsg" role="status">' + esc(state.cmsg) + "</p>";
+  state.cmsg = "";
+  if (cols.length === 1 && SESS.length){
+    const c = cols[0], sp = [["Latest", null]].concat(SPOTS()).filter(x => x[1] !== c.n && pick(c.t, x[1]));
+    h += '<div class="aggc"><h3>Compare ' + esc(c.r.n) + " with its own past</h3><p>Pick a date here, select Add another date above, or add a second name.</p>" + '<div class="chips">' + sp.map(x => '<button type="button" class="chip" data-add="' + esc(ckey(c.t, x[1])) + '">' + x[0] + ", " + dLong(x[1] === null ? SNAP : x[1]) + "</button>").join("") + "</div></div>";
+  } else if (cols.length < 2){
+    h += '<div class="aggc"><h3>Pick names to compare</h3><p>Or start from one of these sets.</p><div class="chips">' + PRESETS.map((p,i) => p[1]().length > 1 ? '<button type="button" class="chip" data-preset="' + i + '">' + p[0] + "</button>" : "").join("") + "</div></div>";
+  }
+  if (cols.length >= 2){
+    const pr = pairOf(cols);
+    if (pr) h += '<p class="vs">' + verdict(pr) + "</p>";
+    const daily = SESS.length > 1, mode = state.cmode || (daily ? "daily" : "value"), by = mode === "i2016" ? 2016 : 2021, join = l => l.map(r => esc(r.n)).join(", ").replace(/, ([^,]*)$/, " and $1");
+    const ch = mode === "daily" ? {svg:dailyChart(names, cols), out:[]} : cmpChart(names, mode);
+    h += '<div class="aggc"><div class="chead"><h3>' + (mode === "daily" ? "Market cap by day" : mode === "value" ? "Market cap by year" : "Growth since the end of " + by) + '</h3><div class="seg" role="group" aria-label="Chart shows">' + (daily ? [["daily", "Daily"]] : []).concat([["value", "Yearly"], ["i2021", "Since 2021"], ["i2016", "Since 2016"]]).map(x => '<button type="button" data-cm="' + x[0] + '" aria-pressed="' + (x[0] === mode) + '">' + x[1] + "</button>").join("") + "</div></div>" +
+      '<p class="take">' + (mode === "daily" ? "Each dot marks a date you picked. Point at the chart to read any day." : mode === "value" ? "Value at the end of each year, and the latest value." : "Every line starts at 100 at the end of " + by + ", so a line at 300 means the value tripled.") + " The axis is a log scale, so equal steps up are equal percentage rises.</p>" +
+      (ch.svg || '<p class="src">None of these names has a value for that year.</p>') + (ch.out.length ? '<p class="src">' + (mode === "value" ? "No year by year history for " : "No end of " + by + " value for ") + join(ch.out) + ".</p>" : "") + "</div>";
+    let old = false; const past = cols.some(c => c.n !== null), tag = c => esc(shortT(c.t)) + "<small>" + cDate(c) + "</small>";
     const body = CROWS.map(g => {
-      const rows = g[1].map(d => { const cells = list.map(r => cmpVal(r, d[1])); if (cells.every(c => !c || c.indexOf('class="na"') >= 0)) return ""; if (cells.some(c => c.indexOf('class="dd"') >= 0)) old = true; return '<tr><td class="l">' + d[0] + "</td>" + cells.map(c => "<td>" + (c || '<span class="na">&ndash;</span>') + "</td>").join("") + "</tr>"; }).join("");
-      return rows ? '<tr class="sec"><td class="l">' + g[0] + "</td>" + list.map((r,i) => '<td style="--c:var(--c' + (i + 1) + ')">' + (g[0] === "Size" ? "" : "<i></i>" + esc(shortT(r.t))) + "</td>").join("") + "</tr>" + rows : "";
+      const rows = g[1].map(d => { const cells = cols.map(c => cmpVal(c, d[1])); if (cells.every(c => !c || c.indexOf('class="na"') >= 0)) return ""; if (cells.some(c => c.indexOf('class="dd"') >= 0)) old = true; return '<tr><td class="l">' + d[0] + "</td>" + cells.map(c => "<td>" + (c || '<span class="na">&ndash;</span>') + "</td>").join("") + (pr ? '<td class="df">' + diffCell(pr, d[1]) + "</td>" : "") + "</tr>"; }).join("");
+      return rows ? '<tr class="sec"><td class="l">' + g[0] + "</td>" + cols.map((c,i) => '<td style="--c:var(--c' + (i + 1) + ')">' + (g[0] === "Size" ? "" : "<i></i>" + tag(c)) + "</td>").join("") + (pr ? "<td></td>" : "") + "</tr>" + rows : "";
     }).join("");
-    h += '<div class="aggc cmpt"><table><thead><tr><th class="l"></th>' + list.map((r,i) => '<th style="--c:var(--c' + (i + 1) + ')"><i></i><a href="#' + slug(r.t) + '">' + esc(r.n) + "</a></th>").join("") + "</tr></thead><tbody>" + body + '</tbody></table><p class="src">Money figures are in US dollars. A dash means the source gave no figure.' + (old ? " \u00a7 marks a figure from a source page stored more than 7 days before the snapshot." : "") + " Open a name for its sources and dates.</p></div>";
+    h += '<div class="aggc cmpt"><table style="min-width:' + (124 + 122 * (cols.length + (pr ? 1 : 0))) + 'px"><thead><tr><th class="l"></th>' + cols.map((c,i) => '<th style="--c:var(--c' + (i + 1) + ')"><i></i><a href="#' + slug(c.t) + '">' + esc(c.r.n) + "</a><small>" + cDate(c) + "</small></th>").join("") + (pr ? '<th class="df">' + (pr.a.t === pr.b.t ? "Change" : "Difference") + "<small>" + (pr.a.t === pr.b.t ? dShort(pr.a.n === null ? SNAP : pr.a.n) + " to " + dShort(pr.b.n === null ? SNAP : pr.b.n) : esc(shortT(pr.b.t)) + " against " + esc(shortT(pr.a.t))) + "</small></th>" : "") + "</tr></thead><tbody>" + body + '</tbody></table><p class="src">Money figures are in US dollars. A dash means there is no figure.' + (past ? " Values on earlier dates are that day\u2019s close times today\u2019s share count, ranked among today\u2019s names. Valuation and business figures are shown for the latest close only." : "") + (old ? " \u00a7 marks a figure from a source page stored more than 7 days before the snapshot." : "") + " Open a name for its sources and dates.</p></div>";
   }
   $("cmp").innerHTML = h;
 }
-function setCmp(list){ cmp = list.filter((t,i) => list.indexOf(t) === i && rowOf(t)).slice(0, CMAX); saveCmp(); renderCompare(); }
+function setCmp(list){ cmp = list.filter((k,i) => list.indexOf(k) === i && colOf(k)).slice(0, CMAX); saveCmp(); renderCompare(); }
+function noClose(t, n){ const r = LATEST.rows.find(x => x.t === t), f = SESS.find(x => pick(t, x)); return r.n + " has no close on " + dLong(n) + "." + (f ? " Its first close here is " + dLong(f) + "." : ""); }
+// Put column i on day n, or add a new column when i is null.
+function placeCol(i, t, n){
+  const k = ckey(t, n), next = cmp.slice(), at = cmp.indexOf(k);
+  if (!pick(t, n)) state.cmsg = noClose(t, n);
+  else if (at >= 0 && at !== i) state.cmsg = LATEST.rows.find(x => x.t === t).n + " on " + dLong(n === null ? SNAP : n) + " is already a column.";
+  else if (i === null){ if (next.length < CMAX) next.push(k); }
+  else next[i] = k;
+  setCmp(next);
+}
 function saveStars(){ try { localStorage.setItem("mc100-stars", JSON.stringify(Array.from(stars))); } catch (e) {} }
 
 function cap(v){
@@ -973,7 +1245,7 @@ function renderHero(){
   const full = R[state.view], p = state.period;
   const total = full.reduce((a,r) => a + r.m, 0);
   $("h-total").textContent = "$" + (total/1e12).toFixed(1) + " trillion";
-  $("h-what").textContent = state.view === "companies" ? "in the 100 largest public companies" : "in the 100 largest assets of any kind";
+  $("h-what").textContent = state.day !== null ? "in " + full.length + " of today\u2019s largest " + (state.view === "companies" ? "public companies" : "assets") + ", on " + dLong(state.day) : state.view === "companies" ? "in the 100 largest public companies" : "in the 100 largest assets of any kind";
   const have = full.filter(r => r[p] !== null && r[p] !== undefined);
   const up = have.filter(r => r[p] > 0.004).length, down = have.filter(r => r[p] < -0.004).length;
   $("h-breadth").innerHTML = '<b class="up">' + up + ' up</b><b class="down">' + down + " down</b><i>" + PLABEL[p] + "</i>";
@@ -986,7 +1258,7 @@ function renderHero(){
   $("lg-lo").textContent = "−" + PCAP[p] + "%";
   $("lg-hi").textContent = "+" + PCAP[p] + "%";
   const miss = full.filter(r => r.d30 === null).length;
-  $("n-missing").textContent = miss ? "A dash in the 30-day column means there is no close from {{D30REF}}. That applies to " + miss + (miss === 1 ? " row" : " rows") + " in this view." : "";
+  $("n-missing").textContent = miss ? "A dash in the 30-day column means there is no close from " + (state.day === null ? "{{D30REF}}" : dShort(state.day - 30)) + ". That applies to " + miss + (miss === 1 ? " row" : " rows") + " in this view." : "";
 }
 
 function thenOf(r, k){ const d = r[k]; return (d === null || d === undefined) ? null : r.m / (1 + d / 100); }
@@ -1070,7 +1342,7 @@ function renderAgg(target){
   const fn30 = miss30 ? '<p class="fn">* Like for like. Leaves out ' + full.filter(r => r.d30 === null || r.d30 === undefined).map(r => esc(r.n)).join(", ") + ", which " + (miss30 === 1 ? "has" : "have") + " no price 30 days ago.</p>" : "";
   const note = "Each figure follows today's members and compares each name's value now with its own value then. Names that entered or left a group in between are not tracked. Changes for shares listed outside the US are in the listing currency, so currency moves are left out." +
     (miss30 ? " The 30-day figures marked * are like for like. They leave out " + full.filter(r => r.d30 === null || r.d30 === undefined).map(r => esc(r.n) + " (" + cap(r.m) + ")").join(", ") + ", with no price 30 days ago, on both sides. That newly listed value also lowers the top 10's share now by " + Math.abs((tot10 / tot100 - a10.d30.now / a100.d30.now) * 100).toFixed(2) + " points." : "") +
-    (co ? (A ? " Ranks 101 to 1,000 take market caps from companiesmarketcap.com and 1-day and 7-day changes from 8marketcap.com, matched by ticker for " + Math.round(A.t900.cov7 * 100) + "% of their value. The rest is assumed to have moved with the matched names. No 30-day changes were gathered for those ranks." : " Top 500 and top 1,000 figures could not be gathered.") : " Top 500 and top 1,000 comparisons cover companies only.");
+    (co ? (A ? " Ranks 101 to 1,000 take market caps from companiesmarketcap.com and 1-day and 7-day changes from 8marketcap.com, matched by ticker for " + Math.round(A.t900.cov7 * 100) + "% of their value. The rest is assumed to have moved with the matched names. No 30-day changes were gathered for those ranks." : state.day !== null ? " Top 500 and top 1,000 figures exist for the latest close only." : " Top 500 and top 1,000 figures could not be gathered.") : " Top 500 and top 1,000 comparisons cover companies only.");
   $(target || "agg").innerHTML = '<div class="aggc" data-j="j-change"><h3>Total change</h3><p>How much value each group gained or lost. The average name row shows the change of a typical name, because the totals follow the largest names.</p><table><thead>' + headA + "</thead><tbody>" + rowsA + "</tbody></table>" + fn30 + '<p class="verdict">' + verdictA + "</p></div>" +
     '<div class="aggc" data-j="j-conc"><h3>Concentration</h3><p>A rising share means value is gathering in fewer names. The equal-size equivalent is the number of same-sized names that would be just as concentrated, so a lower number means more concentration. The small figure is the change since then.</p>' + split + "<table><thead>" + headC + "</thead><tbody>" + rowsC + "</tbody></table>" + fn30 + (verdict ? '<p class="verdict">' + verdict + "</p>" : "") + "</div>" +
     '<p class="aggn">' + note + "</p>";
@@ -1115,7 +1387,7 @@ function layout(items, W, H){
 }
 function tipHtml(r){
   const row = R[state.view].find(x => x.t === r.t), c = (k, v) => v === null || v === undefined ? "" : k + ' <i class="' + (v > 0.004 ? "up" : v < -0.004 ? "down" : "") + '" style="font-style:normal">' + pct(v) + "</i>";
-  return "<b>" + esc(r.n) + "</b><span>" + (row ? "#" + row.rank + " \u00b7 " : "") + cap(r.m) + " \u00b7 " + esc(r.k === "co" ? (r.sec || "Company") : KINDLONG[r.k]) + "</span><span>" + [c("Today", r.d1), c("7d", r.d7), c("30d", r.d30)].filter(Boolean).join(" \u00b7 ") + "</span>";
+  return "<b>" + esc(r.n) + "</b><span>" + (row ? "#" + row.rank + " \u00b7 " : "") + cap(r.m) + " \u00b7 " + esc(r.k === "co" ? (r.sec || "Company") : KINDLONG[r.k]) + "</span><span>" + [c(state.day === null ? "Today" : "1d", r.d1), c("7d", r.d7), c("30d", r.d30)].filter(Boolean).join(" \u00b7 ") + "</span>";
 }
 function renderMap(animate){
   const el = $("map"), W = el.clientWidth || 900, H = el.clientHeight || 320, p = state.period;
@@ -1228,23 +1500,25 @@ function renderPane(r){
   const v = state.view, vis = visible(), list = vis.some(x => x.t === r.t) ? vis : R[v];
   const i = list.findIndex(x => x.t === r.t), prev = list[i - 1], next = list[i + 1];
   const rc = R.companies.findIndex(x => x.t === r.t), ra = R.assets.findIndex(x => x.t === r.t), on = stars.has(r.t);
+  const inC = cmp.indexOf(ckey(r.t, state.day)) >= 0;
   let h = '<div class="p-top"><a class="ib" href="#' + v + '" aria-label="Close details" title="Close (Esc)">✕</a>' +
     (prev ? '<a class="ib" href="#' + slug(prev.t) + '" aria-label="Previous: ' + esc(prev.n) + '" title="Previous (↑)">↑</a>' : '<span class="ib off">↑</span>') +
     (next ? '<a class="ib" href="#' + slug(next.t) + '" aria-label="Next: ' + esc(next.n) + '" title="Next (↓)">↓</a>' : '<span class="ib off">↓</span>') +
     '<button type="button" class="ib tx" data-star="' + esc(r.t) + '" aria-pressed="' + on + '" aria-label="Star ' + esc(r.n) + '" title="Keep this name in your starred list">' + (on ? "★ Starred" : "☆ Star") + "</button>" +
-    '<button type="button" class="ib tx" data-cmp="' + esc(r.t) + '" aria-pressed="' + (cmp.indexOf(r.t) >= 0) + '" title="' + (cmp.indexOf(r.t) >= 0 ? "Remove from Compare" : "Add to Compare") + '">' + CMPICON + (cmp.indexOf(r.t) >= 0 ? "In Compare" : "Compare") + "</button>" +
-    (cmp.length > 1 && cmp.indexOf(r.t) >= 0 ? '<a class="cgo" href="#compare">Compare ' + cmp.length + " \u2192</a>" : "") +
+    '<button type="button" class="ib tx" data-cmp="' + esc(r.t) + '" aria-pressed="' + inC + '" title="' + (inC ? "Remove from Compare" : "Add to Compare" + (state.day === null ? "" : " at " + dLong(state.day))) + '">' + CMPICON + (inC ? "In Compare" : "Compare") + "</button>" +
+    (cmp.length && inC ? '<a class="cgo" href="#compare">Compare ' + (cmp.length > 1 ? cmp.length + " " : "") + "\u2192</a>" : "") +
     "</div>";
-  h += '<div class="p-head">' + av(r) + "<div><h2>" + esc(r.n) + '</h2><span class="tk">' + esc(r.t) + (r.ex ? " · " + esc(r.ex) : "") + '</span><span class="where">' + (rc >= 0 ? "#" + (rc + 1) + " company · " : "") + (ra >= 0 ? "#" + (ra + 1) + " asset" : "outside the top 100 assets") + "</span></div></div>";
+  h += '<div class="p-head">' + av(r) + "<div><h2>" + esc(r.n) + '</h2><span class="tk">' + esc(r.t) + (r.ex ? " · " + esc(r.ex) : "") + '</span><span class="where">' + (rc >= 0 ? "#" + (rc + 1) + " company · " : "") + (ra >= 0 ? "#" + (ra + 1) + " asset" : "outside the top 100 assets") + (state.day === null ? "" : " \u00b7 " + dLong(state.day)) + "</span></div></div>";
+  if (state.day !== null && dn(r.pd) < state.day) h += '<p class="cap" style="margin:0;font-size:12px;color:var(--muted)">No close on this day. The figures use the close of ' + dLong(dn(r.pd)) + ".</p>";
   if (r.desc) h += '<p class="p-desc">' + esc(r.desc) + "</p>";
   h += '<div class="tags"><span class="tag k">' + KINDLONG[r.k] + "</span>" + (r.cats || []).slice(0, 4).map(c => '<span class="tag">' + esc(c) + "</span>").join("") + "</div>";
-  h += '<div class="stats">' + stat("Market cap", cap(r.m)) + stat("Price", price(r.p)) + pstat("Today", r.d1) +
+  h += '<div class="stats">' + stat("Market cap", cap(r.m)) + stat("Price", price(r.p)) + pstat(state.day === null ? "Today" : "1 day", r.d1) +
        pstat("7 days", r.d7, r.w7) + pstat("30 days", r.d30, r.w30) + pstat("Since end of 2025", r.ytd === undefined ? null : r.ytd, "No end of 2025 value") + "</div>";
 
   if (r.h && r.h.length > 1){
     const last = r.h[r.h.length - 1], lab = last[0] + " · " + cap(last[1]);
     h += '<div class="card"><h3>Market cap history <small id="ro" data-d="' + lab + '">' + lab + "</small></h3>" + chart(r.h) +
-         '<p class="cap">End of each year from ' + r.h[0][0] + ". The yellow bar is the latest value. Point at a bar to read it." + growthLine(r) + "</p></div>";
+         '<p class="cap">End of each year from ' + r.h[0][0] + ". The yellow bar is the " + (state.day === null ? "latest value" : "value on " + dLong(state.day)) + ". Point at a bar to read it." + (state.day === null ? growthLine(r) : "") + "</p></div>";
   } else {
     h += '<div class="card"><h3>Market cap history</h3><p class="cap" style="margin:0">The source page gave no year by year history for this ' + (r.k === "co" ? "company" : "asset") + ".</p></div>";
   }
@@ -1266,6 +1540,7 @@ function renderPane(r){
               fact("Revenue per employee", r.emp && r.rev != null ? cap(r.rev / r.emp) : "", 1);
   if (biz) h += '<div class="card"><h3>Business</h3><dl>' + biz + '</dl><p class="cap">Figures in US dollars.' + (r.nm != null ? " Net income is the market cap divided by the P/E ratio, and revenue comes from another source, so read the net margin as a rough figure." : "") + (r.rg != null || r.ng != null ? " Growth rates are from the stockanalysis.com page" + (r.vq ? " dated " + esc(r.vq) : "") + "." : "") + "</p></div>";
 
+  if (state.day !== null) h += '<div class="card"><p class="cap" style="margin:0">Valuation and business figures are shown for the latest close only.</p></div>';
   const founded = esc(r.yl || String(r.y)) + (r.yn ? "<small>" + esc(r.yn) + "</small>" : "");
   let prof = fact("Website", r.web ? '<a href="https://' + esc(r.web) + '" rel="noopener">' + esc(r.web) + " ↗</a>" : "") +
              fact("Country", r.c ? '<a href="#' + state.view + '" data-set="country" data-v="' + esc(r.c) + '" title="Show names from ' + esc(r.c) + ' in the list">' + esc(r.c) + "</a>" : "") +
@@ -1302,7 +1577,7 @@ function route(){
   const wasOpen = !$("pane").hidden;
   const ins = h === "insights", cm = h === "compare", off = ins || cm;
   $("ins").hidden = !ins; $("cmp").hidden = !cm; $("hero").hidden = off; $("ctl").hidden = off; $("tbl").hidden = off;
-  $("tip").hidden = true; $("notes").hidden = cm;
+  $("tip").hidden = true; $("notes").hidden = cm; closeCal(); $("daybar").hidden = state.day === null || cm;
   if (cm){
     state.sel = null; $("pane").hidden = true; $("main").classList.remove("open");
     if (!inited) setView("companies");
@@ -1413,26 +1688,60 @@ function start(saved){
     const s = e.target.closest("[data-star]"); if (s){ toggleStar(s.dataset.star); return; }
     const c = e.target.closest("[data-cmp]");
     if (c){
-      const t = c.dataset.cmp, had = cmp.indexOf(t) >= 0;
-      if (!toggleCmp(t)){ c.title = CMAX + " names is the most. Remove one in Compare first."; c.classList.add("full"); setTimeout(() => c.classList.remove("full"), 900); return; }
+      const t = c.dataset.cmp;
+      if (!toggleCmp(ckey(t, state.day))){ c.title = CMAX + " names is the most. Remove one in Compare first."; c.classList.add("full"); setTimeout(() => c.classList.remove("full"), 900); return; }
       if (BY[slug(t)]) renderPane(BY[slug(t)]);
     }
   });
   $("cmp").addEventListener("click", e => {
-    const rm = e.target.closest("[data-rm]"); if (rm){ setCmp(cmp.filter(t => t !== rm.dataset.rm)); return; }
+    const rm = e.target.closest("[data-rm]"); if (rm){ setCmp(cmp.filter((k,i) => i !== +rm.dataset.rm)); return; }
+    const sl = e.target.closest("[data-slot]"), du = e.target.closest("[data-dup]"), ad = e.target.closest("[data-add]");
+    if (sl || du){
+      const b = sl || du, i = +(sl ? b.dataset.slot : b.dataset.dup), c = cpart(cmp[i]);
+      if (cal && cal.anchor === b) closeCal(); else openCal(b, {day:c.n, t:c.t, pick:n => { closeCal(); placeCol(sl ? i : null, c.t, n); const f = document.querySelector('[data-slot="' + (sl ? i : cmp.length - 1) + '"]'); if (f) f.focus(); }});
+      return;
+    }
+    if (ad){ const c = cpart(ad.dataset.add); placeCol(null, c.t, c.n); return; }
     const cmb = e.target.closest("[data-cm]"); if (cmb){ state.cmode = cmb.dataset.cm; renderCompare(); return; }
     const pr = e.target.closest("[data-preset]"); if (!pr) return;
     const k = pr.dataset.preset;
-    setCmp(k === "none" ? [] : k === "stars" ? D.rows.filter(r => stars.has(r.t)).sort((a,b) => b.m - a.m).map(r => r.t) : PRESETS[+k][1]());
+    setCmp(k === "none" ? [] : k === "stars" ? D.rows.filter(r => stars.has(r.t)).sort((a,b) => b.m - a.m).map(r => ckey(r.t, state.day)) : PRESETS[+k][2] ? PRESETS[+k][1]() : PRESETS[+k][1]().map(t => ckey(t, state.day)));
   });
   const addCmp = e => {
     if (e.target.id !== "cmp-add") return;
     const q = e.target.value.trim().toLowerCase(); if (!q) return;
-    const hit = D.rows.find(r => r.n.toLowerCase() === q) || (e.type === "change" ? D.rows.find(r => r.t.toLowerCase() === q || shortT(r.t).toLowerCase() === q) || D.rows.filter(r => cmp.indexOf(r.t) < 0 && r.n.toLowerCase().includes(q)).sort((a,b) => b.m - a.m)[0] : null);
-    if (hit && cmp.indexOf(hit.t) < 0 && toggleCmp(hit.t)){ renderCompare(); const i = $("cmp-add"); if (i && i.focus) i.focus(); }
+    const hit = D.rows.find(r => r.n.toLowerCase() === q) || (e.type === "change" ? D.rows.find(r => r.t.toLowerCase() === q || shortT(r.t).toLowerCase() === q) || D.rows.filter(r => r.n.toLowerCase().includes(q)).sort((a,b) => b.m - a.m)[0] : null);
+    if (!hit) return;
+    // A name that is already a column at this date opens its calendar, to add another date.
+    const at = cmp.indexOf(ckey(hit.t, state.day));
+    if (at >= 0){ e.target.value = ""; const b = document.querySelector('[data-dup="' + at + '"]'); if (b) b.click(); return; }
+    placeCol(null, hit.t, state.day); const i = $("cmp-add"); if (i && i.focus) i.focus();
   };
   $("cmp").addEventListener("input", addCmp);
   $("cmp").addEventListener("change", addCmp);
+  $("cmp").addEventListener("pointermove", e => { if (e.target.closest("#dsvg")) dailyTip(e); else if (DC) hideDaily(); });
+  $("cmp").addEventListener("pointerdown", e => { if (e.target.closest("#dsvg")) dailyTip(e); });
+  $("cmp").addEventListener("pointerleave", hideDaily);
+  $("day").addEventListener("click", () => { if (cal && cal.anchor === $("day")) closeCal(); else openCal($("day"), {day:state.day, right:true, pick:n => { setDay(n); if (!$("cmp").hidden) renderCompare(); closeCal(true); }}); });
+  $("day-prev").addEventListener("click", () => { const n = stepDay(state.day, -1); if (n !== undefined){ setDay(n); if (!$("cmp").hidden) renderCompare(); } });
+  $("day-next").addEventListener("click", () => { const n = stepDay(state.day, 1); if (n !== undefined){ setDay(n); if (!$("cmp").hidden) renderCompare(); } });
+  $("daybar").addEventListener("click", e => { if (e.target.id === "day-latest"){ setDay(null); $("day").focus(); } });
+  $("cal").addEventListener("click", e => {
+    const m = e.target.closest("[data-mo]"), d = e.target.closest("[data-n]");
+    if (m){ const x = cal.y * 12 + cal.mo + +m.dataset.mo; cal.y = Math.floor(x / 12); cal.mo = x % 12; drawCal(); placeCal(); const f = $("cal").querySelector('[data-mo="' + m.dataset.mo + '"]:not(:disabled)') || $("cal").querySelector("[data-mo]:not(:disabled)"); if (f) f.focus(); return; }
+    if (d) cal.pick(+d.dataset.n === SNAP ? null : +d.dataset.n);
+  });
+  $("cal").addEventListener("keydown", e => {
+    if (e.key === "Escape"){ e.stopPropagation(); closeCal(true); return; }
+    const mv = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-5, ArrowDown:5}[e.key], d = e.target.closest(".cal-d"); if (!mv || !d) return;
+    e.preventDefault(); e.stopPropagation();
+    const all = Array.from($("cal").querySelectorAll(".cal-d")); let i = all.indexOf(d) + mv;
+    while (all[i] && all[i].disabled) i += Math.sign(mv);
+    if (all[i]) all[i].focus();
+  });
+  document.addEventListener("pointerdown", e => { if (cal && !$("cal").contains(e.target) && !cal.anchor.contains(e.target)) closeCal(); });
+  window.addEventListener("resize", () => { if (cal) placeCal(); });
+  $("list").addEventListener("scroll", () => { if (cal && !cal.right) placeCal(); }, {passive:true});
   $("grp").addEventListener("click", () => { state.grp = !state.grp; renderMap(true); });
   const tip = $("tip");
   $("map").addEventListener("mousemove", e => {
@@ -1447,7 +1756,9 @@ function start(saved){
   });
   $("map").addEventListener("mouseleave", () => { tip.hidden = true; });
   $("theme").addEventListener("click", () => { theme = theme === "auto" ? "light" : theme === "light" ? "dark" : "auto"; try { localStorage.setItem("mc100-theme", theme); } catch (e) {} applyTheme(); });
-  applyTheme(); saveCmp();
+  if (saved && saved.day && SESS.indexOf(saved.day) >= 0) applyDay(saved.day);
+  applyTheme(); saveCmp(); paintDay();
+  if (!SESS.length){ $("day-prev").hidden = true; $("day-next").hidden = true; }
   $("pane").addEventListener("mouseover", e => {
     const ro = $("ro"); if (!ro || !e.target.closest) return;
     const b = e.target.closest("rect[data-y]");
@@ -1494,7 +1805,7 @@ function start(saved){
   route();
 }
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({q:state.q, sort:state.sort, dir:state.dir, period:state.period, starOnly:state.starOnly, grp:state.grp, extra:state.extra}));
+if (hot && hot.snapshot) hot.snapshot(() => ({q:state.q, sort:state.sort, dir:state.dir, period:state.period, starOnly:state.starOnly, grp:state.grp, extra:state.extra, day:state.day}));
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 </script>
 </body>

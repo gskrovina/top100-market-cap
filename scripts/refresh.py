@@ -2,7 +2,8 @@
 """Rebuild the Top 100 page and the widget feed from daily closes.
 
 Usage: python scripts/refresh.py DIR [--intraday]
-  DIR holds data.json and template.html. The script rewrites data.json and writes
+  DIR holds data.json, history.json and template.html. The script rewrites data.json and
+  history.json (every daily close, see history.py) and writes
   DIR/site/index.html, DIR/site/widget-data.json, DIR/site/report.txt and
   DIR/site/coverage.json.
 
@@ -16,12 +17,13 @@ Rules:
 - A move above 25% needs a second source family to agree within 2% before it is used.
 - A name with no fresh close keeps its older values and date, and the page names it.
 - --intraday builds the page from live prices during market hours. It reads the saved
-  closes but never writes data.json, so the evening close run stays the record.
+  closes but never writes data.json or history.json, so the evening close run stays the record.
 """
 import json, os, sys, datetime as dt
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import history as HIST
 import sources as S
 
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -91,6 +93,7 @@ def main(sources=None, now=None):
     for c in curs:
         fx[c] = S.fetch(c + "USD=X", srcs, now)[1]
     log, done, used, kept = [], [], Counter(), []
+    closes = {}
 
     for r in D["rows"]:
         t = r["t"]; sym = syms[t]
@@ -102,6 +105,8 @@ def main(sources=None, now=None):
         last_day, close = ser[-1]
         if held and last_day < held:
             log.append(f"source older than held: {t} ({name} {last_day}, held {held})")
+            # A source that lags a session still has the earlier closes for the history.
+            closes[t] = ser + ([(held, r["pl"])] if r.get("pl") else [])
             kept.append(t); continue
         fam = FAMILY[name]
         # Base for the move: the exact close stored last time when it came from the same
@@ -171,6 +176,7 @@ def main(sources=None, now=None):
             if isinstance(r.get(k), (int, float)): r[k] = r[k] + gap
         r["pd"] = last_day.isoformat()
         r["d30ref"] = None
+        closes[t] = ser
         done.append(t)
         used[name] += 1
 
@@ -210,12 +216,23 @@ def main(sources=None, now=None):
         clock = t.strftime("%I:%M %p").lstrip("0") + " ET"
         tpl = (tpl.replace("Prices are the close on {{SNAPFULL}}", "Prices are intraday, read at {{SNAPFULL}}")
                   .replace("at the {{SNAPLONG}} close", "at {{SNAPLONG}} prices"))
+    hist_path = os.path.join(DIR, "history.json")
+    H = HIST.load(hist_path)
+    if not INTRADAY:
+        HIST.update(H, closes, {c: ser for c, ser in fx.items() if ser})
+        HIST.save(H, hist_path)
+    held_t = {r["t"] for r in D["rows"]}
+    page_hist = {"start": H["start"], "fx": H["fx"], "px": {t: v for t, v in H["px"].items() if t in held_t},
+                 "cur": {t: cur_of(t) for t in syms if cur_of(t) != "USD"},
+                 "s": HIST.sessions(H, [t for t in syms if S.suffix(syms[t]) == ""])}
     html = tpl.replace("@@D@@", json.dumps(D, separators=(",", ":"), ensure_ascii=False))
+    html = html.replace("@@H@@", json.dumps(page_hist, separators=(",", ":")))
     labels = {"SNAPLONG": long(snap), "SNAPSHORT": short(snap), "SNAPFULL": full(snap)}
     if INTRADAY:
         labels = {"SNAPLONG": f"{short(snap)}, {clock}", "SNAPSHORT": f"{short(snap)} {clock}",
                   "SNAPFULL": f"{clock} on {full(snap)}"}
     for k, v in {**labels, "READ": long(now.date()),
+                 "SNAPWORD": "" if INTRADAY else " close",
                  "D30REF": short(d30ref), "STALENOTE": note, "STALETITLE": title.replace('"', "'"), "STALELIST": lst}.items():
         html = html.replace("{{" + k + "}}", v)
     open(os.path.join(SITE, "index.html"), "w", encoding="utf-8").write(html)
@@ -251,6 +268,7 @@ def main(sources=None, now=None):
            f"coverage: {cov['fresh']} of {cov['total']} top-100 companies current ({cov['pct']}%, target {COVERAGE_TARGET}%)",
            f"not re-read this run but still current: {len(missed)}" + (": " + ", ".join(r['n'] for r in missed) if missed else ""),
            f"older close kept: {len(stale)}" + (": " + ", ".join(r['n'] for r in stale) if stale else ""),
+           f"history: {len(page_hist['px'])} names, {len(page_hist['s'])} US sessions from {H['start']}",
            f"top 100 total ${w['totalT']} T, 1-day {w['d1']['all'] if w['d1'] else None}%"] + log
     open(os.path.join(SITE, "report.txt"), "w").write("\n".join(rep) + "\n")
     print("\n".join(rep))
