@@ -214,3 +214,48 @@ def test_clock_catch_up_and_chain():
     assert [t.strftime("%H:%M") for t, _ in plan] == ["11:00", "11:15", "11:30"]
     after = dt.datetime(2026, 12, 22, 16, 35, tzinfo=ny)
     assert clock.upcoming(after, after + dt.timedelta(hours=1)) == []
+
+
+def test_history_backfills_and_reaches_the_page(tmp_path):
+    d, cov, rep = run(tmp_path, [("yahoo", src(dt.date(2026, 12, 22)))])
+    import history
+    H = json.load(open(d / "history.json"))
+    aapl = history.decode(H["px"]["AAPL"])
+    want = dict(walk("AAPL", dt.date(2026, 12, 22)))
+    assert min(aapl) == history.START and max(aapl) == dt.date(2026, 12, 22)
+    assert abs(aapl[dt.date(2026, 3, 2)] - want[dt.date(2026, 3, 2)]) < 0.01
+    assert "KRW" in H["fx"]
+    html = open(d / "site" / "index.html").read()
+    assert "@@H@@" not in html and H["px"]["AAPL"] in html
+
+
+def test_history_keeps_stored_closes_and_follows_splits():
+    import history as h
+    day = lambda n: dt.date(2026, 11, 2) + dt.timedelta(days=n)
+    old = {day(i): 100.0 + i for i in range(20)}
+    # Another source is off by a hair: old closes stay, a new day is added.
+    m = h.merge(old, [(day(i), (100.0 + i) * 1.001) for i in range(21)])
+    assert m[day(3)] == 103.0 and abs(m[day(20)] - 120.12) < 1e-9
+    # A 4-for-1 split restates the source; days it no longer covers are scaled too.
+    m = h.merge(old, [(day(i), (100.0 + i) / 4) for i in range(5, 21)])
+    assert abs(m[day(0)] - 25) < 1e-9 and abs(m[day(10)] - 27.5) < 1e-9
+    assert h.decode(h.encode(m)) == {d: float(f"{v:.6g}") for d, v in m.items()}
+
+
+def test_history_not_written_intraday(tmp_path, monkeypatch):
+    now = dt.datetime(2026, 12, 22, 17, 0, tzinfo=dt.timezone.utc)
+    d = tmp_path / "d"
+    d.mkdir()
+    for f in ("template.html", "data.json"):
+        shutil.copy(os.path.join(ROOT, "data", f), d)
+    import refresh
+    monkeypatch.setattr(sys, "argv", ["refresh.py", str(d), "--intraday"])
+    S._misses.clear()
+    importlib.reload(refresh)
+    try:
+        refresh.main(sources=[("yahoo", lambda s: [(a, b) for a, b in walk(s, dt.date(2026, 12, 22))])], now=now)
+    except SystemExit:
+        pass
+    finally:
+        S.LIVE = False
+    assert not (d / "history.json").exists()
