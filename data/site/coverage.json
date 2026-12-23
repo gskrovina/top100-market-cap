@@ -1,16 +1,17 @@
 {
  "close": "2026-12-22",
- "at": "2026-12-22T21:31:27Z",
+ "at": "2026-12-23T01:45:33Z",
  "mode": "close",
  "total": 100,
  "fresh": 99,
  "stale": [
   "International Holding Company"
  ],
- "updated": 110,
+ "updated": 17,
  "rows": 111,
  "sources": {
-  "yahoo": 110
+  "yahoo": 16,
+  "coingecko": 1
  },
  "target": 95,
  "pct": 99.0
