@@ -1,13 +1,12 @@
-close 2026-12-22, read 2026-12-23T18:36+00:00
-updated 97 of 111
-sources: nasdaq 83, yahoo 14
+close 2026-12-22, read 2026-12-23T18:40+00:00
+updated 98 of 111
+sources: nasdaq 84, yahoo 14
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
-not re-read this run but still current: 13: Samsung, Visa, SK Hynix, China Construction Bank, Tencent, CXMT, Agricultural Bank of China, ICBC, Bank of China, Kweichow Moutai, PetroChina, China Mobile, Reliance Industries
+not re-read this run but still current: 12: Samsung, SK Hynix, China Construction Bank, Tencent, CXMT, Agricultural Bank of China, ICBC, Bank of China, Kweichow Moutai, PetroChina, China Mobile, Reliance Industries
 older close kept: 1: International Holding Company
-history: 97 names, 287 US sessions from 2025-10-31
+history: 110 names, 287 US sessions from 2025-10-31
 top 100 total $62.0 T, 1-day -0.66%
 source older than held: 005930.KS (yahoo 2026-12-22, held 2026-12-23)
-source older than held: V (yahoo 2026-12-21, held 2026-12-22)
 source older than held: 000660.KS (yahoo 2026-12-22, held 2026-12-23)
 source older than held: 601939.SS (yahoo 2026-12-22, held 2026-12-23)
 source older than held: TCEHY (yahoo 2026-12-21, held 2026-12-22)
