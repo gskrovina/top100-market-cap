@@ -10,11 +10,14 @@ name: Daily refresh
 
 on:
   schedule:
-    # GitHub often starts scheduled runs late, and sometimes skips one. Four passes each
+    # GitHub often starts scheduled runs late, and sometimes skips one. Five passes each
     # evening make one missed or late start harmless. Every pass is safe to repeat: it only
     # moves a name forward when a source has a newer closed session.
     - cron: "40 21 * * *"   # 4:40 PM New York standard time
+    - cron: "30 22 * * *"
     - cron: "10 0 * * *"
+    - cron: "0 2 * * *"
+    - cron: "0 4 * * *"
   # A push to any other branch runs a dry run: build and report from live sources,
   # no commit, no publish. This checks a change before it reaches main.
   push:

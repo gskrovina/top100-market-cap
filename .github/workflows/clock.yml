@@ -1,16 +1,16 @@
 name: Clock
 
-# Starts the refresh workflow on time. GitHub runs these kicks late, but each one stays
-# awake for up to ~5.7 hours and fires the refresh at exact New York times (see
-# scripts/clock.py). With kicks spread through the day, one is almost always awake at
-# 4:31 PM. If none is, the refresh workflow's own evening schedule is the backup.
-
+# Starts the refresh workflow on time. GitHub starts scheduled runs late, but each kick
+# stays awake for up to ~5.7 hours and fires the refresh at exact New York times (see
+# scripts/clock.py). If the clock ever misses the close, the refresh workflow's own
+# evening schedules are the backup.
+# Each kick starts the next one before it stops, so the clock runs around the clock.
+# The schedules below only restart the chain if it ever breaks (for example, a failed
+# dispatch). A kick that arrives while one is running waits, then gets replaced by the
+# chained kick, so two never run at once. GitHub shows those as cancelled; that is normal.
 on:
   schedule:
-    - cron: "0 13 * * *"
-    - cron: "0 15 * * *"
-    - cron: "0 17 * * *"
-    - cron: "0 19 * * *"
+    - cron: "7 */2 * * *"
   workflow_dispatch:
 
 permissions:
