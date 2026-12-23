@@ -23,6 +23,7 @@ Past closes: `data/history.json` keeps every daily close since Oct 31, 2025 (see
 Checks:
 
 - A bar from a session that has not closed is ignored, so a run in market hours never stores an intraday price.
+- When a source skips a session, the stored close fills the gap, so a 1-day move never covers two days.
 - A move is measured inside one source, so two providers' price levels never mix.
 - A move above 25% needs a second source to agree within 2%.
 - `data/site/coverage.json` records how many of the top 100 are current. The run fails, and GitHub emails you, when fewer than 95 are.

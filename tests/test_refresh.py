@@ -263,3 +263,34 @@ def test_history_not_written_intraday(tmp_path, monkeypatch):
     finally:
         S.LIVE = False
     assert not (d / "history.json").exists()
+
+
+def test_source_that_skips_the_held_session(tmp_path):
+    # Dec 23 2026: Nasdaq gave the Dec 22 close, then Yahoo listed Dec 23 but not Dec 22.
+    D = json.load(open(os.path.join(ROOT, "data", "data.json")))
+    before = {}
+    for r in D["rows"]:
+        r["pd"] = min(r.get("pd") or "2026-12-21", "2026-12-21")
+        if r["k"] == "co" and S.suffix(r["t"]) == "" and r.get("pl"):
+            r["pl"], r["src"] = dict(walk(r["t"], dt.date(2026, 12, 22)))[dt.date(2026, 12, 21)], "nasdaq"
+            before[r["t"]] = (r["m"], r["pl"])
+    full = lambda s: walk(s, dt.date(2026, 12, 22))
+    held = tmp_path / "held.json"
+    json.dump(D, open(held, "w"))
+    d, cov, rep = run(tmp_path, [("yahoo", lambda s: [(a, b) for a, b in full(s) if a != dt.date(2026, 12, 21)])], data=held)
+    assert "gap filled: AAPL" in rep
+    new = {r["t"]: r for r in json.load(open(d / "data.json"))["rows"]}
+    for t in ("AAPL", "NVDA", "V"):
+        m, pl = before[t]
+        assert new[t]["pd"] == "2026-12-22"
+        assert abs(new[t]["m"] / m / (new[t]["pl"] / pl) - 1) < 1e-6
+        assert abs(new[t]["d1"] - (new[t]["pl"] / pl - 1) * 100) < 0.01
+
+
+def test_fill_gaps_leaves_splits_and_old_days_alone():
+    import refresh
+    day = lambda n: dt.date(2026, 12, n)
+    ser = [(day(1), 100.0), (day(18), 101.0), (day(21), 102.0), (day(23), 104.0)]
+    got, gaps = refresh.fill_gaps(ser, {day(2): 100.5, day(21): 99.0, day(22): 103.0, day(23): 90.0})
+    assert gaps == [day(22)] and dict(got)[day(21)] == 102.0 and dict(got)[day(23)] == 104.0
+    assert refresh.fill_gaps(ser, {day(22): 412.0})[1] == []

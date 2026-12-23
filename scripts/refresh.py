@@ -39,6 +39,7 @@ FX = {".SR": "SAR", ".SS": "CNY", ".SZ": "CNY", ".HK": "HKD", ".SW": "CHF", ".PA
       ".T": "JPY", ".L": "GBP", ".TO": "CAD", ".TW": "TWD", ".CO": "DKK", ".ST": "SEK"}
 FAMILY = {"yahoo": "yahoo", "yahoo2": "yahoo", "yfinance": "yahoo", "nasdaq": "nasdaq", "coingecko": "coingecko", "frankfurter": "frankfurter"}
 BIG_MOVE = 0.25
+GAP_DAYS = 10
 MIN_UPDATED = 60
 COVERAGE_TARGET = 95
 
@@ -63,6 +64,22 @@ def at_or_before(ser, d):
         else:
             break
     return best
+
+
+def fill_gaps(ser, stored):
+    """Add recent stored closes for sessions the source skipped.
+
+    Right after the bell a source can list today and still miss the session before. Its
+    older close would then stand in for the missing one, and a 2-day move would be read
+    as one day. A stored close far from its neighbor (a split) is left out.
+    """
+    have, last = {d for d, _ in ser}, ser[-1][0]
+    add = []
+    for d, v in stored.items():
+        near = at_or_before(ser, d) if d not in have and last - dt.timedelta(days=GAP_DAYS) <= d < last else None
+        if near and abs(v / near[1] - 1) <= BIG_MOVE:
+            add.append((d, v))
+    return sorted(ser + add), sorted(d for d, _ in add)
 
 
 def other_family(sym, fam, now, sources):
@@ -94,6 +111,8 @@ def main(sources=None, now=None):
         fx[c] = S.fetch(c + "USD=X", srcs, now)[1]
     log, done, used, kept = [], [], Counter(), []
     closes = {}
+    hist_path = os.path.join(DIR, "history.json")
+    H = HIST.load(hist_path)
 
     for r in D["rows"]:
         t = r["t"]; sym = syms[t]
@@ -109,6 +128,12 @@ def main(sources=None, now=None):
             closes[t] = ser + ([(held, r["pl"])] if r.get("pl") else [])
             kept.append(t); continue
         fam = FAMILY[name]
+        stored = HIST.decode(H["px"].get(t, ""), dt.date.fromisoformat(H["start"]))
+        if held and r.get("pl"):
+            stored[held] = r["pl"]
+        ser, gaps = fill_gaps(ser, stored)
+        if gaps:
+            log.append(f"gap filled: {t} ({name} had no close for " + ", ".join(map(str, gaps)) + ")")
         # Base for the move: the exact close stored last time when it came from the same
         # family (rows written before sources were recorded came from Yahoo), otherwise
         # this source's own close on the held date.
@@ -216,8 +241,6 @@ def main(sources=None, now=None):
         clock = t.strftime("%I:%M %p").lstrip("0") + " ET"
         tpl = (tpl.replace("Prices are the close on {{SNAPFULL}}", "Prices are intraday, read at {{SNAPFULL}}")
                   .replace("at the {{SNAPLONG}} close", "at {{SNAPLONG}} prices"))
-    hist_path = os.path.join(DIR, "history.json")
-    H = HIST.load(hist_path)
     if not INTRADAY:
         HIST.update(H, closes, {c: ser for c, ser in fx.items() if ser})
         HIST.save(H, hist_path)
