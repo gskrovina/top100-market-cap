@@ -1,9 +1,19 @@
-close 2026-12-22, read 2026-12-23T11:00+00:00
-updated 109 of 111
-sources: nasdaq 84, yahoo 25
+close 2026-12-23, read 2026-12-23T21:31+00:00
+updated 100 of 111
+sources: yahoo 100
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
-not re-read this run but still current: 1: Tencent
+not re-read this run but still current: 10: Samsung, SK Hynix, China Construction Bank, CXMT, Agricultural Bank of China, ICBC, Bank of China, PetroChina, China Mobile, Reliance Industries
 older close kept: 1: International Holding Company
-top 100 total $61.98 T, 1-day -0.65%
-source older than held: TCEHY (yahoo 2026-12-21, held 2026-12-22)
+history: 110 names, 288 US sessions from 2025-10-31
+top 100 total $62.26 T, 1-day 0.49%
+source older than held: 005930.KS (yahoo 2026-12-22, held 2026-12-23)
+source older than held: 000660.KS (yahoo 2026-12-22, held 2026-12-23)
+source older than held: 601939.SS (yahoo 2026-12-22, held 2026-12-23)
+source older than held: 688825.SS (yahoo 2026-12-22, held 2026-12-23)
+source older than held: 601288.SS (yahoo 2026-12-22, held 2026-12-23)
+source older than held: 1398.HK (yahoo 2026-12-22, held 2026-12-23)
+source older than held: 601988.SS (yahoo 2026-12-22, held 2026-12-23)
+source older than held: 0857.HK (yahoo 2026-12-22, held 2026-12-23)
+source older than held: 0941.HK (yahoo 2026-12-22, held 2026-12-23)
 no data: IHC.AE International Holding Company (tried yahoo none, yahoo2 none, yfinance none, nasdaq none, coingecko none, frankfurter none)
+source older than held: RELIANCE.NS (yahoo 2026-12-22, held 2026-12-23)
