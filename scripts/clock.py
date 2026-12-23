@@ -14,7 +14,7 @@ and picks up from the next target. Nothing fires twice.
 
 Usage: python scripts/clock.py MINUTES   (needs GH_TOKEN and the gh CLI)
 """
-import datetime as dt, subprocess, sys, time
+import datetime as dt, json, pathlib, subprocess, sys, time
 from zoneinfo import ZoneInfo
 
 ET = ZoneInfo("America/New_York")
@@ -37,8 +37,35 @@ def upcoming(now, end):
     return [(t, m) for day in (d, d + dt.timedelta(days=1)) for t, m in targets(day) if now < t <= end]
 
 
-def fire(mode, dry):
-    cmd = ["gh", "workflow", "run", "refresh.yml", "--ref", "main", "-f", f"mode={mode}"]
+COVERAGE = pathlib.Path(__file__).resolve().parent.parent / "data" / "site" / "coverage.json"
+
+
+def last_close_at(path=COVERAGE):
+    """When the last close run finished, from the coverage file it commits."""
+    try:
+        d = json.loads(path.read_text())
+        return dt.datetime.fromisoformat(d["at"].replace("Z", "+00:00")) if d.get("mode") == "close" else None
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def missed_close(now, last):
+    """True when today's 4:31 PM close time has passed and no close run has finished
+    since. GitHub can start a kick hours late; that kick then catches up at once."""
+    local = now.astimezone(ET)
+    due = dt.datetime.combine(local.date(), dt.time(16, 31), ET)
+    return now > due and (last is None or last < due)
+
+
+def chain_needed(end):
+    """True when a target falls within 6 hours after this kick stops. The clock then
+    starts its own next kick, so one kick that GitHub does start covers the rest of the
+    day. After the close the chain stops and the morning schedules take over."""
+    return bool(upcoming(end, end + dt.timedelta(hours=6)))
+
+
+def fire(mode, dry, workflow="refresh.yml"):
+    cmd = ["gh", "workflow", "run", workflow, "--ref", "main"] + (["-f", f"mode={mode}"] if mode else [])
     print(" ".join(cmd), flush=True)
     if dry:
         return
@@ -55,6 +82,9 @@ def main():
     start = dt.datetime.now(dt.timezone.utc)
     end = start + dt.timedelta(minutes=budget)
     plan = upcoming(start, end)
+    if missed_close(start, last_close_at()):
+        print("today's close has not run yet: catching up now", flush=True)
+        fire("close", dry)
     print(f"clock awake until {end.astimezone(ET):%H:%M} ET; {len(plan)} runs planned", flush=True)
     for t, mode in plan:
         wait = (t - dt.datetime.now(dt.timezone.utc)).total_seconds()
@@ -62,6 +92,9 @@ def main():
             time.sleep(wait)
         print(f"{t:%a %H:%M} ET -> {mode}", flush=True)
         fire(mode, dry)
+    if chain_needed(end):
+        print("more runs due soon: starting the next clock kick", flush=True)
+        fire(None, dry, "clock.yml")
 
 
 if __name__ == "__main__":

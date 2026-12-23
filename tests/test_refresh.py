@@ -190,3 +190,19 @@ def test_clock_plan():
     sat = dt.datetime(2026, 12, 26, 12, 0, tzinfo=ny)
     assert [m for _, m in clock.upcoming(sat, sat + dt.timedelta(minutes=340))] == ["close"]
 
+
+
+def test_clock_catch_up_and_chain():
+    import clock
+    ny = clock.ET
+    late = dt.datetime(2026, 12, 21, 18, 0, tzinfo=ny)
+    before_close = dt.datetime(2026, 12, 21, 21, 25, tzinfo=dt.timezone.utc)  # 4:25 PM ET
+    after_close = dt.datetime(2026, 12, 21, 21, 40, tzinfo=dt.timezone.utc)  # 4:40 PM ET
+    assert clock.missed_close(late, before_close)
+    assert clock.missed_close(late, None)
+    assert not clock.missed_close(late, after_close)
+    assert not clock.missed_close(dt.datetime(2026, 12, 21, 15, 0, tzinfo=ny), None)
+    # A morning kick ends at 2:40 PM with the 2:45 PM run still due: chain on.
+    assert clock.chain_needed(dt.datetime(2026, 12, 21, 14, 40, tzinfo=ny))
+    # A kick that ends after the close has nothing due within 6 hours: chain off.
+    assert not clock.chain_needed(dt.datetime(2026, 12, 21, 17, 0, tzinfo=ny))
