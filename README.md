@@ -8,7 +8,7 @@ The 100 largest companies and the top assets by market cap, rebuilt every evenin
 
 ## How the refresh works
 
-`.github/workflows/refresh.yml` runs `scripts/refresh.py`. `.github/workflows/clock.yml` (see `scripts/clock.py`) starts it on time through `workflow_dispatch`: `mode=close` at 4:31 PM New York time, and `mode=intraday` every 15 minutes in market hours. If GitHub starts a kick after 4:31 PM and the close has not run, the clock runs it at once. Each kick also starts the next one while runs are still due that day, so one kick that starts covers the whole day. Two scheduled evening passes (21:40 and 00:10 UTC) are a backup, because GitHub often starts scheduled runs late. Each pass is safe to repeat.
+`.github/workflows/refresh.yml` runs `scripts/refresh.py`. `.github/workflows/clock.yml` (see `scripts/clock.py`) starts it on time through `workflow_dispatch`: `mode=close` at 4:31 PM New York time, and `mode=intraday` every 15 minutes in market hours. If GitHub starts a kick after 4:31 PM and the close has not run, the clock runs it at once. Each kick starts the next one before it stops, so the clock runs around the clock and mornings don't wait on GitHub's schedule. Schedules every 2 hours restart it if the chain ever breaks. Five scheduled evening passes (21:40, 22:30, 00:10, 02:00 and 04:00 UTC) are a backup, because GitHub often starts scheduled runs late. Each pass is safe to repeat.
 
 Each name is read on its own from a chain of sources, and the first source with the latest closed session wins:
 

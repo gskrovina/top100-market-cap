@@ -204,5 +204,13 @@ def test_clock_catch_up_and_chain():
     assert not clock.missed_close(dt.datetime(2026, 12, 21, 15, 0, tzinfo=ny), None)
     # A morning kick ends at 2:40 PM with the 2:45 PM run still due: chain on.
     assert clock.chain_needed(dt.datetime(2026, 12, 21, 14, 40, tzinfo=ny))
-    # A kick that ends after the close has nothing due within 6 hours: chain off.
-    assert not clock.chain_needed(dt.datetime(2026, 12, 21, 17, 0, tzinfo=ny))
+    # The chain never stops: an evening kick still starts the next one for the morning.
+    assert clock.chain_needed(dt.datetime(2026, 12, 21, 17, 0, tzinfo=ny))
+    assert clock.chain_needed(dt.datetime(2026, 12, 26, 23, 0, tzinfo=ny))  # Saturday night
+    # A kick that starts 5 minutes after a slot (handoff between kicks) still runs it,
+    # but a close from earlier is never repeated this way.
+    handoff = dt.datetime(2026, 12, 22, 11, 5, tzinfo=ny)
+    plan = clock.upcoming(handoff, handoff + dt.timedelta(minutes=30))
+    assert [t.strftime("%H:%M") for t, _ in plan] == ["11:00", "11:15", "11:30"]
+    after = dt.datetime(2026, 12, 22, 16, 35, tzinfo=ny)
+    assert clock.upcoming(after, after + dt.timedelta(hours=1)) == []

@@ -32,9 +32,17 @@ def targets(day):
     return out
 
 
+GRACE = dt.timedelta(minutes=10)
+
+
 def upcoming(now, end):
+    """Targets between now and end. Intraday targets from the last 10 minutes are kept
+    too, so a slot that fell in the handoff between two kicks still runs. Repeating an
+    intraday run is harmless (it only redeploys the page)."""
     d = now.astimezone(ET).date()
-    return [(t, m) for day in (d, d + dt.timedelta(days=1)) for t, m in targets(day) if now < t <= end]
+    days = (d - dt.timedelta(days=1), d, d + dt.timedelta(days=1))
+    return [(t, m) for day in days for t, m in targets(day)
+            if (now < t or (m == "intraday" and now - GRACE < t)) and t <= end]
 
 
 COVERAGE = pathlib.Path(__file__).resolve().parent.parent / "data" / "site" / "coverage.json"
@@ -58,10 +66,11 @@ def missed_close(now, last):
 
 
 def chain_needed(end):
-    """True when a target falls within 6 hours after this kick stops. The clock then
-    starts its own next kick, so one kick that GitHub does start covers the rest of the
-    day. After the close the chain stops and the morning schedules take over."""
-    return bool(upcoming(end, end + dt.timedelta(hours=6)))
+    """True when a target falls within a day after this kick stops, which is always,
+    since the close runs daily. So the clock keeps itself running around the clock:
+    each kick starts the next before it stops. The schedules in clock.yml only restart
+    the chain if it ever breaks. To stop the clock, disable the Clock workflow."""
+    return bool(upcoming(end, end + dt.timedelta(days=1)))
 
 
 def fire(mode, dry, workflow="refresh.yml"):
