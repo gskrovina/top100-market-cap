@@ -62,6 +62,8 @@ kbd{font:500 11px/1 var(--num);border:1px solid var(--line);border-radius:4px;pa
 .daybtn svg{flex:none;color:var(--muted)}
 .daybtn .old{color:var(--muted)}
 .daybtn .sh{display:none}
+@media (max-width:1560px){.daybtn .old{display:none}}
+@media (min-width:701px) and (max-width:1400px){.search{flex:1 1 170px;max-width:330px}}
 .daybtn.past{background:var(--mark);color:var(--on-mark);border-color:var(--ink)}
 .daybtn.past svg{color:inherit}
 .stamp .ib:disabled{color:var(--line);cursor:default;background:none;border-color:var(--line)}
@@ -218,6 +220,7 @@ small.mv.up{color:var(--up)} small.mv.down{color:var(--down)}
 .cmpt{overflow-x:auto}
 .cmpt table{min-width:100%;table-layout:fixed}
 .cmpt th.l{width:168px}
+@media (max-width:640px){.cmpt th.l{width:124px}.cmpt td.l{white-space:normal}}
 .hctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
 @media (max-width:700px){.top{gap:8px 10px;padding:9px 14px}.brand{order:0}.stamp{order:1}#theme{order:1}.top nav.seg{order:2;flex:1 1 100%}.top nav.seg a{flex:1;text-align:center;padding:7px 4px}.top .search{order:3}.hctl{margin-left:0}}
 .cmpt th{position:static;padding:8px 10px;text-align:right;vertical-align:bottom;font:600 13px/1.25 var(--body);color:var(--ink);background:none;white-space:normal;min-width:104px}
@@ -1007,7 +1010,7 @@ function cmpChart(list, mode){
 // Daily market cap of each name, with a marker at every chosen date.
 let DC = null;
 function dailyChart(names, cols){
-  const W = 900, H = 340, L = 58, Rt = 78, T = 26, B = 28, days = SESS.concat([SNAP]);
+  const slim = window.innerWidth < 640, W = slim ? 440 : 900, H = slim ? 300 : 340, L = 58, Rt = slim ? 56 : 78, T = 26, B = 28, days = SESS.concat([SNAP]);
   const ser = names.map(x => ({r:x.r, i:x.i, pts:days.map(n => { const r = pick(x.r.t, n === SNAP ? null : n); return r ? [n, r.m] : null; }).filter(Boolean)}));
   const all = [].concat.apply([], ser.map(x => x.pts.map(p => p[1]))), mn = Math.min.apply(null, all), mx = Math.max.apply(null, all);
   const lo = Math.log10(mn / 1.04), hi = Math.log10(mx * 1.04), n0 = days[0], n1 = SNAP;
@@ -1123,7 +1126,7 @@ function renderCompare(){
       const rows = g[1].map(d => { const cells = cols.map(c => cmpVal(c, d[1])); if (cells.every(c => !c || c.indexOf('class="na"') >= 0)) return ""; if (cells.some(c => c.indexOf('class="dd"') >= 0)) old = true; return '<tr><td class="l">' + d[0] + "</td>" + cells.map(c => "<td>" + (c || '<span class="na">&ndash;</span>') + "</td>").join("") + (pr ? '<td class="df">' + diffCell(pr, d[1]) + "</td>" : "") + "</tr>"; }).join("");
       return rows ? '<tr class="sec"><td class="l">' + g[0] + "</td>" + cols.map((c,i) => '<td style="--c:var(--c' + (i + 1) + ')">' + (g[0] === "Size" ? "" : "<i></i>" + tag(c)) + "</td>").join("") + (pr ? "<td></td>" : "") + "</tr>" + rows : "";
     }).join("");
-    h += '<div class="aggc cmpt"><table><thead><tr><th class="l"></th>' + cols.map((c,i) => '<th style="--c:var(--c' + (i + 1) + ')"><i></i><a href="#' + slug(c.t) + '">' + esc(c.r.n) + "</a><small>" + cDate(c) + "</small></th>").join("") + (pr ? '<th class="df">' + (pr.a.t === pr.b.t ? "Change" : "Difference") + "<small>" + (pr.a.t === pr.b.t ? dShort(pr.a.n === null ? SNAP : pr.a.n) + " to " + dShort(pr.b.n === null ? SNAP : pr.b.n) : esc(shortT(pr.b.t)) + " against " + esc(shortT(pr.a.t))) + "</small></th>" : "") + "</tr></thead><tbody>" + body + '</tbody></table><p class="src">Money figures are in US dollars. A dash means there is no figure.' + (past ? " Values on earlier dates are that day\u2019s close times today\u2019s share count, ranked among today\u2019s names. Valuation and business figures are shown for the latest close only." : "") + (old ? " \u00a7 marks a figure from a source page stored more than 7 days before the snapshot." : "") + " Open a name for its sources and dates.</p></div>";
+    h += '<div class="aggc cmpt"><table style="min-width:' + (124 + 122 * (cols.length + (pr ? 1 : 0))) + 'px"><thead><tr><th class="l"></th>' + cols.map((c,i) => '<th style="--c:var(--c' + (i + 1) + ')"><i></i><a href="#' + slug(c.t) + '">' + esc(c.r.n) + "</a><small>" + cDate(c) + "</small></th>").join("") + (pr ? '<th class="df">' + (pr.a.t === pr.b.t ? "Change" : "Difference") + "<small>" + (pr.a.t === pr.b.t ? dShort(pr.a.n === null ? SNAP : pr.a.n) + " to " + dShort(pr.b.n === null ? SNAP : pr.b.n) : esc(shortT(pr.b.t)) + " against " + esc(shortT(pr.a.t))) + "</small></th>" : "") + "</tr></thead><tbody>" + body + '</tbody></table><p class="src">Money figures are in US dollars. A dash means there is no figure.' + (past ? " Values on earlier dates are that day\u2019s close times today\u2019s share count, ranked among today\u2019s names. Valuation and business figures are shown for the latest close only." : "") + (old ? " \u00a7 marks a figure from a source page stored more than 7 days before the snapshot." : "") + " Open a name for its sources and dates.</p></div>";
   }
   $("cmp").innerHTML = h;
 }

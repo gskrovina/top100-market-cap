@@ -18,6 +18,8 @@ Each name is read on its own from a chain of sources, and the first source with 
 4. CoinGecko (Bitcoin)
 5. ECB rates from Frankfurter for exchange rates; fixed rates for SAR and AED
 
+Past closes: `data/history.json` keeps every daily close since Oct 31, 2025 (see `scripts/history.py`). The page reads it for the date picker and for the dates in Compare. A close run fills any missing days by itself. A past market cap is that day's close times today's share count.
+
 Checks:
 
 - A bar from a session that has not closed is ignored, so a run in market hours never stores an intraday price.
