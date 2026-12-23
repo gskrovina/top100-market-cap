@@ -18,7 +18,9 @@ Each name is read on its own from a chain of sources, and the first source with 
 4. CoinGecko (Bitcoin)
 5. ECB rates from Frankfurter for exchange rates; fixed rates for SAR and AED
 
-Past closes: `data/history.json` keeps every daily close since Oct 31, 2025 (see `scripts/history.py`). The page reads it for the date picker and for the dates in Compare. A close run fills any missing days by itself. A past market cap is that day's close times today's share count.
+Past closes: `data/history.json` keeps every daily close since Oct 31, 2025 (see `scripts/history.py`). The page reads it for the date picker and for the dates in Compare. A close run fills any missing days by itself. A past market cap is that day's close times the share count on that day.
+
+Share counts: `data/shares.json` holds quarter-end counts, the latest count, the float, the fully diluted count and the list of issues and unlocks for each company (see `scripts/shares.py`). The close run reads the counts again once a week. A new count more than 3% away from the stored one is used only when the latest quarter-end report confirms it, and the run report says so. Issues and unlocks are added by hand, each with a source link.
 
 Checks:
 

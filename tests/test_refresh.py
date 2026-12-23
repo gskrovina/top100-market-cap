@@ -294,3 +294,42 @@ def test_fill_gaps_leaves_splits_and_old_days_alone():
     got, gaps = refresh.fill_gaps(ser, {day(2): 100.5, day(21): 99.0, day(22): 103.0, day(23): 90.0})
     assert gaps == [day(22)] and dict(got)[day(21)] == 102.0 and dict(got)[day(23)] == 104.0
     assert refresh.fill_gaps(ser, {day(22): 412.0})[1] == []
+
+
+def test_share_factors_step_on_issue_dates():
+    import shares
+    c = {"q": {"2026-03-31": 100.0, "2026-06-30": 130.0}, "now": ["2026-07-10", 130.0],
+         "ev": [{"k": "issue", "d": "2026-05-01", "n": 40, "s": 1}, {"k": "buyback", "d": "2026-06-01", "n": 10, "s": 1}, {"k": "issue", "d": "2026-04-10", "n": 5}]}
+    start = dt.date(2026, 3, 31)
+    got = {start + dt.timedelta(days=d): round(k * 130, 2) for d, k in shares.factors(c, start)}
+    assert got[dt.date(2026, 4, 30)] == 100 and got[dt.date(2026, 5, 1)] == 140
+    assert got[dt.date(2026, 5, 31)] == 140 and got[dt.date(2026, 6, 1)] == 130 and got[dt.date(2026, 7, 10)] == 130
+
+
+def test_share_counts_follow_changes_and_splits():
+    import copy, shares
+    today = dt.date(2026, 11, 2)
+    base = {"q": {"2026-03-31": 100.0, "2026-06-30": 101.0}, "now": ["2026-10-20", 101.0], "f": 90, "ev": [{"k": "issue", "d": "2026-05-01", "n": 4}]}
+    old = base["q"]
+    c = copy.deepcopy(base)
+    k, _ = shares.apply(c, 102.0, {**old, "2026-09-30": 102.0}, today)
+    assert abs(k - 102 / 101) < 1e-9 and c["now"] == ["2026-11-02", 102.0] and c["q"]["2026-09-30"] == 102.0
+    # A lone jump waits; a jump that the quarter-end report confirms is used.
+    c = copy.deepcopy(base)
+    assert shares.apply(c, 118.0, old, today)[0] is None and c == base
+    assert abs(shares.apply(c, 118.0, {**old, "2026-09-30": 117.9}, today)[0] - 118 / 101) < 1e-9
+    # A 4-for-1 split scales the counts and leaves the market cap alone.
+    c = copy.deepcopy(base)
+    k, note = shares.apply(c, 404.0, {d: n * 4 for d, n in old.items()}, today)
+    assert abs(k - 1) < 1e-9 and c["q"]["2026-03-31"] == 400 and c["f"] == 360 and c["ev"][0]["n"] == 16 and "split" in note
+
+
+def test_share_file_is_complete():
+    import shares
+    C = shares.load(os.path.join(ROOT, "data", "shares.json"))
+    for t, c in C.items():
+        k = [x for _, x in shares.factors(c, dt.date(2025, 10, 31))]
+        assert 0.7 < min(k) and max(k) < 1.3 and k[-1] == 1, t
+        for e in c.get("ev", []):
+            assert e["k"] in ("issue", "unlock", "buyback") and e["x"] and e["u"].startswith("https://"), t
+            assert c["fd"]["n"] >= c["now"][1] * 0.999, t

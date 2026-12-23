@@ -2,7 +2,7 @@
 """Rebuild the Top 100 page and the widget feed from daily closes.
 
 Usage: python scripts/refresh.py DIR [--intraday]
-  DIR holds data.json, history.json and template.html. The script rewrites data.json and
+  DIR holds data.json, history.json, shares.json and template.html. The script rewrites data.json and
   history.json (every daily close, see history.py) and writes
   DIR/site/index.html, DIR/site/widget-data.json, DIR/site/report.txt and
   DIR/site/coverage.json.
@@ -24,6 +24,7 @@ from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import history as HIST
+import shares as SHARES
 import sources as S
 
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -205,6 +206,12 @@ def main(sources=None, now=None):
         done.append(t)
         used[name] += 1
 
+    shares_path = os.path.join(DIR, "shares.json")
+    C = SHARES.load(shares_path)
+    if not INTRADAY and sources is None:
+        log += SHARES.refresh(C, D["rows"], now.astimezone(ET).date())
+        SHARES.save(C, shares_path)
+
     # A name the sources have not caught up with yet still counts if what we hold is newer.
     if len(done) + len(kept) < MIN_UPDATED:
         print("\n".join(log)); sys.exit(f"Only {len(done)} names had fresh data; keeping the last page.")
@@ -247,7 +254,8 @@ def main(sources=None, now=None):
     held_t = {r["t"] for r in D["rows"]}
     page_hist = {"start": H["start"], "fx": H["fx"], "px": {t: v for t, v in H["px"].items() if t in held_t},
                  "cur": {t: cur_of(t) for t in syms if cur_of(t) != "USD"},
-                 "s": HIST.sessions(H, [t for t in syms if S.suffix(syms[t]) == ""])}
+                 "s": HIST.sessions(H, [t for t in syms if S.suffix(syms[t]) == ""]),
+                 "sh": SHARES.page(C, held_t, dt.date.fromisoformat(H["start"]))}
     html = tpl.replace("@@D@@", json.dumps(D, separators=(",", ":"), ensure_ascii=False))
     html = html.replace("@@H@@", json.dumps(page_hist, separators=(",", ":")))
     labels = {"SNAPLONG": long(snap), "SNAPSHORT": short(snap), "SNAPFULL": full(snap)}
