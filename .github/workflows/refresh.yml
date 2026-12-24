@@ -90,7 +90,7 @@ jobs:
         run: |
           git config user.name "top100-bot"
           git config user.email "top100-bot@users.noreply.github.com"
-          git add data/data.json data/history.json data/site
+          git add data/data.json data/history.json data/shares.json data/site
           git diff --cached --quiet && exit 0
           git commit -q -m "Data for close $(python -c 'import json;print(json.load(open("data/site/coverage.json"))["close"])')"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q && exit 0; sleep 10; done
