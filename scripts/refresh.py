@@ -138,7 +138,9 @@ def main(sources=None, now=None):
         # Base for the move: the exact close stored last time when it came from the same
         # family (rows written before sources were recorded came from Yahoo), otherwise
         # this source's own close on the held date.
-        if r.get("pl") and held and r.get("src", "yahoo") == fam:
+        # A second reading of the held day corrects that close, so it is measured against
+        # the stored one whichever source it came from.
+        if r.get("pl") and held and (r.get("src", "yahoo") == fam or last_day == held):
             base = r["pl"]
         elif held:
             b = at_or_before(ser, held)
