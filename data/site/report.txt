@@ -1,23 +1,16 @@
-close 2026-12-23, read 2026-12-24T02:52+00:00
-updated 96 of 111
-sources: yahoo 89, nasdaq 6, coingecko 1
+close 2026-12-23, read 2026-12-24T05:56+00:00
+updated 104 of 111
+sources: yahoo 89, nasdaq 14, coingecko 1
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
-not re-read this run but still current: 14: Alphabet (Google), SpaceX, Anthropic, Meta Platforms, AbbVie, Palantir, Palo Alto Networks, Roche, Arista Networks, L'Oréal, Siemens, Inditex, LVMH, Allianz SE
+not re-read this run but still current: 6: Roche, L'Oréal, Siemens, Inditex, LVMH, Allianz SE
 older close kept: 1: International Holding Company
 history: 110 names, 288 US sessions from 2025-10-31
-top 100 total $62.25 T, 1-day 0.96%
-source older than held: GOOG (yahoo 2026-12-22, held 2026-12-23)
-source older than held: SPCX (yahoo 2026-12-22, held 2026-12-23)
-source older than held: ANT (yahoo 2026-12-22, held 2026-12-23)
-source older than held: META (yahoo 2026-12-22, held 2026-12-23)
-source older than held: ABBV (yahoo 2026-12-22, held 2026-12-23)
-source older than held: PLTR (yahoo 2026-12-22, held 2026-12-23)
-source older than held: PANW (yahoo 2026-12-22, held 2026-12-23)
+top 100 total $62.69 T, 1-day 1.2%
 source older than held: RO.SW (yahoo 2026-12-22, held 2026-12-23)
-source older than held: ANET (yahoo 2026-12-22, held 2026-12-23)
 source older than held: OR.PA (yahoo 2026-12-22, held 2026-12-23)
 source older than held: SIE.DE (yahoo 2026-12-22, held 2026-12-23)
 source older than held: ITX.MC (yahoo 2026-12-22, held 2026-12-23)
 source older than held: MC.PA (yahoo 2026-12-22, held 2026-12-23)
 source older than held: ALV.DE (yahoo 2026-12-22, held 2026-12-23)
 no data: IHC.AE International Holding Company (tried yahoo none, yahoo2 none, yfinance none, nasdaq none, coingecko none, frankfurter none)
+share counts read: 97 of 99 due

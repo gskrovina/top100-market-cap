@@ -1,32 +1,32 @@
 {
- "at": "2026-12-24T02:52:24Z",
+ "at": "2026-12-24T05:56:22Z",
  "close": "2026-12-23",
- "totalT": 62.25,
- "top10T": 27.6,
+ "totalT": 62.69,
+ "top10T": 27.97,
  "d1": {
-  "all": 0.96,
-  "top10": 1.24,
-  "rest": 0.73,
-  "shareThen": 44.34,
-  "shareNow": 44.46,
-  "up": 89,
+  "all": 1.2,
+  "top10": 1.77,
+  "rest": 0.75,
+  "shareThen": 44.5,
+  "shareNow": 44.75,
+  "up": 88,
   "count": 99
  },
  "d7": {
-  "all": 6.06,
-  "top10": 8.76,
-  "rest": 4.0,
-  "shareThen": 43.23,
-  "shareNow": 44.33,
+  "all": 6.1,
+  "top10": 8.82,
+  "rest": 4.01,
+  "shareThen": 43.5,
+  "shareNow": 44.62,
   "up": 90,
   "count": 100
  },
  "d30": {
-  "all": 3.41,
-  "top10": 4.35,
-  "rest": 2.68,
-  "shareThen": 43.93,
-  "shareNow": 44.33,
+  "all": 3.46,
+  "top10": 4.45,
+  "rest": 2.67,
+  "shareThen": 44.2,
+  "shareNow": 44.62,
   "up": 60,
   "count": 100
  },
@@ -34,7 +34,7 @@
   {
    "name": "Apple",
    "ticker": "AAPL",
-   "capT": 4.969,
+   "capT": 4.976,
    "d1": 0.26,
    "d7": 4.86,
    "d30": -1.91,
@@ -43,8 +43,8 @@
   {
    "name": "Alphabet",
    "ticker": "GOOG",
-   "capT": 3.511,
-   "d1": -0.13,
+   "capT": 3.509,
+   "d1": -0.18,
    "d7": 8.99,
    "d30": 2.14,
    "url": "https://finance.yahoo.com/quote/GOOG"
@@ -52,7 +52,7 @@
   {
    "name": "Microsoft",
    "ticker": "MSFT",
-   "capT": 3.418,
+   "capT": 3.417,
    "d1": 0.28,
    "d7": 8.98,
    "d30": -6.56,
@@ -61,7 +61,7 @@
   {
    "name": "NVIDIA",
    "ticker": "NVDA",
-   "capT": 3.223,
+   "capT": 3.379,
    "d1": 4.36,
    "d7": 14.22,
    "d30": -14.69,
@@ -70,7 +70,7 @@
   {
    "name": "Amazon",
    "ticker": "AMZN",
-   "capT": 2.99,
+   "capT": 2.954,
    "d1": 0.15,
    "d7": 9.17,
    "d30": 6.99,
@@ -79,8 +79,8 @@
   {
    "name": "SpaceX",
    "ticker": "SPCX",
-   "capT": 2.083,
-   "d1": 2.07,
+   "capT": 2.103,
+   "d1": 3.03,
    "d7": 5.23,
    "d30": 16.17,
    "url": "https://finance.yahoo.com/quote/SPCX"
@@ -88,34 +88,34 @@
   {
    "name": "Anthropic",
    "ticker": "ANT",
-   "capT": 1.896,
-   "d1": 2.97,
+   "capT": 2.043,
+   "d1": 10.92,
    "d7": 16.37,
    "d30": 74.48,
    "url": "https://finance.yahoo.com/quote/ANT"
   },
   {
-   "name": "Meta",
-   "ticker": "META",
-   "capT": 1.891,
-   "d1": 1.07,
-   "d7": 7.72,
-   "d30": 22.19,
-   "url": "https://finance.yahoo.com/quote/META"
-  },
-  {
    "name": "Broadcom",
    "ticker": "AVGO",
-   "capT": 1.855,
+   "capT": 1.912,
    "d1": 2.75,
    "d7": 10.8,
    "d30": 27.46,
    "url": "https://finance.yahoo.com/quote/AVGO"
   },
   {
+   "name": "Meta",
+   "ticker": "META",
+   "capT": 1.867,
+   "d1": -0.25,
+   "d7": 7.72,
+   "d30": 22.19,
+   "url": "https://finance.yahoo.com/quote/META"
+  },
+  {
    "name": "TSMC",
    "ticker": "TSM",
-   "capT": 1.758,
+   "capT": 1.814,
    "d1": 0.8,
    "d7": 4.93,
    "d30": -3.78,
