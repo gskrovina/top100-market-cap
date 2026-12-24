@@ -1,33 +1,33 @@
 {
- "at": "2026-12-24T08:04:29Z",
+ "at": "2026-12-24T11:00:38Z",
  "close": "2026-12-23",
  "totalT": 62.7,
  "top10T": 27.97,
  "d1": {
-  "all": 1.2,
+  "all": 1.18,
   "top10": 1.77,
-  "rest": 0.75,
-  "shareThen": 44.5,
+  "rest": 0.7,
+  "shareThen": 44.48,
   "shareNow": 44.74,
-  "up": 87,
+  "up": 85,
   "count": 99
  },
  "d7": {
-  "all": 6.04,
+  "all": 6.06,
   "top10": 8.82,
-  "rest": 3.9,
-  "shareThen": 43.47,
+  "rest": 3.94,
+  "shareThen": 43.48,
   "shareNow": 44.61,
   "up": 89,
   "count": 100
  },
  "d30": {
-  "all": 3.28,
+  "all": 3.32,
   "top10": 4.45,
-  "rest": 2.36,
-  "shareThen": 44.11,
+  "rest": 2.42,
+  "shareThen": 44.13,
   "shareNow": 44.61,
-  "up": 59,
+  "up": 60,
   "count": 100
  },
  "top": [
