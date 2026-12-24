@@ -333,3 +333,21 @@ def test_share_file_is_complete():
         for e in c.get("ev", []):
             assert e["k"] in ("issue", "unlock", "buyback") and e["x"] and e["u"].startswith("https://"), t
             assert c["fd"]["n"] >= c["now"][1] * 0.999, t
+
+
+def test_same_day_reading_from_another_source_corrects_the_close(tmp_path):
+    # Dec 24 2026: Bitcoin's close went from CoinGecko's to Yahoo's, the price shown did not.
+    D = json.load(open(os.path.join(ROOT, "data", "data.json")))
+    end = dt.date(2026, 12, 21)
+    for r in D["rows"]:
+        r["pd"] = min(r.get("pd") or "2026-12-21", "2026-12-21")
+        r["pl"] = walk({"GOLD": "GC=F", "SILVER": "SI=F", "PLAT": "PL=F", "BTC": "BTC-USD"}.get(r["t"], r["t"]), end)[-1][1]
+        if r["t"] == "BTC":
+            r["pl"], r["src"] = round(r["pl"] * 1.017, 4), "coingecko"
+            old = (r["m"], r["p"], r["pl"])
+    held = tmp_path / "held.json"
+    json.dump(D, open(held, "w"))
+    d, cov, rep = run(tmp_path, [("yahoo", src(end))], now=dt.datetime(2026, 12, 22, 3, tzinfo=dt.timezone.utc), data=held)
+    r = [r for r in json.load(open(d / "data.json"))["rows"] if r["t"] == "BTC"][0]
+    assert r["src"] == "yahoo" and r["pl"] < old[2]
+    assert abs(r["m"] / old[0] - r["pl"] / old[2]) < 1e-6 and abs(r["p"] / old[1] - r["pl"] / old[2]) < 1e-6
