@@ -1,4 +1,4 @@
-close 2026-12-24, read 2026-12-25T02:42+00:00
+close 2026-12-24, read 2026-12-25T05:50+00:00
 updated 107 of 111
 sources: yahoo 106, coingecko 1
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
