@@ -1,12 +1,9 @@
-close 2026-12-24, read 2026-12-25T08:23+00:00
-updated 107 of 111
-sources: yahoo 107
+close 2026-12-24, read 2026-12-25T11:12+00:00
+updated 110 of 111
+sources: yahoo 110
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
-not re-read this run but still current: 3: L'Oréal, Inditex, LVMH
+not re-read this run but still current: 0
 older close kept: 1: International Holding Company
 history: 110 names, 289 US sessions from 2025-10-31
-top 100 total $63.1 T, 1-day 0.67%
-source older than held: OR.PA (yahoo 2026-12-23, held 2026-12-24)
-source older than held: ITX.MC (yahoo 2026-12-23, held 2026-12-24)
-source older than held: MC.PA (yahoo 2026-12-23, held 2026-12-24)
+top 100 total $63.09 T, 1-day 0.68%
 no data: IHC.AE International Holding Company (tried yahoo none, yahoo2 none, yfinance none, nasdaq none, coingecko none, frankfurter none)
