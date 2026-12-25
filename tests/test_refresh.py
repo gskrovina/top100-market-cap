@@ -220,6 +220,36 @@ def test_clock_catch_up_and_chain():
     assert clock.upcoming(after, after + dt.timedelta(hours=1)) == []
 
 
+def test_clock_kick_uses_its_whole_budget(monkeypatch):
+    # Dec 23 to 25 2026: a kick with nothing left to run ended at once and started the
+    # next one, about 2,500 times a day.
+    import clock, types
+    ny = clock.ET
+    def kick(start):
+        at, fired = [start.astimezone(dt.timezone.utc)], []
+        class Now(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return at[0].astimezone(tz)
+        def sleep(s):
+            at[0] += dt.timedelta(seconds=s)
+        with monkeypatch.context() as m:
+            m.setattr(clock, "dt", types.SimpleNamespace(datetime=Now, timedelta=dt.timedelta, time=dt.time, timezone=dt.timezone))
+            m.setattr(clock, "time", types.SimpleNamespace(sleep=sleep))
+            m.setattr(clock, "last_close_at", lambda: start)
+            m.setattr(clock, "fire", lambda mode, dry, workflow="refresh.yml": fired.append((at[0].astimezone(ny).strftime("%H:%M"), mode, workflow)))
+            m.setattr(sys, "argv", ["clock.py", "340"])
+            clock.main()
+        return fired
+    # Friday 5:20 PM, nothing due before Saturday's close: one new kick, 340 minutes later.
+    assert kick(dt.datetime(2026, 12, 25, 17, 20, tzinfo=ny)) == [("23:00", None, "clock.yml")]
+    # Tuesday 11:20 AM: the day's runs on time, one close, then the next kick.
+    day = kick(dt.datetime(2026, 12, 22, 11, 20, tzinfo=ny))
+    assert day[0][:2] == ("11:15", "intraday") or day[0][:2] == ("11:20", "intraday")
+    assert [f for f in day if f[1] == "close"] == [("16:31", "close", "refresh.yml")]
+    assert day[-1] == ("17:00", None, "clock.yml")
+
+
 def test_history_backfills_and_reaches_the_page(tmp_path):
     d, cov, rep = run(tmp_path, [("yahoo", src(dt.date(2026, 12, 22)))])
     import history
