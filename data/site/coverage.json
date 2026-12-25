@@ -1,6 +1,6 @@
 {
  "close": "2026-12-24",
- "at": "2026-12-25T05:50:37Z",
+ "at": "2026-12-25T08:23:27Z",
  "mode": "close",
  "total": 100,
  "fresh": 99,
@@ -10,8 +10,7 @@
  "updated": 107,
  "rows": 111,
  "sources": {
-  "yahoo": 106,
-  "coingecko": 1
+  "yahoo": 107
  },
  "target": 95,
  "pct": 99.0
