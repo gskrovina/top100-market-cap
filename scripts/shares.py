@@ -8,6 +8,8 @@ data/shares.json holds one entry per company. Counts are in millions.
     "fd":  {"n": 14600, "how": "..."}     fully diluted count, for companies with events
     "u":   "ordinary shares"              set when the count is not in the listed unit
     "ev":  [...]                          issues and unlocks, see below
+    "sp":  ["2026-12-23", 1.1]            set by the refresh when a source cut its earlier closes by
+                                          a factor that a spin-off or a bonus issue can explain
   }
 An event: {"k": "issue" | "unlock" | "buyback", "d": day it took effect or is due,
 "w": label when the day is not exact, "n": shares, "x": what happened, "u": source link,
@@ -22,8 +24,11 @@ from statistics import median
 
 NEAR = 0.03        # a new count this close to the stored one is taken as it is
 SAME = 0.01        # two readings this close confirm each other
+FIRST = 0.15       # quarter counts this close are taken for a company that has none yet
 RESTATED = 0.05    # past counts moved by more than this: a share split
 EVERY_DAYS = 7
+WAIT_DAYS = 30     # how long a count can take to show a bonus issue that the closes show
+FLOATS_READ = "2026-12-23"   # the day the floats in shares.json were read
 
 
 def load(path):
@@ -61,6 +66,43 @@ def factors(c, start):
     return [[(d - start).days, round(n / now, 5)] for d, n in out]
 
 
+def at(c, day, start):
+    """The count on `day` against the latest count."""
+    x, d = factors(c, start), (day - start).days
+    if d <= x[0][0]:
+        return x[0][1]
+    for (d0, k0), (d1, k1) in zip(x, x[1:]):
+        if d <= d1:
+            return k0 + (k1 - k0) * (d - d0) / (d1 - d0)
+    return x[-1][1]
+
+
+def split_of(k):
+    """New shares for each old one when a source puts the factor k on its earlier closes: 4 for 0.25.
+    1 when k is no plain split. A spin-off lowers the earlier closes and leaves the count alone, a
+    small bonus issue looks the same, and the next reading of the count tells them apart (see apply).
+    None when k is too large for either, for example pence read as pounds."""
+    f = 1 / k
+    if not 1 / 50 <= f <= 50:
+        return None
+    for s in (1.5, *range(2, 51)):
+        if abs(f / s - 1) < 0.002:
+            return s
+        if abs(f * s - 1) < 0.002:
+            return 1 / s
+    return 1
+
+
+def split(c, f):
+    """Every stored count follows a share split, so past and present counts stay in one unit."""
+    c["q"] = {d: round(n * f, 4) for d, n in c["q"].items()}
+    c["now"] = [c["now"][0], round(c["now"][1] * f, 4)]
+    for e in c.get("ev", []):
+        if e.get("n"): e["n"] = round(e["n"] * f, 4)
+    if c.get("f"): c["f"] = round(c["f"] * f, 4)
+    if c.get("fd"): c["fd"]["n"] = round(c["fd"]["n"] * f, 4)
+
+
 def yahoo(t):
     """(latest count, {quarter end: count}) in single shares, or None."""
     import yfinance as yf
@@ -74,37 +116,41 @@ def yahoo(t):
 
 
 def apply(c, now, q, today):
-    """Merge one reading. `now` and `q` are in millions. Returns (change in the count that
-    the market cap must follow, or None when the reading is not used; note)."""
-    held = c["now"][1]
+    """Merge one reading. `now` and `q` are in millions. Returns (True when it is used, note)."""
     now *= c.get("r", 1)
+    if c.get("sp"):
+        day, f = c["sp"]
+        moved = abs(now / c["now"][1] / f - 1) < SAME
+        if moved:
+            split(c, f)
+        if moved or (today - dt.date.fromisoformat(day)).days > WAIT_DAYS:
+            del c["sp"]
+    held = c["now"][1]
     common = [q[d] / c["q"][d] for d in q if c["q"].get(d)]
-    if len(common) > 1 and abs(median(common) - 1) > RESTATED and abs(now / held / median(common) - 1) < NEAR:
-        k = median(common)          # a split: every stored count follows, the value does not
-        c["q"] = {d: round(n * k, 4) for d, n in c["q"].items()}
-        for e in c.get("ev", []):
-            if e.get("n"): e["n"] = round(e["n"] * k, 4)
-        if c.get("f"): c["f"] = round(c["f"] * k, 4)
-        if c.get("fd"): c["fd"]["n"] = round(c["fd"]["n"] * k, 4)
-        held *= k
-        note = f"split {k:.4g}"
-    else:
-        note = ""
+    k = median(common) if common else 1
+    if abs(k - 1) > RESTATED:
+        # A split that the closes do not show yet, or a source that has not caught up with one.
+        # The closes decide (see split), so the reading is put in the unit they are in.
+        q = {d: n / k for d, n in q.items()}
+        if abs(now / k / held - 1) < NEAR:
+            now /= k
     newest = max(c["q"], default="")
     fresh = {d: n for d, n in q.items() if d > newest}
     if abs(now / held - 1) > NEAR and not any(abs(n / now - 1) < SAME for n in fresh.values()):
-        c["now"][1] = held
-        return None, (note + f" count {held:.6g} M to {now:.6g} M not confirmed, kept the old one").strip()
+        return False, f"count {held:.6g} M to {now:.6g} M not confirmed, kept the old one"
+    limit = NEAR if c["q"] else FIRST
     for d, n in fresh.items():
-        if min(abs(n / now - 1), abs(n / held - 1)) < NEAR:
+        if min(abs(n / now - 1), abs(n / held - 1)) < limit:
             c["q"][d] = round(n, 4)
     c["now"] = [today.isoformat(), round(now, 4)]
-    return now / held, note
+    return True, ""
 
 
 def refresh(C, rows, today, fetch=yahoo):
-    """Read each company's count again once a week. Market caps follow a changed count."""
-    due = [r for r in rows if r["t"] in C and (today - dt.date.fromisoformat(C[r["t"]].get("read", C[r["t"]]["now"][0]))).days >= EVERY_DAYS]
+    """Read each company's count again once a week, and at once when it has no quarter counts yet
+    or its closes were restated."""
+    due = [r for r in rows if r["t"] in C and (not C[r["t"]]["q"] or C[r["t"]].get("sp") or
+           (today - dt.date.fromisoformat(C[r["t"]].get("read", C[r["t"]]["now"][0]))).days >= EVERY_DAYS)]
     def one(r):
         try:
             return fetch(r["t"])
@@ -117,13 +163,9 @@ def refresh(C, rows, today, fetch=yahoo):
         if not g:
             continue
         c = C[r["t"]]
-        k, note = apply(c, g[0] / 1e6, {d: v / 1e6 for d, v in g[1].items()}, today)
+        used, note = apply(c, g[0] / 1e6, {d: v / 1e6 for d, v in g[1].items()}, today)
         c["read"] = today.isoformat()
-        if k is not None:
-            n += 1
-            r["m"] = round(r["m"] * k)
-            if r.get("h"):
-                r["h"][-1][1] = r["m"]
+        n += used
         if note:
             log.append(f"shares {r['t']}: {note}")
     if due:
@@ -131,12 +173,25 @@ def refresh(C, rows, today, fetch=yahoo):
     return log
 
 
-def page(C, held, start):
-    """The part the page needs."""
+def unlocked(c, since, day):
+    """Shares in the lockups that ended after `since`, up to `day`."""
+    return sum(e["n"] for e in c.get("ev", []) if e["k"] == "unlock" and e.get("n") and since < e["d"] <= day)
+
+
+def page(C, held, start, day, float_read={}):
+    """The part the page needs. A float grows with every lockup that ended after it was read.
+    A fully diluted count is read by hand, so a newer share count can pass it and then takes its place."""
     out = {}
     for t, c in C.items():
         if t in held:
+            f, fw, fd = c.get("f"), c.get("fw"), c.get("fd")
+            if fd and fd["n"] < c["now"][1]:
+                fd = {**fd, "n": c["now"][1]}
+            more = unlocked(c, float_read.get(t, FLOATS_READ), day) if f else 0
+            if more:
+                f = round(f + more, 4)
+                fw = (fw.split(". ")[0].rstrip(".") + ", plus " if fw else "Includes ") + f"{more:,.0f} million shares unlocked since."
             q = [[d, n] for d, n in sorted(c["q"].items())]
-            out[t] = {k: v for k, v in {"x": factors(c, start), "q": q, "now": c["now"], "f": c.get("f"), "fw": c.get("fw"), "fd": c.get("fd"),
-                                        "u": c.get("u"), "ev": c.get("ev")}.items() if v}
+            out[t] = {"q": q, **{k: v for k, v in {"x": factors(c, start), "now": c["now"], "f": f, "fw": fw, "fd": fd,
+                                                   "u": c.get("u"), "ev": c.get("ev")}.items() if v}}
     return out

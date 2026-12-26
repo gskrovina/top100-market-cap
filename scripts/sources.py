@@ -10,7 +10,7 @@ Order of sources for a symbol:
   3. yfinance library (its own cookie and crumb handling)
   4. Nasdaq quote API (independent provider; US listings, ADRs and ETFs)
   5. CoinGecko (crypto only)
-  6. Frankfurter ECB rates (exchange rates only; fixed rates for SAR and AED)
+  6. Frankfurter ECB rates (exchange rates only)
 """
 import csv, datetime as dt, io, json, os, time
 from zoneinfo import ZoneInfo
@@ -57,8 +57,9 @@ LIVE = False
 
 
 def closed_only(ser, sym, now=None):
-    """Drop a last bar whose session has not closed yet, and any bar dated in the future."""
-    if not ser or LIVE:
+    """Drop a last bar whose session has not closed yet, and any bar dated in the future.
+    Currencies trade around the clock, so today's rate so far is used as it is."""
+    if not ser or LIVE or sym.endswith("=X"):
         return ser
     now = now or dt.datetime.now(dt.timezone.utc)
     tz, (hh, mm) = EXCH[suffix(sym)]
@@ -92,8 +93,8 @@ def _clean(pairs):
     return sorted(seen.items())
 
 
-def yahoo_chart(sym, host="query1", days=400):
-    url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{sym}?range=2y&interval=1d&includePrePost=false"
+def yahoo_chart(sym, host="query1", days=400, span="range=2y&interval=1d"):
+    url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{sym}?{span}&includePrePost=false"
     body = _get(url)
     if not body:
         return []
@@ -113,6 +114,15 @@ def yahoo_chart(sym, host="query1", days=400):
         return _clean(pairs)[-days:]
     except Exception:
         return []
+
+
+def monthly(sym):
+    """The last close of every month, dated the first of that month."""
+    for host in ("query1", "query2"):
+        ser = yahoo_chart(sym, host, 9999, "range=max&interval=1mo")
+        if ser:
+            return ser
+    return []
 
 
 def yfinance_hist(sym, days=400):
@@ -154,12 +164,13 @@ def nasdaq_daily(sym, days=400):
     return []
 
 
+# Gulf currencies with a fixed dollar rate. The feeds show swings of up to 4% a day for them that
+# never happened, so the fixed rate is always used.
 PEGGED = {"SAR": 1 / 3.75, "AED": 1 / 3.6725}
 
 
 def frankfurter_fx(sym, days=400):
-    """ECB reference rates via frankfurter.app, for XXXUSD=X symbols. Pegged Gulf
-    currencies use their fixed rate when nothing else answers."""
+    """ECB reference rates via frankfurter.app, for XXXUSD=X symbols."""
     if not sym.endswith("USD=X"):
         return []
     cur = sym[:3]
@@ -172,11 +183,6 @@ def frankfurter_fx(sym, days=400):
             return out[-days:]
     except Exception:
         pass
-    if cur in PEGGED:
-        d, end, out = dt.date.today() - dt.timedelta(days=days), dt.date.today(), []
-        while d <= end:
-            out.append((d, PEGGED[cur])); d += dt.timedelta(days=1)
-        return out
     return []
 
 

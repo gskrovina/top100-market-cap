@@ -2,19 +2,26 @@
 """Rebuild the Top 100 page and the widget feed from daily closes.
 
 Usage: python scripts/refresh.py DIR [--intraday]
-  DIR holds data.json, history.json, shares.json and template.html. The script rewrites data.json and
-  history.json (every daily close, see history.py) and writes
-  DIR/site/index.html, DIR/site/widget-data.json, DIR/site/report.txt and
-  DIR/site/coverage.json.
+  DIR holds data.json, history.json, shares.json, facts.json, watch.json and template.html. The
+  script rewrites data.json, history.json (every daily close, see history.py) and shares.json
+  (share counts, see shares.py). It writes DIR/site/index.html, DIR/site/widget-data.json,
+  DIR/site/report.txt and DIR/site/coverage.json. People edit facts.json and watch.json, and the
+  script only reads them (see worth.py).
 
 Rules:
 - Each name is read one at a time from a chain of sources (see sources.py): Yahoo
-  query1, Yahoo query2, yfinance, Stooq, CoinGecko. The first source with a close for
+  query1, Yahoo query2, yfinance, Nasdaq, CoinGecko. The first source with a close for
   the exchange's last session wins. One failed name never stops the run.
 - Only closed sessions count. A run during market hours keeps the previous close.
+- A company's value is its share count x its close x the exchange rate, worked out again in
+  every run (see worth.py). No value is built on the value before it.
+- More companies are followed than the page shows. The page takes the 100 largest of them, so
+  a company enters or leaves the list by itself.
 - Each move is measured inside one source: the new close against that same source's
   close on the held date. Mixing two providers' price levels never moves a figure.
-- A move above 25% needs a second source family to agree within 2% before it is used.
+- A move above 25% needs a second source family to agree within 2% before it is used, and so
+  does an exchange rate that moves more than 3%. A jump that lasts for a second session is used
+  without one, because some markets have no second source.
 - A name with no fresh close keeps its older values and date, and the page names it.
 - --intraday builds the page from live prices during market hours. It reads the saved
   closes but never writes data.json or history.json, so the evening close run stays the record.
@@ -26,6 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import history as HIST
 import shares as SHARES
 import sources as S
+import worth as WORTH
 
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 DIR = ARGS[0] if ARGS else "."
@@ -40,9 +48,12 @@ FX = {".SR": "SAR", ".SS": "CNY", ".SZ": "CNY", ".HK": "HKD", ".SW": "CHF", ".PA
       ".T": "JPY", ".L": "GBP", ".TO": "CAD", ".TW": "TWD", ".CO": "DKK", ".ST": "SEK"}
 FAMILY = {"yahoo": "yahoo", "yahoo2": "yahoo", "yfinance": "yahoo", "nasdaq": "nasdaq", "coingecko": "coingecko", "frankfurter": "frankfurter"}
 BIG_MOVE = 0.25
+BIG_RATE = 0.03
 GAP_DAYS = 10
-MIN_UPDATED = 60
+MIN_UPDATED = 0.5
 COVERAGE_TARGET = 95
+SIZE = 100
+LIST_READ = "2026-12-11"   # the close behind the totals for all listed companies in data.json
 
 
 def short(d): return f"{MON[d.month-1]} {d.day}"
@@ -95,6 +106,105 @@ def ratio_in(ser, pd, close_day, close):
     return (close / then[1]) if then else None
 
 
+def settled(ser, held, limit):
+    """True when the source has two sessions after `held` at about one level. A jump that lasts is real."""
+    later = [v for d, v in ser if held and d > held]
+    return len(later) > 1 and abs(later[-1] / later[-2] - 1) <= limit
+
+
+def read_rate(c, stored, srcs, now, log):
+    """[(day, US dollars for one unit of c), ...]. A large jump from the last stored rate needs a second source."""
+    sym = c + "USD=X"
+    if c in S.PEGGED:
+        return [(dt.date(2000, 1, 1), S.PEGGED[c])]
+    name, ser, _ = S.fetch(sym, srcs, now)
+    if not stored:
+        return ser
+    if not ser:
+        log.append(f"no rate for {c}, used the one of {max(stored)}")
+        return sorted(stored.items())
+    old, (day, new) = stored[max(stored)], ser[-1]
+    if abs(new / old - 1) > BIG_RATE:
+        n2, s2 = other_family(sym, FAMILY[name], now, srcs)
+        r2 = at_or_before(s2, day) if s2 else None
+        if r2 and abs(r2[1] / new - 1) < 0.01:
+            log.append(f"confirmed {c}: rate {new:.6g} matches {n2}")
+        elif settled(ser, max(stored), BIG_RATE):
+            log.append(f"confirmed {c}: rate {new:.6g} against {old:.6g} before, for a second day")
+        else:
+            log.append(f"rejected {c}: rate {new:.6g} against {old:.6g} before, not confirmed by a second source")
+            return [x for x in ser if abs(x[1] / old - 1) <= BIG_RATE] or sorted(stored.items())
+    return ser
+
+
+def top(rows):
+    return sorted((r for r in rows if r["k"] == "co"), key=lambda r: -r["m"])[:SIZE]
+
+
+def value_all(rows, C, F, closes, H, fx, log):
+    """Share count x close x exchange rate for every company with a count, block by block."""
+    start = dt.date.fromisoformat(H["start"])
+    def usd(sym, day, close):
+        c = cur_of(sym)
+        rate = (day, 1) if c == "USD" else at_or_before(fx.get(c) or [], day)
+        return close * rate[1] * (0.01 if sym.endswith(".L") else 1) if rate else None
+    for r in rows:
+        t, c = r["t"], C.get(r["t"])
+        main = usd(t, dt.date.fromisoformat(r["pd"]), r["pl"]) if r["k"] == "co" and c and r.get("pl") else None
+        if not main:
+            continue
+        parts = []
+        for sym, n, per, name in WORTH.split(t, c["now"][1], c, F):
+            p = main
+            if sym != t:
+                ser = closes.get(sym) or sorted(HIST.decode(H["px"].get(sym, ""), start).items())
+                p = usd(sym, *ser[-1]) if ser else None
+                if not p:
+                    log.append(f"no close for {sym}: {r['n']} is valued at its {t} price")
+                    p = main / c.get("r", 1) * per
+                elif (dt.date.fromisoformat(r["pd"]) - ser[-1][0]).days > GAP_DAYS:
+                    log.append(f"old close for {sym}: {ser[-1][0]}")
+            parts.append([sym, name, round(n, 4), round(p, 6)])
+        m, before = sum(n * p for _, _, n, p in parts) * 1e6, r["m"]
+        if abs(m / before - 1) > (0.05 if r.get("ls") else 0.01):
+            log.append(f"value {t}: ${m / 1e9:.1f} B from count and price, ${before / 1e9:.1f} B before")
+        r["m"] = round(m)
+        if len(parts) > 1:
+            r["ls"] = parts
+            r["v"] = round(m / 1e6 / (c["now"][1] / c.get("r", 1)), 6)   # an average share, in units of the main listing
+
+
+def rescale(r, k):
+    """Ratios with a price in them follow the price. P/E is value over net income where both are known."""
+    for x in ("pe", "fpe", "pe2"):
+        if isinstance(r.get(x), (int, float)): r[x] = round(r[x] * k, 2)
+    if isinstance(r.get("dy"), (int, float)): r["dy"] = round(r["dy"] / k, 2)
+    if r.get("pe") and r.get("ni", 0) > 0: r["pe"] = round(r["m"] / r["ni"], 2)
+
+
+def set_years(rows, snap, closes, past, F, log):
+    """The change since the end of last year, and one bar per year. The last bar is the latest value."""
+    end = dt.date(snap.year - 1, 12, 31)
+    for r in rows:
+        t, ser, h = r["t"], closes.get(r["t"]), r.get("h")
+        if ser:
+            ref = at_or_before(ser, end)
+            r["ytd"] = round((ser[-1][1] / ref[1] - 1) * 100, 2) if ref and (end - ref[0]).days <= GAP_DAYS else None
+        elif (r.get("pd") or "") <= end.isoformat():
+            r["ytd"] = None
+        turn = not h or h[-1][0] < snap.year
+        v = past.value(t, end) if r["k"] == "co" and (turn or t in F["blocks"]) else None
+        if v:
+            was = dict(map(tuple, h or [])).get(end.year)
+            if was and abs(v / was - 1) > 0.02:
+                log.append(f"end of {end.year} {t}: ${v / 1e9:.1f} B from count and price, ${was / 1e9:.1f} B before")
+            h = r["h"] = [x for x in h or [] if x[0] < end.year] + [[end.year, round(v)]] + [x for x in h or [] if x[0] > end.year]
+        if h and h[-1][0] < snap.year:
+            h.append([snap.year, r["m"]])
+        elif h:
+            h[-1][1] = r["m"]
+
+
 def main(sources=None, now=None):
     D = json.load(open(os.path.join(DIR, "data.json")))
     tpl = open(os.path.join(DIR, "template.html")).read()
@@ -105,15 +215,21 @@ def main(sources=None, now=None):
     if INTRADAY and sources is None:
         # live prices come from Yahoo only; the other sources publish closes
         srcs = [x for x in srcs if FAMILY[x[0]] == "yahoo"]
+    log, done, used, kept, closes = [], [], Counter(), [], {}
+    shares_path, hist_path = os.path.join(DIR, "shares.json"), os.path.join(DIR, "history.json")
+    C, H, F = SHARES.load(shares_path), HIST.load(hist_path), WORTH.load(os.path.join(DIR, "facts.json"))
+    members = [r["t"] for r in top(D["rows"])]
+    new = WORTH.join(D, C, os.path.join(DIR, "watch.json"))
+    if new:
+        log.append(f"followed from now on: {len(new)} companies")
+    WORTH.fix(D["rows"], F)
     syms = {r["t"]: SYM.get(r["t"], r["t"]) for r in D["rows"]}
-    curs = sorted({cur_of(t) for t in syms} - {"USD"})
-    fx = {}
-    for c in curs:
-        fx[c] = S.fetch(c + "USD=X", srcs, now)[1]
-    log, done, used, kept = [], [], Counter(), []
-    closes = {}
-    hist_path = os.path.join(DIR, "history.json")
-    H = HIST.load(hist_path)
+    start = dt.date.fromisoformat(H["start"])
+    for c in S.PEGGED:
+        H["fx"].pop(c, None)
+    fx = {c: read_rate(c, HIST.decode(H["fx"].get(c, ""), start), srcs, now, log)
+          for c in sorted({cur_of(t) for t in list(syms) + WORTH.others(F)} - {"USD"})}
+    base_v = {r["t"]: r.get("v") or r["p"] for r in D["rows"]}
 
     for r in D["rows"]:
         t = r["t"]; sym = syms[t]
@@ -129,9 +245,26 @@ def main(sources=None, now=None):
             closes[t] = ser + ([(held, r["pl"])] if r.get("pl") else [])
             kept.append(t); continue
         fam = FAMILY[name]
-        stored = HIST.decode(H["px"].get(t, ""), dt.date.fromisoformat(H["start"]))
+        stored = HIST.decode(H["px"].get(t, ""), start)
         if held and r.get("pl"):
             stored[held] = r["pl"]
+        k = HIST.restated(stored, ser) if r["k"] in ("co", "etf") else 1
+        if k != 1:
+            f = SHARES.split_of(k)
+            if f is None:
+                log.append(f"rejected {t}: {name} has its earlier closes at {k:.4g} times the stored ones"); continue
+            if f != 1:
+                log.append(f"split {t}: {f:.4g} shares for each one")
+            else:
+                log.append(f"restated {t}: earlier closes times {k:.4g} (a spin-off or a bonus issue), share count kept until a new reading")
+            if t in C and f != 1:
+                SHARES.split(C[t], f)
+            elif t in C:
+                C[t]["sp"] = [last_day.isoformat(), round(1 / k, 6)]
+            stored = {d: v * k for d, v in stored.items()}
+            for x in ("pl", "p", "v"):
+                if r.get(x): r[x] *= k
+            base_v[t] *= k
         ser, gaps = fill_gaps(ser, stored)
         if gaps:
             log.append(f"gap filled: {t} ({name} had no close for " + ", ".join(map(str, gaps)) + ")")
@@ -168,37 +301,33 @@ def main(sources=None, now=None):
                 c2 = at_or_before(s2, last_day)
                 r2 = ratio_in(s2, held, last_day, c2[1]) if c2 and c2[0] == last_day else None
                 ok = r2 is not None and abs(r2 * rate / ratio_usd - 1) < 0.02
-            if not ok:
+            if not ok and not settled(ser, held, BIG_MOVE):
                 log.append(f"rejected {t}: {name} move {ratio_usd:.2f}x not confirmed by a second source"); continue
-            log.append(f"confirmed {t}: {name} move {ratio_usd:.2f}x matches {n2}")
+            log.append(f"confirmed {t}: {name} move {ratio_usd:.2f}x " + (f"matches {n2}" if ok else "holds for a second session"))
         prev = ser[-2][1]
         if abs(close / prev - 1) > BIG_MOVE:
             log.append(f"note {t}: 1-day move {(close / prev - 1) * 100:.1f}% on {name}")
-        r["p"] = round(r["p"] * ratio_usd, 4)
-        r["m"] = round(r["m"] * ratio_usd)
+        # A company's price is its close in dollars. Metals and Bitcoin are read from another
+        # market than the one their value was taken from, so their price follows the move.
+        p = close * scale * (rate_now[1] if rate_now else 1) if r["k"] == "co" else r["p"] * ratio_usd
+        r["m"] = round(r["m"] * ratio_usd)   # stands only for a name without a share count
+        r["p"] = round(p, 4)
         r["pl"] = close
         r["src"] = fam
-        if rate_now:
+        r.pop("fxl", None)
+        if rate_now and c not in S.PEGGED:
             r["fxl"] = rate_now[1]
         r["d1"] = round((close / prev - 1) * 100, 2)
         for k, n in (("d7", 7), ("d30", 30)):
             ref = at_or_before(ser, last_day - dt.timedelta(days=n))
             r[k] = round((close / ref[1] - 1) * 100, 2) if ref else None
-        ye = at_or_before(ser, dt.date(last_day.year - 1, 12, 31))
-        if ye and ye[0].year == last_day.year - 1 and r.get("ytd") is not None:
-            r["ytd"] = round((close / ye[1] - 1) * 100, 2)
         yr = [v for d, v in ser if d > last_day - dt.timedelta(days=365)]
-        if r.get("rhi") and yr:
+        if r["k"] == "co" or r.get("rhi"):
             lo, hi = min(yr) * scale, max(yr) * scale
             r["rlo"], r["rhi"], r["rnow"] = round(lo, 2), round(hi, 2), round(close * scale, 2)
             r["rng"] = f"{lo:.2f} to {hi:.2f}"
             r["rp"] = round((close * scale - lo) / (hi - lo) * 100, 1) if hi > lo else 50.0
             r["off"] = round((close * scale / hi - 1) * 100, 1)
-        for k in ("pe", "fpe", "pe2"):
-            if isinstance(r.get(k), (int, float)): r[k] = round(r[k] * ratio_usd, 2)
-        if isinstance(r.get("dy"), (int, float)): r["dy"] = round(r["dy"] / ratio_usd, 2)
-        if r.get("h") and r["h"][-1][0] == last_day.year:
-            r["h"][-1][1] = r["m"]
         gap = (last_day - held).days if held else 0
         for k in ("vg", "pg"):
             if isinstance(r.get(k), (int, float)): r[k] = r[k] + gap
@@ -208,20 +337,31 @@ def main(sources=None, now=None):
         done.append(t)
         used[name] += 1
 
-    shares_path = os.path.join(DIR, "shares.json")
-    C = SHARES.load(shares_path)
+    # A name the sources have not caught up with yet still counts if what we hold is newer.
+    if len(done) + len(kept) < MIN_UPDATED * len(D["rows"]):
+        print("\n".join(log)); sys.exit(f"Only {len(done)} names had fresh data; keeping the last page.")
     if not INTRADAY and sources is None:
         log += SHARES.refresh(C, D["rows"], now.astimezone(ET).date())
-        SHARES.save(C, shares_path)
-
-    # A name the sources have not caught up with yet still counts if what we hold is newer.
-    if len(done) + len(kept) < MIN_UPDATED:
-        print("\n".join(log)); sys.exit(f"Only {len(done)} names had fresh data; keeping the last page.")
+    for sym in WORTH.others(F):
+        ser, old = S.fetch(sym, srcs, now)[1], HIST.decode(H["px"].get(sym, ""), start)
+        if not ser:
+            continue
+        k = HIST.restated(old, ser)
+        if k != 1:
+            log.append(f"restated {sym}: check its share count in data/facts.json")
+        if old and abs(ser[-1][1] / (old[max(old)] * k) - 1) > BIG_MOVE and not settled(ser, max(old), BIG_MOVE):
+            log.append(f"rejected {sym}: a move above 25% waits for a second session, used the close of {max(old)}")
+            continue
+        closes[sym] = ser
+    value_all(D["rows"], C, F, closes, H, fx, log)
+    for r in D["rows"]:
+        rescale(r, (r.get("v") or r["p"]) / base_v[r["t"]])
     D["rows"].sort(key=lambda r: -r["m"])
+    shown = {r["t"] for r in top(D["rows"])} | {r["t"] for r in D["rows"] if r["k"] != "co"}
     # The snapshot is the US close most rows sit on; a late run that also sees Asia's
     # next session must not move the page date ahead of New York.
-    us = Counter(r.get("pd") for r in D["rows"] if r["k"] == "co" and S.suffix(syms[r["t"]]) == "" and r.get("pd"))
-    allco = Counter(r.get("pd") for r in D["rows"] if r["k"] == "co" and r.get("pd"))
+    us = Counter(r.get("pd") for r in top(D["rows"]) if S.suffix(syms[r["t"]]) == "" and r.get("pd"))
+    allco = Counter(r.get("pd") for r in top(D["rows"]) if r.get("pd"))
     snap = dt.date.fromisoformat((us or allco).most_common(1)[0][0]) if (us or allco) else now.date()
     # Stale: older than the newest close seen for another name on the same exchange (it
     # missed a session its peers got), or more than 4 days behind the snapshot.
@@ -232,9 +372,13 @@ def main(sources=None, now=None):
             newest[sx] = max(newest.get(sx, ""), r["pd"])
     stale = [r for r in D["rows"] if not r.get("pd") or r["pd"] < newest[S.suffix(syms[r["t"]])]
              or (snap - dt.date.fromisoformat(r["pd"])).days > 4]
-    missed = [r for r in D["rows"] if r["t"] not in done and r not in stale]
     for r in stale:
         r["d1"] = None
+    stale = [r for r in stale if r["t"] in shown]
+    missed = [r for r in D["rows"] if r["t"] in shown and r["t"] not in done and r not in stale]
+    for r in D["rows"]:
+        if r.get("ed"):
+            r["edn"] = int(dt.datetime.strptime(r["ed"], "%b %d, %Y").date() > snap)
     d30ref = snap - dt.timedelta(days=30)
     D.setdefault("meta", {}).update({"snap": snap.isoformat(), "read": now.date().isoformat(), "d30ref": d30ref.isoformat(),
                                      "source": "Yahoo Finance, with Nasdaq and CoinGecko as fallbacks"})
@@ -251,13 +395,24 @@ def main(sources=None, now=None):
         tpl = (tpl.replace("Prices are the close on {{SNAPFULL}}", "Prices are intraday, read at {{SNAPFULL}}")
                   .replace("at the {{SNAPLONG}} close", "at {{SNAPLONG}} prices"))
     if not INTRADAY:
-        HIST.update(H, closes, {c: ser for c, ser in fx.items() if ser})
+        HIST.update(H, closes, {c: ser for c, ser in fx.items() if ser and c not in S.PEGGED})
         HIST.save(H, hist_path)
-    held_t = {r["t"] for r in D["rows"]}
-    page_hist = {"start": H["start"], "fx": H["fx"], "px": {t: v for t, v in H["px"].items() if t in held_t},
-                 "cur": {t: cur_of(t) for t in syms if cur_of(t) != "USD"},
+        SHARES.save(C, shares_path)
+        WORTH.old_bars(D["rows"], F, S.monthly if sources is None else srcs[0][1], cur_of, log)
+    else:
+        # A name followed since today has no stored closes yet. This page takes them from the series just read.
+        HIST.update(H, {t: ser for t, ser in closes.items() if not H["px"].get(t)},
+                    {c: ser for c, ser in fx.items() if ser and c not in S.PEGGED and not H["fx"].get(c)})
+    past = WORTH.Past(H, C, F, cur_of, S.PEGGED)
+    set_years(D["rows"], snap, closes, past, F, log)
+    if D.get("agg"):   # the total of all listed companies, read by hand
+        D["agg"] = {"asof": LIST_READ, **{k: D["agg"][k] for k in ("asof", "all") if k in D["agg"]}}
+    cur = {t: cur_of(t) for t in syms if cur_of(t) not in ("USD", *S.PEGGED)}
+    page_hist = {"start": H["start"], "fx": {c: v for c, v in H["fx"].items() if c in cur.values()},
+                 "px": {t: v for t, v in H["px"].items() if t in syms}, "cur": cur,
+                 "mx": {t: HIST.encode(past.mix(t), start) for t in F["blocks"] if t in syms and t in C},
                  "s": HIST.sessions(H, [t for t in syms if S.suffix(syms[t]) == ""]),
-                 "sh": SHARES.page(C, held_t, dt.date.fromisoformat(H["start"]))}
+                 "sh": SHARES.page(C, set(syms), start, snap.isoformat(), F["float"])}
     html = tpl.replace("@@D@@", json.dumps(D, separators=(",", ":"), ensure_ascii=False))
     html = html.replace("@@H@@", json.dumps(page_hist, separators=(",", ":")))
     labels = {"SNAPLONG": long(snap), "SNAPSHORT": short(snap), "SNAPFULL": full(snap)}
@@ -270,15 +425,15 @@ def main(sources=None, now=None):
         html = html.replace("{{" + k + "}}", v)
     open(os.path.join(SITE, "index.html"), "w", encoding="utf-8").write(html)
 
-    co = [r for r in D["rows"] if r["k"] == "co"][:100]
+    co = top(D["rows"])
     def ch(k):
         rows = [r for r in co if r.get(k) is not None]
         if not rows: return None
         n = sum(r["m"] for r in rows); t0 = sum(r["m"] / (1 + r[k] / 100) for r in rows)
-        top = [r for r in co[:10] if r.get(k) is not None]
-        n10 = sum(r["m"] for r in top); t10 = sum(r["m"] / (1 + r[k] / 100) for r in top)
-        return {"all": round((n / t0 - 1) * 100, 2), "top10": round((n10 / t10 - 1) * 100, 2) if top else None,
-                "rest": round(((n - n10) / (t0 - t10) - 1) * 100, 2), "shareThen": round(t10 / t0 * 100, 2),
+        ten = [r for r in co[:10] if r.get(k) is not None]
+        n10 = sum(r["m"] for r in ten); t10 = sum(r["m"] / (1 + r[k] / 100) for r in ten)
+        return {"all": round((n / t0 - 1) * 100, 2), "top10": round((n10 / t10 - 1) * 100, 2) if ten else None,
+                "rest": round(((n - n10) / (t0 - t10) - 1) * 100, 2) if len(rows) > len(ten) else None, "shareThen": round(t10 / t0 * 100, 2),
                 "shareNow": round(n10 / n * 100, 2), "up": sum(1 for r in rows if r[k] > 0), "count": len(rows)}
     names = {"Alphabet (Google)": "Alphabet", "Meta Platforms": "Meta", "Berkshire Hathaway": "Berkshire"}
     w = {"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "close": snap.isoformat(),
@@ -296,15 +451,24 @@ def main(sources=None, now=None):
            "stale": [r["n"] for r in co if r["t"] in stale_t], "updated": len(done), "rows": len(D["rows"]),
            "sources": dict(used), "target": COVERAGE_TARGET}
     cov["pct"] = round(cov["fresh"] / cov["total"] * 100, 1) if cov["total"] else 0.0
+    all_co, names_of = [r for r in D["rows"] if r["k"] == "co"], {r["t"]: r["n"] for r in D["rows"]}
+    cov["followed"] = len(all_co)
+    cov["entered"] = [r["n"] for r in co if r["t"] not in members]
+    cov["left"] = [names_of[t] for t in members if t not in {r["t"] for r in co}]
     json.dump(cov, open(os.path.join(SITE, "coverage.json"), "w"), indent=1)
     rep = [f"close {snap}, read {now.isoformat(timespec='minutes')}", f"updated {len(done)} of {len(D['rows'])}", "sources: " + ", ".join(f"{k} {v}" for k, v in used.most_common()),
            f"coverage: {cov['fresh']} of {cov['total']} top-100 companies current ({cov['pct']}%, target {COVERAGE_TARGET}%)",
            f"not re-read this run but still current: {len(missed)}" + (": " + ", ".join(r['n'] for r in missed) if missed else ""),
            f"older close kept: {len(stale)}" + (": " + ", ".join(r['n'] for r in stale) if stale else ""),
            f"history: {len(page_hist['px'])} names, {len(page_hist['s'])} US sessions from {H['start']}",
-           f"top 100 total ${w['totalT']} T, 1-day {w['d1']['all'] if w['d1'] else None}%"] + log
+           f"top 100 total ${w['totalT']} T, 1-day {w['d1']['all'] if w['d1'] else None}%",
+           f"followed: {len(all_co)} companies. Number {len(co)} is {co[-1]['n']} at ${co[-1]['m'] / 1e9:.1f} B, the smallest followed is {all_co[-1]['n']} at ${all_co[-1]['m'] / 1e9:.1f} B",
+           "entered the top 100: " + (", ".join(cov["entered"]) or "none"), "left the top 100: " + (", ".join(cov["left"]) or "none")] + log
     open(os.path.join(SITE, "report.txt"), "w").write("\n".join(rep) + "\n")
     print("\n".join(rep))
+    if os.environ.get("GITHUB_ACTIONS"):
+        # The run page of the workflow shows this without opening the log.
+        print("::notice title=Refresh report::" + "%0A".join(x.replace("%", "%25") for x in rep))
 
 
 if __name__ == "__main__":

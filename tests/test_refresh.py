@@ -342,16 +342,43 @@ def test_share_counts_follow_changes_and_splits():
     base = {"q": {"2026-03-31": 100.0, "2026-06-30": 101.0}, "now": ["2026-10-20", 101.0], "f": 90, "ev": [{"k": "issue", "d": "2026-05-01", "n": 4}]}
     old = base["q"]
     c = copy.deepcopy(base)
-    k, _ = shares.apply(c, 102.0, {**old, "2026-09-30": 102.0}, today)
-    assert abs(k - 102 / 101) < 1e-9 and c["now"] == ["2026-11-02", 102.0] and c["q"]["2026-09-30"] == 102.0
+    assert shares.apply(c, 102.0, {**old, "2026-09-30": 102.0}, today) == (True, "")
+    assert c["now"] == ["2026-11-02", 102.0] and c["q"]["2026-09-30"] == 102.0
     # A lone jump waits; a jump that the quarter-end report confirms is used.
     c = copy.deepcopy(base)
-    assert shares.apply(c, 118.0, old, today)[0] is None and c == base
-    assert abs(shares.apply(c, 118.0, {**old, "2026-09-30": 117.9}, today)[0] - 118 / 101) < 1e-9
-    # A 4-for-1 split scales the counts and leaves the market cap alone.
+    assert shares.apply(c, 118.0, old, today)[0] is False and c == base
+    assert shares.apply(c, 118.0, {**old, "2026-09-30": 117.9}, today)[0] and c["now"][1] == 118.0
+    # Counts restated for a split wait for the closes: the reading is put in the stored unit.
     c = copy.deepcopy(base)
-    k, note = shares.apply(c, 404.0, {d: n * 4 for d, n in old.items()}, today)
-    assert abs(k - 1) < 1e-9 and c["q"]["2026-03-31"] == 400 and c["f"] == 360 and c["ev"][0]["n"] == 16 and "split" in note
+    assert shares.apply(c, 404.0, {d: n * 4 for d, n in old.items()}, today)[0] and c["now"][1] == 101.0 and c["q"] == old
+    # The closes show the split. A source that still gives old counts afterwards changes nothing.
+    shares.split(c, 4)
+    assert c["now"][1] == 404 and c["q"]["2026-03-31"] == 400 and c["f"] == 360 and c["ev"][0]["n"] == 16
+    assert shares.apply(c, 101.0, old, today)[0] and c["now"][1] == 404.0 and c["q"]["2026-03-31"] == 400
+    # A company followed for the first time takes the quarter counts of its first reading.
+    c = {"q": {}, "now": ["2026-10-20", 100.0]}
+    assert shares.apply(c, 101.0, {"2025-12-31": 109.0, "2026-09-30": 102.0, "2025-09-30": 0.1}, today)[0]
+    assert c["q"] == {"2025-12-31": 109.0, "2026-09-30": 102.0}
+
+
+def test_split_ratios():
+    import shares
+    assert [shares.split_of(k) for k in (0.25, 0.1, 10, 2 / 3)] == [4, 10, 0.1, 1.5]
+    # A spin-off, a 1-for-10 bonus issue and an 8-for-9 consolidation.
+    assert shares.split_of(1 / 1.281) == shares.split_of(1 / 1.1) == shares.split_of(9 / 8) == 1
+    assert shares.split_of(0.01) is None and shares.split_of(100) is None
+
+
+def test_count_reading_tells_bonus_issue_from_spin_off():
+    import copy, shares
+    today = dt.date(2026, 11, 2)
+    base = {"q": {"2026-09-30": 1000.0}, "now": ["2026-10-20", 1000.0], "sp": ["2026-10-30", 1.1]}
+    c = copy.deepcopy(base)
+    assert shares.apply(c, 1100.5, {"2026-09-30": 1000.0}, today)[0]
+    assert c["now"][1] == 1100.5 and c["q"]["2026-09-30"] == 1100 and "sp" not in c
+    c = copy.deepcopy(base)
+    assert shares.apply(c, 999.0, {"2026-09-30": 1000.0}, today)[0] and c["now"][1] == 999 and c["sp"]
+    assert shares.apply(c, 998.0, {}, dt.date(2026, 12, 1))[0] and "sp" not in c
 
 
 def test_share_file_is_complete():
@@ -359,10 +386,10 @@ def test_share_file_is_complete():
     C = shares.load(os.path.join(ROOT, "data", "shares.json"))
     for t, c in C.items():
         k = [x for _, x in shares.factors(c, dt.date(2025, 10, 31))]
-        assert 0.7 < min(k) and max(k) < 1.3 and k[-1] == 1, t
+        assert 0.55 < min(k) and max(k) < 1.8 and k[-1] == 1, t   # a count in the wrong unit is off by 2 or more
         for e in c.get("ev", []):
             assert e["k"] in ("issue", "unlock", "buyback") and e["x"] and e["u"].startswith("https://"), t
-            assert c["fd"]["n"] >= c["now"][1] * 0.999, t
+            assert c["fd"]["n"] >= c["now"][1] * 0.95, t
 
 
 def test_same_day_reading_from_another_source_corrects_the_close(tmp_path):
@@ -381,3 +408,232 @@ def test_same_day_reading_from_another_source_corrects_the_close(tmp_path):
     r = [r for r in json.load(open(d / "data.json"))["rows"] if r["t"] == "BTC"][0]
     assert r["src"] == "yahoo" and r["pl"] < old[2]
     assert abs(r["m"] / old[0] - r["pl"] / old[2]) < 1e-6 and abs(r["p"] / old[1] - r["pl"] / old[2]) < 1e-6
+
+
+# A small world with few companies and round prices, so each figure can be checked by hand.
+MONDAY, TUESDAY = dt.date(2026, 12, 21), dt.date(2026, 12, 22)
+
+
+def flat(price, last=None, end=TUESDAY, start=dt.date(2025, 10, 1)):
+    """A close of `price` on every weekday from start to end, and `last` on the final day."""
+    days = [start + dt.timedelta(days=i) for i in range((end - start).days + 1)]
+    days = [d for d in days if d.weekday() < 5]
+    return [(d, price) for d in days[:-1]] + [(days[-1], price if last is None else last)]
+
+
+def world(tmp, counts, prices, facts=None, watch=(), held=MONDAY):
+    """data.json with the companies in `counts` (millions of shares), last read on `held`."""
+    d = tmp / "w"
+    d.mkdir()
+    shutil.copy(os.path.join(ROOT, "data", "template.html"), d)
+    D = json.load(open(os.path.join(ROOT, "data", "data.json")))
+    first, rows = {r["t"]: r for r in D["rows"]}, []
+    for t in counts:
+        p = dict(prices[t])[held]
+        rows.append({**(first.get(t) or {**first["AAPL"], "t": t, "n": t}), "pd": held.isoformat(), "pl": p, "p": p, "m": counts[t] * p * 1e6})
+        for k in ("src", "fxl", "v", "ls"):
+            rows[-1].pop(k, None)
+    share = {t: {"q": {}, "now": [held.isoformat(), n]} for t, n in counts.items()}
+    json.dump({**D, "rows": [r for r in rows if r["t"] not in watch]}, open(d / "data.json", "w"))
+    json.dump({t: c for t, c in share.items() if t not in watch}, open(d / "shares.json", "w"))
+    json.dump({"rows": [r for r in rows if r["t"] in watch], "shares": {t: share[t] for t in watch}}, open(d / "watch.json", "w"))
+    json.dump(facts or {}, open(d / "facts.json", "w"))
+    return d
+
+
+def go(d, prices, now=NOW, second=None, size=100, flags=()):
+    """One run in `d`. `prices` and `second` are the series of two source families."""
+    import refresh
+    argv, sys.argv = sys.argv, ["refresh.py", str(d), *flags]
+    S._misses.clear()
+    try:
+        importlib.reload(refresh)
+        refresh.SIZE = size
+        refresh.main(sources=[("yahoo", lambda s: prices.get(s, [])), ("nasdaq", lambda s: (second or {}).get(s, []))], now=now)
+    finally:
+        sys.argv, S.LIVE = argv, False
+    rows = {r["t"]: r for r in json.load(open(d / "data.json"))["rows"]}
+    return rows, json.load(open(d / "site" / "coverage.json")), open(d / "site" / "report.txt").read()
+
+
+def test_value_is_count_times_close(tmp_path):
+    px = {"AAPL": flat(200, 210), "SIE.DE": flat(100, 110), "EURUSD=X": flat(1.2, 1.25), "RR.L": flat(1000, 1100), "GBPUSD=X": flat(1.3)}
+    d = world(tmp_path, {"AAPL": 15000, "SIE.DE": 800, "RR.L": 8000}, px)
+    D = json.load(open(d / "data.json"))
+    D["rows"][0]["m"] *= 1.04   # a value that went wrong on an earlier day
+    json.dump(D, open(d / "data.json", "w"))
+    rows, cov, rep = go(d, px)
+    assert rows["AAPL"]["m"] == 15000 * 210 * 1e6 and rows["AAPL"]["p"] == 210 and rows["AAPL"]["d1"] == 5
+    assert rows["SIE.DE"]["m"] == 800 * 110 * 1.25 * 1e6 and rows["SIE.DE"]["p"] == 137.5 and rows["SIE.DE"]["d1"] == 10
+    assert rows["RR.L"]["m"] == round(8000 * 11 * 1.3 * 1e6) and rows["RR.L"]["rnow"] == 11   # quoted in pence
+    assert go(d, px)[0]["AAPL"]["m"] == 15000 * 210 * 1e6
+
+
+def test_two_listings_count_at_their_own_price(tmp_path):
+    facts = {"blocks": {"1398.HK": [["601398.SS", 270000, 1, "Shanghai"], ["1398.HK", None, 1, "Hong Kong"]],
+                        "TSM": [["TSM", 1000, 5, "New York"], ["2330.TW", None, 1, "Taipei"]]}}
+    px = {"1398.HK": flat(8), "601398.SS": flat(9), "HKDUSD=X": flat(0.125), "CNYUSD=X": flat(0.15),
+          "TSM": flat(400), "2330.TW": flat(2000), "TWDUSD=X": flat(0.03)}
+    d = world(tmp_path, {"1398.HK": 356000, "TSM": 25000}, px, facts)
+    C = json.load(open(d / "shares.json"))
+    C["TSM"]["r"] = 5
+    json.dump(C, open(d / "shares.json", "w"))
+    rows, cov, rep = go(d, px)
+    assert rows["1398.HK"]["m"] == round((270000 * 9 * 0.15 + 86000 * 8 * 0.125) * 1e6)
+    assert [x[2] for x in rows["1398.HK"]["ls"]] == [270000, 86000]
+    assert rows["TSM"]["m"] == round((1000 * 400 + 20000 * 2000 * 0.03) * 1e6) and rows["TSM"]["p"] == 400
+    # A wild close for the second listing waits for a second session. Its last stored close is used.
+    day = dt.date(2026, 12, 23)
+    px["601398.SS"] = flat(9, 90, end=day)
+    again, cov, rep = go(d, px, now=NOW + dt.timedelta(days=1))
+    assert "rejected 601398.SS" in rep and again["1398.HK"]["m"] == rows["1398.HK"]["m"]
+    # So it is when no source answers for that listing.
+    del px["601398.SS"]
+    assert go(d, px)[0]["1398.HK"]["m"] == rows["1398.HK"]["m"]
+    # With none at all, every share counts at the main price, and the report says so.
+    os.remove(d / "history.json")
+    again, cov, rep = go(d, px)
+    assert again["1398.HK"]["m"] == round(356000 * 8 * 0.125 * 1e6) and "no close for 601398.SS" in rep
+
+
+def test_rates_are_checked(tmp_path):
+    import refresh
+    ask = lambda c, stored, a, b=(): refresh.read_rate(c, stored, [("yahoo", lambda s: a), ("frankfurter", lambda s: list(b))], NOW, [])
+    # The riyal and the dirham are fixed to the dollar. Yahoo's quotes for them jump about by 3%.
+    assert ask("SAR", {}, flat(0.2754))[-1][1] == S.PEGGED["SAR"]
+    held = dict(flat(0.65, end=MONDAY))
+    assert ask("AUD", held, flat(0.65, 0.66))[-1] == (TUESDAY, 0.66)
+    assert ask("AUD", held, flat(0.65, 0.80))[-1] == (MONDAY, 0.65)
+    assert ask("AUD", held, flat(0.65, 0.80), flat(0.65, 0.801))[-1] == (TUESDAY, 0.80)
+    assert ask("AUD", held, [])[-1] == (MONDAY, 0.65)
+    # The Taiwan dollar rose 4% in a day in May 2025 and has no second source: a second day settles it.
+    assert ask("TWD", dict(flat(0.031, end=dt.date(2026, 12, 18))), flat(0.031, end=dt.date(2026, 12, 18)) + [(MONDAY, 0.0325), (TUESDAY, 0.033)])[-1] == (TUESDAY, 0.033)
+
+
+def test_big_move_without_a_second_source_waits_one_session(tmp_path):
+    px = {"000660.KS": flat(100, 70), "KRWUSD=X": flat(0.001), "AAPL": flat(200)}
+    d = world(tmp_path, {"000660.KS": 700, "AAPL": 15000}, px)
+    rows, cov, rep = go(d, px)
+    assert "rejected 000660.KS" in rep and rows["000660.KS"]["pl"] == 100
+    for sym, v in (("000660.KS", 72), ("KRWUSD=X", 0.001), ("AAPL", 201)):
+        px[sym].append((dt.date(2026, 12, 23), v))
+    rows, cov, rep = go(d, px, now=NOW + dt.timedelta(days=1))
+    assert "holds for a second session" in rep and rows["000660.KS"]["m"] == round(700 * 72 * 0.001 * 1e6)
+
+
+def test_split_spin_off_and_wrong_unit(tmp_path):
+    px = {t: flat(100) for t in ("AAPL", "MSFT", "V", "MA")}
+    d = world(tmp_path, dict.fromkeys(px, 1000), px)
+    go(d, px)                                          # the first run stores the closes
+    day = dt.date(2026, 12, 23)
+    px = {"AAPL": flat(25, 26, end=day), "MSFT": flat(80, 81, end=day), "V": flat(1, end=day), "MA": flat(100, 101, end=day)}
+    rows, cov, rep = go(d, px, now=NOW + dt.timedelta(days=1))
+    C = json.load(open(d / "shares.json"))
+    assert "split AAPL: 4 shares for each one" in rep and C["AAPL"]["now"][1] == 4000
+    assert rows["AAPL"]["m"] == 4000 * 26 * 1e6 and rows["AAPL"]["d1"] == 4
+    # Closes cut by a fifth for a company that gave part of itself away: the count stays.
+    assert "restated MSFT" in rep and C["MSFT"]["now"][1] == 1000 and rows["MSFT"]["m"] == 1000 * 81 * 1e6
+    assert C["MSFT"]["sp"] == ["2026-12-23", 1.25] and rows["MSFT"]["d1"] == 1.25
+    # Pounds where pence stood before: nothing is taken.
+    assert "rejected V" in rep and rows["V"]["m"] == 1000 * 100 * 1e6 and rows["V"]["pd"] == "2026-12-22"
+
+
+def test_companies_enter_and_leave(tmp_path):
+    counts = {"AAPL": 1000, "MSFT": 900, "OLD": 800, "NEW": 700, "SMALL": 300}   # the last three are made up
+    px = {t: flat(100) for t in counts}
+    d = world(tmp_path, counts, px, watch=("NEW", "SMALL"))
+    rows, cov, rep = go(d, px, size=3)
+    assert len(rows) == 5 and cov["total"] == 3 and cov["followed"] == 5 and cov["entered"] == cov["left"] == []
+    assert "followed from now on: 2 companies" in rep
+    assert set(json.load(open(d / "shares.json"))) == set(counts)
+    # NEW rises past OLD on the next day. The list of companies to follow is read once more and adds nobody twice.
+    day = dt.date(2026, 12, 23)
+    px = {t: flat(100, 120 if t == "NEW" else 100, end=day) for t in counts}
+    rows, cov, rep = go(d, px, size=3, now=NOW + dt.timedelta(days=1))
+    assert len(rows) == 5 and cov["entered"] == ["NEW"] and cov["left"] == ["OLD"]
+    assert "entered the top 100: NEW" in rep
+
+
+def test_new_year(tmp_path):
+    # The first close of 2027: last year's bar is the Dec 31 value and a bar for 2027 starts.
+    d31, d4 = dt.date(2026, 12, 31), dt.date(2027, 1, 4)
+    ser = lambda a, b, c: [(x, a) for x, _ in flat(1, end=dt.date(2026, 12, 30))] + [(d31, b), (d4, c)]
+    px = {"AAPL": ser(100, 110, 121), "GC=F": ser(4000, 4100, 4200)}
+    d = world(tmp_path, {"AAPL": 1000}, px)
+    D = json.load(open(d / "data.json"))
+    gold = [r for r in json.load(open(os.path.join(ROOT, "data", "data.json")))["rows"] if r["t"] == "GOLD"][0]
+    D["rows"].append({**gold, "pd": "2026-12-21", "pl": 4000, "p": 4000, "m": 28e12, "h": [[2025, 27e12], [2026, 28e12]]})
+    D["rows"][0].update(h=[[2024, 9e10], [2025, 9.5e10], [2026, 1e11]], ed="Jan 4, 2027")
+    json.dump(D, open(d / "data.json", "w"))
+    at = lambda day: dt.datetime(day.year, day.month, day.day, 23, tzinfo=dt.timezone.utc)
+    rows, cov, rep = go(d, {t: [x for x in s if x[0] <= d31] for t, s in px.items()}, now=at(d31))
+    assert rows["AAPL"]["h"][-1] == [2026, 1.1e11] and rows["AAPL"]["ytd"] == 10 and rows["AAPL"]["edn"] == 1
+    rows, cov, rep = go(d, px, now=at(d4))
+    assert cov["close"] == "2027-01-04"
+    assert rows["AAPL"]["h"] == [[2024, 9e10], [2025, 9.5e10], [2026, 1.1e11], [2027, 1.21e11]]
+    assert rows["AAPL"]["ytd"] == 10 and rows["AAPL"]["d1"] == 10 and rows["AAPL"]["edn"] == 0
+    assert [y for y, _ in rows["GOLD"]["h"]] == [2025, 2026, 2027] and rows["GOLD"]["h"][1][1] == round(28e12 * 1.025)
+    # The same close read twice adds nothing.
+    assert go(d, px, now=at(d4))[0]["AAPL"]["h"] == rows["AAPL"]["h"]
+
+
+def test_intraday_page_knows_every_followed_company(tmp_path):
+    px = {t: flat(100, 101) for t in ("AAPL", "MSFT", "NEW")}
+    d = world(tmp_path, dict.fromkeys(px, 1000), px, watch=("NEW",))
+    before = {f: open(d / f).read() for f in ("data.json", "shares.json")}
+    rows, cov, rep = go(d, px, now=dt.datetime(2026, 12, 22, 17, tzinfo=dt.timezone.utc), flags=("--intraday",))
+    assert cov["followed"] == 3 and cov["updated"] == 3
+    assert {f: open(d / f).read() for f in before} == before and not (d / "history.json").exists()
+    assert '"NEW":"100,' in open(d / "site" / "index.html").read()   # its earlier closes come from this reading
+
+
+def test_old_year_ends_are_worked_out_again():
+    import refresh, worth
+    F = {**worth.load(""), "blocks": {"1398.HK": [["601398.SS", 2, 1, "A"], ["1398.HK", None, 1, "H"]]}, "bars": {"1398.HK": [[2018, 2019, [2, 1]]]}}
+    year = lambda v: [(dt.date(2018, 11, 30), 99), (dt.date(2018, 12, 31), v)]
+    closes = {"601398.SS": year(5), "1398.HK": year(6), "CNYUSD=X": year(0.1), "HKDUSD=X": year(0.2)}
+    row = {"t": "1398.HK", "n": "ICBC", "h": [[2017, 7], [2018, 9e6], [2019, 8e6], [2020, 6]]}
+    worth.old_bars([row], F, lambda s: [], refresh.cur_of, [])
+    assert row["h"][1] == [2018, 9e6] and "hb" not in row                 # no answer: the next run asks again
+    worth.old_bars([row], F, lambda s: closes[s], refresh.cur_of, [])
+    assert row["h"] == [[2017, 7], [2018, 2200000], [2020, 6]]            # 2019 had no close, so its wrong bar goes
+    worth.old_bars([row], F, lambda s: 1 / 0, refresh.cur_of, [])          # done once
+
+
+def test_float_grows_when_a_lockup_ends():
+    import shares
+    c = {"q": {}, "now": ["2026-12-20", 1000], "f": 100, "fw": "Shares sold in the IPO. Read by hand",
+         "ev": [{"k": "unlock", "d": "2026-12-01", "n": 50}, {"k": "unlock", "d": "2026-12-24", "n": 200}, {"k": "unlock", "d": "2027-02-01", "n": 300}]}
+    start = dt.date(2025, 10, 31)
+    f = lambda day, read={}: shares.page({"ANT": c}, {"ANT"}, start, day, read)["ANT"]["f"]
+    assert f("2026-12-23") == 100 and f("2026-12-24") == 300 and f("2027-02-01") == 600
+    assert f("2026-12-24", {"ANT": "2026-11-18"}) == 350 and c["f"] == 100
+
+
+def test_share_count_can_pass_the_diluted_count():
+    import shares
+    fd = lambda now: shares.page({"TSLA": {"q": {}, "now": ["2027-01-28", now], "fd": {"n": 100, "how": "read by hand"}}},
+                                 {"TSLA"}, dt.date(2025, 10, 31), "2027-01-28")["TSLA"]["fd"]
+    assert fd(99) == {"n": 100, "how": "read by hand"} and fd(101) == {"n": 101, "how": "read by hand"}
+
+
+def test_followed_list_and_facts_are_complete():
+    import refresh, worth
+    data = lambda f: json.load(open(os.path.join(ROOT, "data", f)))
+    F, W, C = worth.load(os.path.join(ROOT, "data", "facts.json")), data("watch.json"), data("shares.json")
+    have, rows = data("data.json")["rows"], W["rows"]
+    model = [r for r in have if r["k"] == "co"]
+    everyone = {r["t"] for r in have} | {r["t"] for r in rows}
+    assert len({r["t"] for r in rows}) == len(rows) and {r["t"] for r in rows} == set(W["shares"])
+    must = set.intersection(*(set(r) for r in model)) - {"pl", "src", "fxl", "rng", "rlo", "rhi", "rnow", "rp", "off", "d30ref", "ls", "v", "hb"}
+    for r in rows:
+        assert not must - set(r), (r["t"], must - set(r))
+        assert r["h"][-1][0] == int(r["pd"][:4]) and all(v > 0 for _, v in r["h"]), r["t"]
+        assert abs(W["shares"][r["t"]]["now"][1] * r["p"] * 1e6 / r["m"] - 1) < 0.03 or r["t"] in F["blocks"], r["t"]
+    counts = {**W["shares"], **C}
+    for t, bs in F["blocks"].items():
+        fixed = sum(n * per for _, n, per, _ in bs if n is not None)
+        assert t in everyone and t in [b[0] for b in bs] and [b[1] for b in bs].count(None) == 1, t
+        assert 0 < fixed < counts[t]["now"][1], t
+    for t, spans in F["bars"].items():
+        assert all(len(n) == len(F["blocks"][t]) and a <= b for a, b, n in spans), t
