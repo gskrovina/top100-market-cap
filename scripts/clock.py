@@ -68,8 +68,9 @@ def missed_close(now, last):
 def chain_needed(end):
     """True when a target falls within a day after this kick stops, which is always,
     since the close runs daily. So the clock keeps itself running around the clock:
-    each kick starts the next before it stops. The schedules in clock.yml only restart
-    the chain if it ever breaks. To stop the clock, disable the Clock workflow."""
+    each kick stays awake for its whole budget, then starts the next. The schedules in
+    clock.yml only restart the chain if it ever breaks. To stop the clock, disable the
+    Clock workflow."""
     return bool(upcoming(end, end + dt.timedelta(days=1)))
 
 
@@ -102,7 +103,13 @@ def main():
         print(f"{t:%a %H:%M} ET -> {mode}", flush=True)
         fire(mode, dry)
     if chain_needed(end):
-        print("more runs due soon: starting the next clock kick", flush=True)
+        # Stay awake for the rest of the budget first. A kick with nothing left to run would
+        # otherwise end at once and start the next one, which does the same: from Dec 23 to
+        # Dec 25 2026 that made about 2,500 runs a day, and several close runs at 4:31 PM.
+        wait = (end - dt.datetime.now(dt.timezone.utc)).total_seconds()
+        if wait > 0 and not dry:
+            time.sleep(wait)
+        print("budget used up: starting the next clock kick", flush=True)
         fire(None, dry, "clock.yml")
 
 
