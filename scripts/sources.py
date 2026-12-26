@@ -93,8 +93,8 @@ def _clean(pairs):
     return sorted(seen.items())
 
 
-def yahoo_chart(sym, host="query1", days=400, span="range=2y&interval=1d"):
-    url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{sym}?{span}&includePrePost=false"
+def yahoo_chart(sym, host="query1", days=400):
+    url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{sym}?range=2y&interval=1d&includePrePost=false"
     body = _get(url)
     if not body:
         return []
@@ -114,15 +114,6 @@ def yahoo_chart(sym, host="query1", days=400, span="range=2y&interval=1d"):
         return _clean(pairs)[-days:]
     except Exception:
         return []
-
-
-def monthly(sym):
-    """The last close of every month, dated the first of that month."""
-    for host in ("query1", "query2"):
-        ser = yahoo_chart(sym, host, 9999, "range=max&interval=1mo")
-        if ser:
-            return ser
-    return []
 
 
 def yfinance_hist(sym, days=400):

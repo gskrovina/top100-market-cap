@@ -169,7 +169,8 @@ def refresh(C, rows, today, fetch=yahoo):
         if note:
             log.append(f"shares {r['t']}: {note}")
     if due:
-        log.append(f"share counts read: {n} of {len(due)} due")
+        none = [r["t"] for r, g in zip(due, got) if not g]
+        log.append(f"share counts read: {n} of {len(due)} due" + (", no answer for " + ", ".join(none) if none else ""))
     return log
 
 

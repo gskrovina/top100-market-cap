@@ -10,9 +10,8 @@ splits their count:
 A block is [ticker, listed shares in millions, ordinary shares in one of them, name on the page].
 null stands for the rest of the count in shares.json.
 
-Two more parts of facts.json correct stored figures, once each:
-  "bars": {"1398.HK": [[2015, 2019, [269612.2125, 86794.0446]]]}   year-end values to work out
-      again from the closes of those years, with the listed shares of each block at the time
+Two more parts of facts.json correct stored figures:
+  "bars": {"1398.HK": {"2019": 294.6}}   year-end values in billions of dollars
   "fix":  [{"t": ticker, "k": field, "old": wrong figure, "new": right figure, "why": "..."}]
 """
 import datetime as dt, json, os
@@ -28,7 +27,12 @@ def load(path):
 
 
 def fix(rows, F):
+    """Put the corrections of facts.json in place. A second time changes nothing."""
     R = {r["t"]: r for r in rows}
+    for t, years in F["bars"].items():
+        if t in R:
+            h = {**dict(R[t]["h"]), **{int(y): round(v * 1e9) for y, v in years.items()}}
+            R[t]["h"] = [[y, v] for y, v in sorted(h.items())]
     for x in F["fix"]:
         if R.get(x["t"], {}).get(x["k"]) == x["old"]:
             R[x["t"]][x["k"]] = x["new"]
@@ -56,32 +60,6 @@ def split(t, n, c, F):
     bs = F["blocks"].get(t, [[t, None, c.get("r", 1), ""]])
     fixed = sum(k * per for _, k, per, _ in bs if k is not None)
     return [(sym, k if k is not None else (n - fixed) / per, per, name) for sym, k, per, name in bs]
-
-
-def old_bars(rows, F, series, cur_of, log):
-    """Work out the year-end values listed under "bars" from monthly closes. `series` reads them.
-    The stored value of such a year is wrong, so a year without a close loses its bar."""
-    for r in rows:
-        t, spans = r["t"], F["bars"].get(r["t"])
-        if not spans or r.get("hb") == spans:
-            continue
-        syms = [b[0] for b in F["blocks"][t]]
-        curs = {cur_of(s) for s in syms} - {"USD"}
-        px, fx = {s: series(s) for s in syms}, {c: series(c + "USD=X") for c in curs}
-        if not all(list(px.values()) + list(fx.values())):
-            log.append(f"year-end values of {r['n']}: no monthly closes now, the next run tries again")
-            continue
-        def at(ser, y):
-            return next((v for d, v in reversed(ser) if d.year == y), None)
-        h, new = dict(map(tuple, r["h"])), {}
-        for first, last, counts in spans:
-            for y in range(first, last + 1):
-                got = [(n, at(px[s], y), 1 if cur_of(s) == "USD" else at(fx[cur_of(s)], y)) for s, n in zip(syms, counts)]
-                new[y] = round(sum(n * p * x for n, p, x in got) * 1e6) if all(p and x for _, p, x in got) else None
-        log.append(f"year-end values of {r['n']} worked out again, $ B: " + ", ".join(
-            f"{y} {h.get(y, 0) / 1e9:.0f} to " + (f"{v / 1e9:.0f}" if v else "none") for y, v in sorted(new.items())))
-        r["h"] = [[y, v] for y, v in sorted({**h, **new}.items()) if v]
-        r["hb"] = spans
 
 
 class Past:

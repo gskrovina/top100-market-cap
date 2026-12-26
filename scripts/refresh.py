@@ -239,10 +239,10 @@ def main(sources=None, now=None):
             log.append(f"no data: {t} {r['n']} (tried " + ", ".join(f"{a} {b or 'none'}" for a, b in tried) + ")")
             continue
         last_day, close = ser[-1]
-        if held and last_day < held:
+        if held and last_day < held and r.get("pl"):   # without "pl" the held date was typed by hand
             log.append(f"source older than held: {t} ({name} {last_day}, held {held})")
             # A source that lags a session still has the earlier closes for the history.
-            closes[t] = ser + ([(held, r["pl"])] if r.get("pl") else [])
+            closes[t] = ser + [(held, r["pl"])]
             kept.append(t); continue
         fam = FAMILY[name]
         stored = HIST.decode(H["px"].get(t, ""), start)
@@ -398,7 +398,6 @@ def main(sources=None, now=None):
         HIST.update(H, closes, {c: ser for c, ser in fx.items() if ser and c not in S.PEGGED})
         HIST.save(H, hist_path)
         SHARES.save(C, shares_path)
-        WORTH.old_bars(D["rows"], F, S.monthly if sources is None else srcs[0][1], cur_of, log)
     else:
         # A name followed since today has no stored closes yet. This page takes them from the series just read.
         HIST.update(H, {t: ser for t, ser in closes.items() if not H["px"].get(t)},

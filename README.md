@@ -25,9 +25,9 @@ Market cap is the share count times the close times the exchange rate. Every run
 `data/facts.json` holds the facts that a person checks and enters:
 
 - `blocks` splits the share count of a company with two listings that trade at different prices, such as ICBC in Shanghai and in Hong Kong. Each block counts at its own price. The entry with `null` takes the rest of the count. Update the fixed number when the company sells new shares in that market.
-- `bars` lists year-end values to work out again from the closes of those years, with the listed shares of each block at the time.
+- `bars` holds year-end values in billions of dollars that replace wrong ones, for ICBC and TSMC. They were worked out by hand from the closes, the exchange rates and the listed shares of those years.
 - `float` gives the day a float was read, when that was not Dec 23, 2026. Lockups that end after that day are added to the float.
-- `fix` corrects a single stored figure once.
+- `fix` corrects a single stored figure once. A newer reading of that figure stays.
 
 ## Which companies are followed
 

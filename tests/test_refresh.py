@@ -587,17 +587,35 @@ def test_intraday_page_knows_every_followed_company(tmp_path):
     assert '"NEW":"100,' in open(d / "site" / "index.html").read()   # its earlier closes come from this reading
 
 
-def test_old_year_ends_are_worked_out_again():
-    import refresh, worth
-    F = {**worth.load(""), "blocks": {"1398.HK": [["601398.SS", 2, 1, "A"], ["1398.HK", None, 1, "H"]]}, "bars": {"1398.HK": [[2018, 2019, [2, 1]]]}}
-    year = lambda v: [(dt.date(2018, 11, 30), 99), (dt.date(2018, 12, 31), v)]
-    closes = {"601398.SS": year(5), "1398.HK": year(6), "CNYUSD=X": year(0.1), "HKDUSD=X": year(0.2)}
-    row = {"t": "1398.HK", "n": "ICBC", "h": [[2017, 7], [2018, 9e6], [2019, 8e6], [2020, 6]]}
-    worth.old_bars([row], F, lambda s: [], refresh.cur_of, [])
-    assert row["h"][1] == [2018, 9e6] and "hb" not in row                 # no answer: the next run asks again
-    worth.old_bars([row], F, lambda s: closes[s], refresh.cur_of, [])
-    assert row["h"] == [[2017, 7], [2018, 2200000], [2020, 6]]            # 2019 had no close, so its wrong bar goes
-    worth.old_bars([row], F, lambda s: 1 / 0, refresh.cur_of, [])          # done once
+def test_date_typed_by_hand_gives_way_to_the_source(tmp_path):
+    # Dec 24 2026: Deutsche Telekom came with that date, Frankfurt was closed, and Siemens then looked a day old.
+    px = {"SIE.DE": flat(100, end=MONDAY), "NEW.DE": flat(50, 51, end=MONDAY), "EURUSD=X": flat(1.2)}
+    d = world(tmp_path, {"SIE.DE": 800, "NEW.DE": 1000}, px, watch=("NEW.DE",))
+    W = json.load(open(d / "watch.json"))
+    W["rows"][0].update(pd="2026-12-22", pl=None)
+    json.dump(W, open(d / "watch.json", "w"))
+    rows, cov, rep = go(d, px)
+    assert rows["NEW.DE"]["pd"] == "2026-12-21" and rows["NEW.DE"]["m"] == round(1000 * 51 * 1.2 * 1e6)
+    assert cov["stale"] == [] and cov["fresh"] == 2
+
+
+def test_facts_correct_stored_figures():
+    import worth
+    F = {**worth.load(""), "bars": {"1398.HK": {"2018": 269.3}}, "fix": [{"t": "1398.HK", "k": "ceo", "old": None, "new": "A"}]}
+    row = {"t": "1398.HK", "ceo": None, "h": [[2017, 7], [2018, 9], [2019, 6]]}
+    for _ in range(2):
+        worth.fix([row], F)
+        assert row == {"t": "1398.HK", "ceo": "A", "h": [[2017, 7], [2018, 269300000000], [2019, 6]]}
+    row["ceo"] = "B"
+    worth.fix([row], F)
+    assert row["ceo"] == "B"   # a newer reading stays
+
+
+def test_report_names_the_counts_that_nobody_answered_for():
+    import shares
+    C = {t: {"q": {}, "now": ["2026-12-01", 100]} for t in ("AAPL", "MSFT")}
+    log = shares.refresh(C, [{"t": t} for t in C], TUESDAY, fetch=lambda t: (101e6, {}) if t == "AAPL" else None)
+    assert log == ["share counts read: 1 of 2 due, no answer for MSFT"] and C["AAPL"]["now"] == ["2026-12-22", 101]
 
 
 def test_float_grows_when_a_lockup_ends():
@@ -625,7 +643,7 @@ def test_followed_list_and_facts_are_complete():
     model = [r for r in have if r["k"] == "co"]
     everyone = {r["t"] for r in have} | {r["t"] for r in rows}
     assert len({r["t"] for r in rows}) == len(rows) and {r["t"] for r in rows} == set(W["shares"])
-    must = set.intersection(*(set(r) for r in model)) - {"pl", "src", "fxl", "rng", "rlo", "rhi", "rnow", "rp", "off", "d30ref", "ls", "v", "hb"}
+    must = set.intersection(*(set(r) for r in model)) - {"pl", "src", "fxl", "rng", "rlo", "rhi", "rnow", "rp", "off", "d30ref", "ls", "v"}
     for r in rows:
         assert not must - set(r), (r["t"], must - set(r))
         assert r["h"][-1][0] == int(r["pd"][:4]) and all(v > 0 for _, v in r["h"]), r["t"]
@@ -635,5 +653,6 @@ def test_followed_list_and_facts_are_complete():
         fixed = sum(n * per for _, n, per, _ in bs if n is not None)
         assert t in everyone and t in [b[0] for b in bs] and [b[1] for b in bs].count(None) == 1, t
         assert 0 < fixed < counts[t]["now"][1], t
-    for t, spans in F["bars"].items():
-        assert all(len(n) == len(F["blocks"][t]) and a <= b for a, b, n in spans), t
+    bars = {r["t"]: dict(r["h"]) for r in have if r["t"] in F["bars"]}
+    for t, years in F["bars"].items():
+        assert all(int(y) in bars[t] and int(y) < 2025 and 50 < v < 2000 for y, v in years.items()), t
