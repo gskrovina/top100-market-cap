@@ -1,6 +1,6 @@
-close 2026-12-24, read 2026-12-26T05:43+00:00
+close 2026-12-24, read 2026-12-26T07:59+00:00
 updated 110 of 111
-sources: yahoo 109, coingecko 1
+sources: yahoo 110
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
 not re-read this run but still current: 0
 older close kept: 1: International Holding Company
