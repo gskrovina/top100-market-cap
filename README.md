@@ -16,18 +16,35 @@ Each name is read on its own from a chain of sources, and the first source with 
 2. yfinance
 3. Nasdaq quote API (US listings, ADRs and ETFs)
 4. CoinGecko (Bitcoin)
-5. ECB rates from Frankfurter for exchange rates; fixed rates for SAR and AED
+5. ECB rates from Frankfurter for exchange rates. The Saudi riyal and the UAE dirham always use their fixed dollar rate
+
+## How a value is worked out
+
+Market cap is the share count times the close times the exchange rate. Every run works it out again from those three figures (see `scripts/worth.py`), so one bad reading is gone with the next good one.
+
+`data/facts.json` holds the facts that a person checks and enters:
+
+- `blocks` splits the share count of a company with two listings that trade at different prices, such as ICBC in Shanghai and in Hong Kong. Each block counts at its own price. The entry with `null` takes the rest of the count. Update the fixed number when the company sells new shares in that market.
+- `bars` holds year-end values in billions of dollars that replace wrong ones, for ICBC and TSMC. They were worked out by hand from the closes, the exchange rates and the listed shares of those years.
+- `float` gives the day a float was read, when that was not Dec 23, 2026. Lockups that end after that day are added to the float.
+- `fix` corrects a single stored figure once. A newer reading of that figure stays.
+
+## Which companies are followed
+
+The page shows the 100 largest of the companies in `data/data.json`, so a company enters or leaves the list by itself. The run report names the ones that did, and it gives the value at rank 100. To follow one more company, add its row and its share count to `data/watch.json`. The next close run copies both into `data/data.json` and `data/shares.json`, and from then on it reads the company like any other.
+
+## Stored data
 
 Past closes: `data/history.json` keeps every daily close since Oct 31, 2025 (see `scripts/history.py`). The page reads it for the date picker and for the dates in Compare. A close run fills any missing days by itself. A past market cap is that day's close times the share count on that day.
 
-Share counts: `data/shares.json` holds quarter-end counts, the latest count, the float, the fully diluted count and the list of issues and unlocks for each company (see `scripts/shares.py`). The close run reads the counts again once a week. A new count more than 3% away from the stored one is used only when the latest quarter-end report confirms it, and the run report says so. Issues and unlocks are added by hand, each with a source link.
+Share counts: `data/shares.json` holds quarter-end counts, the latest count, the float, the fully diluted count and the list of issues and unlocks for each company (see `scripts/shares.py`). The close run reads the counts again once a week. A new count more than 3% away from the stored one is used only when the latest quarter-end report confirms it, and the run report says so. A share split shows up in the closes first: when a source divides its earlier closes by 4, the stored counts are multiplied by 4 in the same run. Issues and unlocks are added by hand, each with a source link.
 
 Checks:
 
 - A bar from a session that has not closed is ignored, so a run in market hours never stores an intraday price.
 - When a source skips a session, the stored close fills the gap, so a 1-day move never covers two days.
 - A move is measured inside one source, so two providers' price levels never mix.
-- A move above 25% needs a second source to agree within 2%.
+- A move above 25% needs a second source to agree within 2%. An exchange rate that moves more than 3% needs one too. A jump that lasts for a second session is used without one. The price of a second listing, such as ICBC in Shanghai, always waits for that second session.
 - `data/site/coverage.json` records how many of the top 100 are current. The run fails, and GitHub emails you, when fewer than 95 are.
 
-Tests: `python -m pytest tests` (offline, no network). A push to any branch other than `main` runs a dry run against the live sources. `REFRESH_SKIP=yahoo,yahoo2` rehearses an outage.
+Tests: `python -m pytest tests` (offline, no network). A push to any branch other than `main` runs the tests and then a dry run against the live sources. A failed test stops that run. In a daily run it only warns, because some tests read the stored data, which changes every day. `REFRESH_SKIP=yahoo,yahoo2` rehearses an outage.

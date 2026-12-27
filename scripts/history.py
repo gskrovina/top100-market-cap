@@ -29,17 +29,25 @@ def encode(days, start=START):
     return ",".join(f"{days[d]:.6g}" if d in days else "" for d in (start + dt.timedelta(days=i) for i in range(n + 1)))
 
 
+def restated(old, ser):
+    """The factor a source has put on its own earlier closes: 0.25 after a 4-for-1 split.
+    1 when the stored closes and the source agree."""
+    if not ser:
+        return 1
+    settle = ser[-1][0] - dt.timedelta(days=SETTLE_DAYS)
+    common = [v / old[d] for d, v in ser if d in old and d < settle]
+    k = median(common) if common else 1
+    return k if abs(k - 1) > RESTATED else 1
+
+
 def merge(old, ser, start=START):
     """Add the closes in `ser` (date, close pairs, oldest first) to the stored ones."""
     new = {d: v for d, v in ser if d >= start}
     if not new:
         return old
     settle = max(new) - dt.timedelta(days=SETTLE_DAYS)
-    common = [new[d] / old[d] for d in new if d in old and d < settle]
-    if common and abs(median(common) - 1) > RESTATED:
-        k = median(common)
-        old = {d: v * k for d, v in old.items()}
-    return {**new, **{d: v for d, v in old.items() if d < settle or d not in new}}
+    k = restated(old, sorted(new.items()))
+    return {**new, **{d: v * k for d, v in old.items() if d < settle or d not in new}}
 
 
 def load(path):

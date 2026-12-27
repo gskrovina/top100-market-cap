@@ -1,0 +1,29 @@
+{
+"blocks": {
+"1398.HK": [["601398.SS", 269612.2125, 1, "Shanghai (A shares)"], ["1398.HK", null, 1, "Hong Kong (H shares)"]],
+"601939.SS": [["601939.SS", 21183.0616, 1, "Shanghai (A shares)"], ["0939.HK", null, 1, "Hong Kong (H shares)"]],
+"601288.SS": [["601288.SS", 319244.2108, 1, "Shanghai (A shares)"], ["1288.HK", null, 1, "Hong Kong (H shares)"]],
+"601988.SS": [["601988.SS", 238590.1354, 1, "Shanghai (A shares)"], ["3988.HK", null, 1, "Hong Kong (H shares)"]],
+"0857.HK": [["601857.SS", 161922.0778, 1, "Shanghai (A shares)"], ["0857.HK", null, 1, "Hong Kong (H shares)"]],
+"0941.HK": [["600941.SS", 902.7679, 1, "Shanghai (A shares)"], ["0941.HK", null, 1, "Hong Kong"]],
+"TSM": [["TSM", 1062.7632, 5, "New York (1 ADS is 5 shares)"], ["2330.TW", null, 1, "Taipei"]],
+"005930.KS": [["005935.KS", 802.3712, 1, "Preferred shares"], ["005930.KS", null, 1, "Common shares"]],
+"RO.SW": [["RO.SW", 106.691, 1, "Bearer shares"], ["ROP.SW", null, 1, "Participation certificates"]],
+"601088.SS": [["601088.SS", null, 1, "Shanghai (A shares)"], ["1088.HK", 3377.482, 1, "Hong Kong (H shares)"]],
+"300750.SZ": [["300750.SZ", null, 1, "Shenzhen (A shares)"], ["3750.HK", 218.3003, 1, "Hong Kong (H shares)"]],
+"600036.SS": [["600036.SS", null, 1, "Shanghai (A shares)"], ["3968.HK", 4590.9012, 1, "Hong Kong (H shares)"]],
+"601318.SS": [["601318.SS", null, 1, "Shanghai (A shares)"], ["2318.HK", 7447.5769, 1, "Hong Kong (H shares)"]],
+"601628.SS": [["601628.SS", null, 1, "Shanghai (A shares)"], ["2628.HK", 7441.175, 1, "Hong Kong (H shares)"]]
+},
+"bars": {
+"1398.HK": {"2006": 250.9, "2007": 338.9, "2008": 174.3, "2009": 269.0, "2010": 233.1, "2011": 227.9, "2012": 236.7,
+ "2013": 215.1, "2014": 272.6, "2015": 242.8, "2016": 223.3, "2017": 326.7, "2018": 269.3, "2019": 294.6},
+"TSM": {"2020": 504.8, "2021": 585.8, "2022": 380.2, "2023": 509.8, "2024": 885.8}
+},
+"float": {"ANT": "2026-11-18", "688825.SS": "2026-07-27"},
+"fix": [
+{"t": "688825.SS", "k": "ni", "old": 22424468085, "new": 21485000000, "why": "net income was worked out from a value that counted 4% too many shares"},
+{"t": "NFLX", "k": "ceo", "old": null, "new": "Ted Sarandos and Greg Peters", "why": "the source page lists two chiefs, so the field stayed empty"},
+{"t": "601988.SS", "k": "ceo", "old": null, "new": "Hui Zhang", "why": "the field was empty, the name is from boc.cn"}
+]
+}
