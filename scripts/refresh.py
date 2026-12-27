@@ -5,7 +5,8 @@ Usage: python scripts/refresh.py DIR [--intraday]
   DIR holds data.json, history.json, shares.json, facts.json, watch.json and template.html. The
   script rewrites data.json, history.json (every daily close, see history.py), shares.json
   (share counts, see shares.py) and log.json (entries and exits, see cutline.py). It writes
-  DIR/site/index.html, DIR/site/widget-data.json, DIR/site/report.txt and DIR/site/coverage.json.
+  DIR/site/index.html, DIR/site/widget-data.json, DIR/site/unlocks.ics (the calendar feed, see
+  unlocks.py), DIR/site/report.txt and DIR/site/coverage.json.
   People edit facts.json and watch.json, and the script only reads them (see worth.py).
 
 Rules:
@@ -34,6 +35,7 @@ import cutline as CUT
 import history as HIST
 import shares as SHARES
 import sources as S
+import unlocks as UNLOCKS
 import worth as WORTH
 
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -461,6 +463,8 @@ def main(sources=None, now=None):
                   "url": "https://finance.yahoo.com/quote/" + syms[r["t"]]} for r in co[:10]],
          "board": D.get("meta", {}).get("home", "")}
     json.dump(w, open(os.path.join(SITE, "widget-data.json"), "w"), indent=1)
+    with open(os.path.join(SITE, "unlocks.ics"), "w", encoding="utf-8", newline="") as f:
+        f.write(UNLOCKS.feed(C, {r["t"]: r["n"] for r in D["rows"]}, snap))
     if not INTRADAY:
         json.dump(D, open(os.path.join(DIR, "data.json"), "w"), separators=(",", ":"))
     stale_t = {r["t"] for r in stale}

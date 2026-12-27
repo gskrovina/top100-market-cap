@@ -13,12 +13,14 @@ data/shares.json holds one entry per company. Counts are in millions.
   }
 An event: {"k": "issue" | "unlock" | "buyback", "d": day it took effect or is due,
 "w": label when the day is not exact, "n": shares, "x": what happened, "u": source link,
-"s": 1 when the count jumped that day, "e": 1 when the day is an estimate}.
+"s": 1 when the count jumped that day, "e": 1 when the day is an estimate, "v": value in billions of
+dollars for shares that trade apart from the main listing, such as H shares, "h": the holder when one
+person or company owns nearly all of the shares}. An event with no day in sight has a day in the year 9999.
 
 A past market cap is that day's close times that day's share count. Between two quarter
 ends the count moves in a straight line, apart from the dated jumps.
 """
-import datetime as dt, json, os
+import datetime as dt, json, os, re
 from concurrent.futures import ThreadPoolExecutor
 from statistics import median
 
@@ -179,6 +181,11 @@ def unlocked(c, since, day):
     return sum(e["n"] for e in c.get("ev", []) if e["k"] == "unlock" and e.get("n") and since < e["d"] <= day)
 
 
+def day_known(e):
+    """False for an event whose label names a span or a condition, such as "Q1 2026" or "If targets are met"."""
+    return not e.get("w") or bool(re.search(r"[A-Z][a-z]{2} \d{1,2}, \d{4}$", e["w"])) or e["w"].startswith("After ")
+
+
 def page(C, held, start, day, float_read={}):
     """The part the page needs. A float grows with every lockup that ended after it was read.
     A fully diluted count is read by hand, so a newer share count can pass it and then takes its place."""
@@ -193,6 +200,7 @@ def page(C, held, start, day, float_read={}):
                 f = round(f + more, 4)
                 fw = (fw.split(". ")[0].rstrip(".") + ", plus " if fw else "Includes ") + f"{more:,.0f} million shares unlocked since."
             q = [[d, n] for d, n in sorted(c["q"].items())]
+            ev = [e if day_known(e) else {**e, "o": 1} for e in c.get("ev", [])]   # "o": the page lists it apart from the dates
             out[t] = {"q": q, **{k: v for k, v in {"x": factors(c, start), "now": c["now"], "f": f, "fw": fw, "fd": fd,
-                                                   "u": c.get("u"), "ev": c.get("ev")}.items() if v}}
+                                                   "u": c.get("u"), "ev": ev}.items() if v}}
     return out

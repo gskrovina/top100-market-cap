@@ -2,8 +2,9 @@
 
 The 100 largest companies and the top assets by market cap, rebuilt every evening after the US close.
 
-- Page: https://gskrovina.github.io/top100-market-cap/
-- Widget feed: https://gskrovina.github.io/top100-market-cap/widget-data.json
+- Page: https://top100marketcap.com/
+- Calendar of unlocks and share issues: https://top100marketcap.com/unlocks.ics
+- Widget feed: https://top100marketcap.com/widget-data.json
 - Backup copy of the same files (works even if Pages is down): https://raw.githubusercontent.com/gskrovina/top100-market-cap/main/data/site/
 
 ## How the refresh works
@@ -40,6 +41,12 @@ The Cut line tab shows the company at rank 100 and the ones near it. Below them 
 A close run adds the row of the day. It also works the two latest rows out again, because a price that failed or came late is there by the next run. Older rows stay as they are when a share count is corrected later.
 
 The log starts at the Nov 30, 2026 close. Several large companies were in the top 100 earlier that year and are not followed here, so older rows would show wrong entries. To start the log over, delete the file. The next close run builds it again from the stored closes.
+
+## The unlock calendar
+
+The Unlocks tab puts the share issues and lockup releases of `data/shares.json` in date order and works out what each one is worth. Every run also writes them to `data/site/unlocks.ics` (see `scripts/unlocks.py`), and a calendar app can subscribe to that address. An event goes into the calendar when its day and its number of shares are known. The file holds no market prices, because the price source does not allow a download of them.
+
+To add an event, write it into the `ev` list of the company in `data/shares.json`. The top of `scripts/shares.py` explains each field. A day that depends on an earnings report gets `"e": 1` and a label such as "About Feb 18, 2027". When the report is out, enter the true day and take the label and the mark away. Until then the event stays on top of the Unlocks list, and its shares count in the float from the estimated day on.
 
 ## Stored data
 
