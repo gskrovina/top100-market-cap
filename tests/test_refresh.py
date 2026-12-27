@@ -137,7 +137,13 @@ def test_yahoo_meta_adds_missing_latest_session(monkeypatch):
     monkeypatch.setattr(S, "_get", lambda url, **k: _j.dumps(body))
     ser = S.yahoo_chart("AAPL")
     assert ser[-1] == (dt.date(2026, 12, 17), 110.0)
-
+    # The same when the bar of that session is there without a close.
+    res = body["chart"]["result"][0]
+    res["timestamp"].append(tz_ts(2026, 12, 17)); res["indicators"]["quote"][0]["close"].append(None)
+    assert S.yahoo_chart("AAPL") == ser
+    # A bar with a close stays as it is.
+    res["indicators"]["quote"][0]["close"][-1] = 109.5
+    assert S.yahoo_chart("AAPL")[-1] == (dt.date(2026, 12, 17), 109.5)
 
 
 def test_intraday_uses_live_bar_and_keeps_saved_closes(tmp_path):
@@ -684,6 +690,11 @@ def test_log_of_entries_and_exits():
     assert L["days"] == old["days"] + [["2026-12-04", "B", 6.0, [["B", 2, 6.0]], [["A", 3, 5.0]]]]
     assert CUT.words(L, names, old) == ["2026-12-04: in B (#2, $6.0 B), out Ay (#3, $5.0 B)"]
     assert CUT.words(L, names, L) == CUT.words(L, names, old)   # the latest close is always in the report
+    # A log that was worked out later has no day of its own until the next new close.
+    seed = CUT.update({**L, "live": None}, days, rank, 2)
+    assert seed["live"] is None
+    days, caps[dt.date(2026, 12, 7)] = days + [dt.date(2026, 12, 7)], caps[days[-1]]
+    assert CUT.update(seed, days, rank, 2)["live"] == "2026-12-07"
 
 
 def test_close_run_writes_the_log(tmp_path):

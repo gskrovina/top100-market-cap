@@ -1,7 +1,7 @@
 """Who entered the top 100, who left, and what rank 100 was worth, close by close.
 
 data/log.json keeps the record:
-  {"live": "2026-12-28",       the first close that was logged on its own day
+  {"live": "2026-12-28",       the first close that was logged on its own day, null before that
    "first": ["NVDA", ...],     the top 100 of the first row
    "days": [["2026-11-30", "SHOP", 176.12, [], []],
             ["2026-12-01", "SHOP", 177.4, [["ARM", 98, 179.03]], [["NVO", 102, 175.9]]], ...]}
@@ -43,6 +43,7 @@ def update(L, sessions, ranking, size):
     sessions = [d for d in sessions if d >= START]
     if not sessions:
         return L
+    last, had = sessions[-1].isoformat(), {x[0] for x in L.get("days", [])}
     days = [x for x in L.get("days", []) if x[0] < sessions[-2:][0].isoformat()]
     L = {**L, "days": days} if days else {}
     for d in sessions:
@@ -52,12 +53,14 @@ def update(L, sessions, ranking, size):
         if len(order) < size:
             continue
         if not L:
-            L = {"live": sessions[-1].isoformat(), "first": [t for t, _ in order[:size]], "days": days}
+            L = {"live": None, "first": [t for t, _ in order[:size]], "days": days}
         was, now = members(L), {t for t, _ in order[:size]}
         spot = {t: [t, i + 1, round(v / 1e9, 2)] for i, (t, v) in enumerate(order)}
         came = [spot[t] for t, _ in order[:size] if t not in was]
         left = sorted((spot.get(t, [t, None, None]) for t in was - now), key=lambda x: x[1] or 1e9)
         days.append([d.isoformat(), *spot[order[size - 1][0]][::2], came, left])
+    if L and not L["live"] and last not in had:
+        L["live"] = last
     return L
 
 
