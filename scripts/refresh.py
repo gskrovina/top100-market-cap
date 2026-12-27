@@ -416,8 +416,7 @@ def main(sources=None, now=None):
     past = WORTH.Past(H, C, F, cur_of, S.PEGGED)
     us_days = HIST.sessions(H, [t for t in syms if S.suffix(syms[t]) == ""])
     log_path = os.path.join(DIR, "log.json")
-    L = CUT.load(log_path)
-    logged = L["days"][-2][0] if len(L.get("days", [])) > 1 else ""   # the report names the changes after this close
+    L = logged = CUT.load(log_path)
     if not INTRADAY:
         L = CUT.update(L, [d for d in (start + dt.timedelta(days=i) for i in us_days) if d <= snap], ranking(D["rows"], past, snap), SIZE)
         if L:

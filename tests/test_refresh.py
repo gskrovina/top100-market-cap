@@ -670,12 +670,20 @@ def test_log_of_entries_and_exits():
     assert L["days"][1:] == [["2026-12-02", "C", 7.0, [["C", 2, 7.0]], [["B", 3, 6.0]]],
                              ["2026-12-03", "B", 6.0, [["B", 2, 6.0]], [["A", 3, 5.0]]]]
     assert CUT.members(L) == {"B", "C"} and L["live"] == "2026-12-01"
-    # A second run for the same close writes its row again. The older rows stay, although a count was corrected.
-    caps[days[1]]["B"], caps[days[2]]["A"] = 99e9, 6.5e9
+    names = {"A": "Ay", "C": "Cee"}
+    assert CUT.words(L, names, {}) == ["2026-12-02: in Cee (#2, $7.0 B), out B (#3, $6.0 B)", "2026-12-03: in B (#2, $6.0 B), out Ay (#3, $5.0 B)"]
+    # A price that came late changes the latest row. The row before it is worked out once more too.
+    old, caps[days[2]]["A"] = L, 6.5e9
     L = CUT.update(L, days, rank, 2)
-    assert L["days"][1][3] == [["C", 2, 7.0]] and L["days"][2] == ["2026-12-03", "A", 6.5, [], []]
-    assert CUT.members(L) == {"A", "C"}
-    assert CUT.words(L, {"C": "Cee"}) == ["2026-12-02: in Cee (#2, $7.0 B), out B (#3, $6.0 B)"]
+    assert L["days"] == old["days"][:2] + [["2026-12-03", "A", 6.5, [], []]] and CUT.members(L) == {"A", "C"}
+    assert CUT.words(L, names, old) == ["2026-12-03: no change (corrected)"]
+    # At the next close the older rows stay as they are, although a count was corrected.
+    old, caps[days[1]]["B"] = L, 99e9
+    days, caps[dt.date(2026, 12, 4)] = days + [dt.date(2026, 12, 4)], dict(A=5e9, B=6e9, C=7e9)
+    L = CUT.update(L, days, rank, 2)
+    assert L["days"] == old["days"] + [["2026-12-04", "B", 6.0, [["B", 2, 6.0]], [["A", 3, 5.0]]]]
+    assert CUT.words(L, names, old) == ["2026-12-04: in B (#2, $6.0 B), out Ay (#3, $5.0 B)"]
+    assert CUT.words(L, names, L) == CUT.words(L, names, old)   # the latest close is always in the report
 
 
 def test_close_run_writes_the_log(tmp_path):

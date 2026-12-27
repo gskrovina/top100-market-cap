@@ -33,6 +33,14 @@ Market cap is the share count times the close times the exchange rate. Every run
 
 The page shows the 100 largest of the companies in `data/data.json`, so a company enters or leaves the list by itself. The run report names the ones that did, and it gives the value at rank 100. To follow one more company, add its row and its share count to `data/watch.json`. The next close run copies both into `data/data.json` and `data/shares.json`, and from then on it reads the company like any other.
 
+## The cut line and its log
+
+The Cut line tab shows the company at rank 100 and the ones near it. Below them it lists every company that entered or left the top 100. `data/log.json` keeps that record with one row for each US close, and the page draws from it (see `scripts/cutline.py`).
+
+A close run adds the row of the day. It also works the two latest rows out again, because a price that failed or came late is there by the next run. Older rows stay as they are when a share count is corrected later.
+
+The log starts at the Nov 30, 2026 close. Several large companies were in the top 100 earlier that year and are not followed here, so older rows would show wrong entries. To start the log over, delete the file. The next close run builds it again from the stored closes.
+
 ## Stored data
 
 Past closes: `data/history.json` keeps every daily close since Oct 31, 2025 (see `scripts/history.py`). The page reads it for the date picker and for the dates in Compare. A close run fills any missing days by itself. A past market cap is that day's close times the share count on that day.
