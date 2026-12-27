@@ -1,17 +1,28 @@
 {
  "close": "2026-12-24",
- "at": "2026-12-27T10:46:46Z",
+ "at": "2026-12-27T21:31:31Z",
  "mode": "close",
  "total": 100,
  "fresh": 99,
  "stale": [
   "International Holding Company"
  ],
- "updated": 110,
- "rows": 111,
+ "updated": 154,
+ "rows": 155,
  "sources": {
-  "yahoo": 110
+  "yahoo": 154
  },
  "target": 95,
- "pct": 99.0
+ "pct": 99.0,
+ "followed": 144,
+ "entered": [
+  "Arm",
+  "Citigroup",
+  "T-Mobile US"
+ ],
+ "left": [
+  "Reliance Industries",
+  "Commonwealth Bank",
+  "Novo Nordisk"
+ ]
 }
