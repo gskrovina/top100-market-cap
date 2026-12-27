@@ -14,7 +14,7 @@ Two more parts of facts.json correct stored figures:
   "bars": {"1398.HK": {"2019": 294.6}}   year-end values in billions of dollars
   "fix":  [{"t": ticker, "k": field, "old": wrong figure, "new": right figure, "why": "..."}]
 """
-import datetime as dt, json, os
+import bisect, datetime as dt, json, os
 
 import history as HIST
 import shares as SHARES
@@ -98,6 +98,14 @@ class Past:
             return None
         got = [(n, self.usd(sym, day)) for sym, n, _, _ in self.parts(t, day)]
         return None if any(p is None for _, p in got) else sum(n * p for n, p in got) * 1e6
+
+    def at_close(self, t, day):
+        """The value at the company's last close up to `day`, like the date picker on the page."""
+        if ("days", t) not in self.memo:
+            self.memo["days", t] = sorted(HIST.decode(self.H["px"].get(t, ""), self.start))
+        days = self.memo["days", t]
+        i = bisect.bisect_right(days, day)
+        return self.value(t, days[i - 1]) if i else None
 
     def mix(self, t):
         """{day: value / value of the same shares at the main listing's price}, for each stored close."""

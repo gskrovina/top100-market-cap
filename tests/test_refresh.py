@@ -656,3 +656,42 @@ def test_followed_list_and_facts_are_complete():
     bars = {r["t"]: dict(r["h"]) for r in have if r["t"] in F["bars"]}
     for t, years in F["bars"].items():
         assert all(int(y) in bars[t] and int(y) < 2025 and 50 < v < 2000 for y, v in years.items()), t
+
+
+def test_log_of_entries_and_exits():
+    import cutline as CUT
+    days = [dt.date(2026, 12, d) for d in (1, 2, 3)]
+    caps = {days[0]: dict(A=9e9, B=8e9, C=7e9), days[1]: dict(A=9e9, B=6e9, C=7e9), days[2]: dict(A=5e9, B=6e9, C=7e9)}
+    rank = lambda d: sorted(caps[d].items(), key=lambda x: -x[1])
+    L = CUT.update({}, days[:1], rank, 2)
+    assert L == {"live": "2026-12-01", "first": ["A", "B"], "days": [["2026-12-01", "B", 8.0, [], []]]}
+    # The next run comes two closes later and fills both.
+    L = CUT.update(L, days, rank, 2)
+    assert L["days"][1:] == [["2026-12-02", "C", 7.0, [["C", 2, 7.0]], [["B", 3, 6.0]]],
+                             ["2026-12-03", "B", 6.0, [["B", 2, 6.0]], [["A", 3, 5.0]]]]
+    assert CUT.members(L) == {"B", "C"} and L["live"] == "2026-12-01"
+    # A second run for the same close writes its row again. The older rows stay, although a count was corrected.
+    caps[days[1]]["B"], caps[days[2]]["A"] = 99e9, 6.5e9
+    L = CUT.update(L, days, rank, 2)
+    assert L["days"][1][3] == [["C", 2, 7.0]] and L["days"][2] == ["2026-12-03", "A", 6.5, [], []]
+    assert CUT.members(L) == {"A", "C"}
+    assert CUT.words(L, {"C": "Cee"}) == ["2026-12-02: in Cee (#2, $7.0 B), out B (#3, $6.0 B)"]
+
+
+def test_close_run_writes_the_log(tmp_path):
+    px = {"AAPL": flat(100), "MSFT": flat(90, 80), "NVDA": flat(85)}
+    d = world(tmp_path, dict.fromkeys(px, 1000), px)
+    noon = dt.datetime(2026, 12, 22, 17, tzinfo=dt.timezone.utc)
+    page = lambda: open(d / "site" / "index.html").read()
+    go(d, px, now=noon, size=2, flags=("--intraday",))
+    assert not (d / "log.json").exists() and '"log":null' in page()
+    rows, cov, rep = go(d, px, size=2)
+    L = json.load(open(d / "log.json"))
+    weekdays = [x for x in (dt.date(2026, 11, 30) + dt.timedelta(days=i) for i in range(23)) if x.weekday() < 5]
+    assert L["live"] == "2026-12-22" and L["first"] == ["AAPL", "MSFT"] and [x[0] for x in L["days"]] == [x.isoformat() for x in weekdays]
+    assert L["days"][-2:] == [["2026-12-21", "MSFT", 90.0, [], []], ["2026-12-22", "NVDA", 85.0, [["NVDA", 2, 85.0]], [["MSFT", 3, 80.0]]]]
+    assert "2026-12-22: in NVIDIA (#2, $85.0 B), out Microsoft (#3, $80.0 B)" in rep
+    assert '"log":' + json.dumps(L, separators=(",", ":")) in page()
+    before = open(d / "log.json").read()
+    go(d, px, size=2)   # a backup run for the same close
+    assert open(d / "log.json").read() == before

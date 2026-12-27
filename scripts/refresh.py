@@ -3,10 +3,10 @@
 
 Usage: python scripts/refresh.py DIR [--intraday]
   DIR holds data.json, history.json, shares.json, facts.json, watch.json and template.html. The
-  script rewrites data.json, history.json (every daily close, see history.py) and shares.json
-  (share counts, see shares.py). It writes DIR/site/index.html, DIR/site/widget-data.json,
-  DIR/site/report.txt and DIR/site/coverage.json. People edit facts.json and watch.json, and the
-  script only reads them (see worth.py).
+  script rewrites data.json, history.json (every daily close, see history.py), shares.json
+  (share counts, see shares.py) and log.json (entries and exits, see cutline.py). It writes
+  DIR/site/index.html, DIR/site/widget-data.json, DIR/site/report.txt and DIR/site/coverage.json.
+  People edit facts.json and watch.json, and the script only reads them (see worth.py).
 
 Rules:
 - Each name is read one at a time from a chain of sources (see sources.py): Yahoo
@@ -30,6 +30,7 @@ import json, os, sys, datetime as dt
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cutline as CUT
 import history as HIST
 import shares as SHARES
 import sources as S
@@ -139,6 +140,16 @@ def read_rate(c, stored, srcs, now, log):
 
 def top(rows):
     return sorted((r for r in rows if r["k"] == "co"), key=lambda r: -r["m"])[:SIZE]
+
+
+def ranking(rows, past, snap):
+    """A function from a day to [(ticker, value), ...], largest first. The latest close takes the values on
+    the page. An earlier day takes the closes and share counts of that day, like the date picker does."""
+    def value(r, day):
+        if day == snap and (r.get("pd") or "") <= snap.isoformat() or not past.H["px"].get(r["t"]):
+            return r["m"]
+        return past.at_close(r["t"], day)
+    return lambda day: sorted(((r["t"], v) for r in rows if r["k"] == "co" and (v := value(r, day))), key=lambda x: (-x[1], x[0]))
 
 
 def value_all(rows, C, F, closes, H, fx, log):
@@ -403,6 +414,14 @@ def main(sources=None, now=None):
         HIST.update(H, {t: ser for t, ser in closes.items() if not H["px"].get(t)},
                     {c: ser for c, ser in fx.items() if ser and c not in S.PEGGED and not H["fx"].get(c)})
     past = WORTH.Past(H, C, F, cur_of, S.PEGGED)
+    us_days = HIST.sessions(H, [t for t in syms if S.suffix(syms[t]) == ""])
+    log_path = os.path.join(DIR, "log.json")
+    L = CUT.load(log_path)
+    logged = L["days"][-2][0] if len(L.get("days", [])) > 1 else ""   # the report names the changes after this close
+    if not INTRADAY:
+        L = CUT.update(L, [d for d in (start + dt.timedelta(days=i) for i in us_days) if d <= snap], ranking(D["rows"], past, snap), SIZE)
+        if L:
+            CUT.save(L, log_path)
     set_years(D["rows"], snap, closes, past, F, log)
     if D.get("agg"):   # the total of all listed companies, read by hand
         D["agg"] = {"asof": LIST_READ, **{k: D["agg"][k] for k in ("asof", "all") if k in D["agg"]}}
@@ -410,7 +429,7 @@ def main(sources=None, now=None):
     page_hist = {"start": H["start"], "fx": {c: v for c, v in H["fx"].items() if c in cur.values()},
                  "px": {t: v for t, v in H["px"].items() if t in syms}, "cur": cur,
                  "mx": {t: HIST.encode(past.mix(t), start) for t in F["blocks"] if t in syms and t in C},
-                 "s": HIST.sessions(H, [t for t in syms if S.suffix(syms[t]) == ""]),
+                 "s": us_days, "log": L or None,
                  "sh": SHARES.page(C, set(syms), start, snap.isoformat(), F["float"])}
     html = tpl.replace("@@D@@", json.dumps(D, separators=(",", ":"), ensure_ascii=False))
     html = html.replace("@@H@@", json.dumps(page_hist, separators=(",", ":")))
@@ -462,7 +481,8 @@ def main(sources=None, now=None):
            f"history: {len(page_hist['px'])} names, {len(page_hist['s'])} US sessions from {H['start']}",
            f"top 100 total ${w['totalT']} T, 1-day {w['d1']['all'] if w['d1'] else None}%",
            f"followed: {len(all_co)} companies. Number {len(co)} is {co[-1]['n']} at ${co[-1]['m'] / 1e9:.1f} B, the smallest followed is {all_co[-1]['n']} at ${all_co[-1]['m'] / 1e9:.1f} B",
-           "entered the top 100: " + (", ".join(cov["entered"]) or "none"), "left the top 100: " + (", ".join(cov["left"]) or "none")] + log
+           "entered the top 100: " + (", ".join(cov["entered"]) or "none"), "left the top 100: " + (", ".join(cov["left"]) or "none")] + \
+          CUT.words(L, names_of, logged) + log
     open(os.path.join(SITE, "report.txt"), "w").write("\n".join(rep) + "\n")
     print("\n".join(rep))
     if os.environ.get("GITHUB_ACTIONS"):
