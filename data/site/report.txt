@@ -1,12 +1,12 @@
-close 2026-12-24, read 2026-12-28T09:05+00:00
+close 2026-12-24, read 2026-12-28T12:36+00:00
 updated 151 of 155
 sources: yahoo 151
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
 not re-read this run but still current: 3: Gold, Silver, Platinum
 older close kept: 1: International Holding Company
 history: 154 names, 289 US sessions from 2025-10-31
-top 100 total $63.05 T, 1-day 0.52%
-followed: 144 companies. Number 100 is KLA at $180.6 B, the smallest followed is China Life Insurance at $128.4 B
+top 100 total $63.06 T, 1-day 0.55%
+followed: 144 companies. Number 100 is KLA at $180.6 B, the smallest followed is China Life Insurance at $128.6 B
 entered the top 100: none
 left the top 100: none
 source older than held: GOLD (yahoo 2026-12-24, held 2026-12-27)
