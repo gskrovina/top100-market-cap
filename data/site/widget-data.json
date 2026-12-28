@@ -1,33 +1,33 @@
 {
- "at": "2026-12-28T06:09:58Z",
+ "at": "2026-12-28T09:05:35Z",
  "close": "2026-12-24",
- "totalT": 63.12,
+ "totalT": 63.05,
  "top10T": 28.1,
  "d1": {
-  "all": 0.68,
-  "top10": 0.87,
-  "rest": 0.52,
-  "shareThen": 44.57,
-  "shareNow": 44.66,
-  "up": 81,
+  "all": 0.52,
+  "top10": 0.85,
+  "rest": 0.25,
+  "shareThen": 44.55,
+  "shareNow": 44.7,
+  "up": 75,
   "count": 99
  },
  "d7": {
-  "all": 3.34,
-  "top10": 4.93,
-  "rest": 2.1,
-  "shareThen": 43.85,
-  "shareNow": 44.53,
-  "up": 88,
+  "all": 3.15,
+  "top10": 4.7,
+  "rest": 1.94,
+  "shareThen": 43.91,
+  "shareNow": 44.57,
+  "up": 86,
   "count": 100
  },
  "d30": {
-  "all": 5.23,
-  "top10": 7.53,
-  "rest": 3.45,
-  "shareThen": 43.57,
-  "shareNow": 44.53,
-  "up": 62,
+  "all": 5.21,
+  "top10": 7.52,
+  "rest": 3.43,
+  "shareThen": 43.61,
+  "shareNow": 44.57,
+  "up": 61,
   "count": 100
  },
  "top": [
@@ -113,13 +113,13 @@
    "url": "https://finance.yahoo.com/quote/META"
   },
   {
-   "name": "Saudi Aramco",
-   "ticker": "2222.SR",
-   "capT": 1.695,
-   "d1": -0.08,
-   "d7": 0.92,
-   "d30": -0.08,
-   "url": "https://finance.yahoo.com/quote/2222.SR"
+   "name": "TSMC",
+   "ticker": "TSM",
+   "capT": 1.692,
+   "d1": -0.5,
+   "d7": -2.51,
+   "d30": -0.31,
+   "url": "https://finance.yahoo.com/quote/TSM"
   }
  ],
  "board": "https://gskrovina.github.io/top100-market-cap/"
