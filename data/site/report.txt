@@ -1,4 +1,4 @@
-close 2026-12-24, read 2026-12-28T01:43+00:00
+close 2026-12-24, read 2026-12-28T02:17+00:00
 updated 154 of 155
 sources: yahoo 153, coingecko 1
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
@@ -10,4 +10,4 @@ followed: 144 companies. Number 100 is KLA at $180.6 B, the smallest followed is
 entered the top 100: none
 left the top 100: none
 no data: IHC.AE International Holding Company (tried yahoo none, yahoo2 none, yfinance none, nasdaq none, coingecko none, frankfurter none)
-share counts read: 2 of 2 due
+share counts read: 1 of 1 due
