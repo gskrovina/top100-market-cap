@@ -429,6 +429,9 @@ def main(sources=None, now=None):
                  "sh": SHARES.page(C, set(syms), start, snap.isoformat(), F["float"])}
     html = tpl.replace("@@D@@", json.dumps(D, separators=(",", ":"), ensure_ascii=False))
     html = html.replace("@@H@@", json.dumps(page_hist, separators=(",", ":")))
+    logos = os.path.join(DIR, "logos.json")   # one picture per ticker; a name without one shows its first letter
+    marks = json.load(open(logos, encoding="utf-8"))["svg"] if os.path.exists(logos) else {}
+    html = html.replace("@@L@@", json.dumps({t: marks[t] for t in syms if t in marks}, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/"))
     labels = {"SNAPLONG": long(snap), "SNAPSHORT": short(snap), "SNAPFULL": full(snap)}
     if INTRADAY:
         labels = {"SNAPLONG": f"{short(snap)}, {clock}", "SNAPSHORT": f"{short(snap)} {clock}",
