@@ -1,11 +1,11 @@
-close 2026-12-28, read 2026-12-29T04:20+00:00
+close 2026-12-28, read 2026-12-29T06:58+00:00
 updated 143 of 155
 sources: yahoo 142, coingecko 1
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
 not re-read this run but still current: 6: Saudi Aramco, Roche, L'Oréal, Nestlé, Inditex, LVMH
 older close kept: 1: International Holding Company
 history: 154 names, 290 US sessions from 2025-10-31
-top 100 total $62.9 T, 1-day -0.34%
+top 100 total $62.93 T, 1-day -0.23%
 followed: 144 companies. Number 100 is T-Mobile US at $181.4 B, the smallest followed is China Life Insurance at $128.0 B
 entered the top 100: none
 left the top 100: none
