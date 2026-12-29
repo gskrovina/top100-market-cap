@@ -70,6 +70,7 @@
   "cur": "USD",
   "names": ["Revenue", "Loss from operations", "Net loss"],
   "part": 1,
+  "why": ["2026-09-30", "The operating loss was $4.1 B. Most of the net loss is the rise in the value of the company's convertible notes before its listing, $108.5 B in these 12 months."],
   "p": [
     ["2023-01-01", "2023-12-31", 41, -551, -1531, 0],
     ["2024-01-01", "2024-12-31", 386, -2980, -8309, 0],
@@ -496,6 +497,7 @@
     "https://ccb.com/eng/attachDir/2026/10/2026103017360842922.pdf"]},
 "MRK": {
   "cur": "USD",
+  "why": ["2026-09-30", "Two purchases, Cidara for $9.0 B and Terns for $5.7 B, count as research costs of these 12 months and take most of the profit away."],
   "p": [
     ["2024-01-01", "2024-09-30", 48544, null, 13374, 0],
     ["2024-01-01", "2024-12-31", 64168, null, 17117, 1],
@@ -577,6 +579,7 @@
     "https://pic.bankofchina.com/bocappd/report/202610/P020261030610925221666.pdf"]},
 "INTC": {
   "cur": "USD",
+  "why": ["2026-09-26", "The first nine months of 2026 hold a book loss of $12.6 B on shares kept in escrow for the US government. Intel values those shares again in each report."],
   "p": [
     ["2023-12-31", "2024-09-28", 38841, -12090, -18630, 0],
     ["2023-12-31", "2024-12-28", 53101, -11678, -18756, 1],
@@ -1028,6 +1031,7 @@
     "https://www.sec.gov/Archives/edgar/data/4962/000000496226000409/axp-20260930.htm"]},
 "GILD": {
   "cur": "USD",
+  "why": ["2026-09-30", "The first nine months of 2026 hold $11.3 B of costs for acquired research, most of it from the purchases of Arcellx, Tubulis and Ouro Medicines."],
   "p": [
     ["2024-01-01", "2024-09-30", 21185, -790, -1303, 0],
     ["2024-01-01", "2024-12-31", 28754, 1662, 480, 1],

@@ -893,7 +893,7 @@ def test_run_works_out_the_ratios(tmp_path, monkeypatch):
     year, before = ["2025-07-01", "2026-06-30"], ["2024-07-01", "2025-06-30"]
     d = world(tmp_path, {"AAPL": 1000, "SIE.DE": 800, "NEW": 10}, px, results={
         "AAPL": book([*before, 50000, None, 8000], [*year, 60000, None, 10000]),
-        "SIE.DE": book([*before, 70000, 9000, 9500], [*year, 80000, 10000, -400], cur="EUR", next="2027-02-10")},
+        "SIE.DE": book([*before, 70000, 9000, 9500], [*year, 80000, 10000, -400], cur="EUR", next="2027-02-10", why=[year[1], "One bad deal."])},
         profiles={"AAPL": {"hq": "Here", "sec": "Technology", "u": {"hq": "https://example.com"}}})
     D = json.load(open(d / "data.json"))
     for r in D["rows"]:
@@ -913,6 +913,7 @@ def test_run_works_out_the_ratios(tmp_path, monkeypatch):
     a, s = rows["AAPL"], rows["SIE.DE"]
     assert (a["rev"], a["ni"], a["pe"], a["rg"], a["ng"], a["to"]) == (6e10, 1e10, 21, 20, 25, "2026-06-30") and "op" not in a and "bc" not in a
     assert (s["rev"], s["op"], s["ni"], s["bc"], s["bx"], s["nx"]) == (1e11, 1.25e10, -5e8, "EUR", 1.25, "2027-02-10") and "pe" not in s and "ng" not in s
+    assert s["why"] == "One bad deal." and "why" not in a
     assert (a["dy"], a["xd"], s["dy"]) == (1, "2026-11-09", 5)
     assert "no reported figures: 1: NEW" in rep and "no profile: 2: " in rep
     # Nothing of the old source stays, and the names keep what the profile says.
@@ -939,6 +940,7 @@ def test_stored_reports_and_profiles_are_complete():
         x = R.last12(b)
         assert x["rev"] and x["ni"] is not None and x["u"] and x["rg"] is not None, (t, x)
         assert "next" not in b or R.day(b["next"]) > R.day(x["to"]), t
+        assert "why" not in b or b["why"][0] == x["to"] and len(b["why"]) == 2, t    # a new report needs a new sentence, or none
     hues = set(re.findall(r'"?([A-Z][A-Za-z ]+)"?:\d', re.search(r"const HUE = \{(.+?)\}", page).group(1)))
     for t in co:
         p = P[t]

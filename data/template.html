@@ -524,8 +524,8 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
   <div class="reft"><table>
     <thead><tr><th>Source</th><th>Used for</th><th>Read on</th></tr></thead>
     <tbody>
-      <tr><td><a href="https://companiesmarketcap.com/">companiesmarketcap.com</a></td><td>The list of companies to follow, their country and categories, and what each one was worth at the end of earlier years. The number of employees for a few companies whose report gives none. The count and total value of all listed companies.</td><td>Dec 12 to 29, 2026</td></tr>
-      <tr><td>Company reports and <a href="https://www.sec.gov/search-filings">SEC filings</a></td><td>Sales, operating income and net income. Head office, chief executive and number of employees. The details of each company link to its newest report and to the pages behind its profile.</td><td>Dec 29 and 30, 2026</td></tr>
+      <tr><td><a href="https://companiesmarketcap.com/">companiesmarketcap.com</a></td><td>The list of companies to follow, their country and categories, and what each one was worth at the end of earlier years. The number of employees of six companies. The count and total value of all listed companies.</td><td>Dec 12 to 29, 2026</td></tr>
+      <tr><td>Company reports and <a href="https://www.sec.gov/search-filings">SEC filings</a></td><td>Sales, operating income and net income. Head office, chief executive and number of employees. The details of each company link to its newest report and to the pages behind its profile.</td><td>Dec 29, 2026</td></tr>
       <tr><td><a href="https://finance.yahoo.com/">Yahoo Finance</a></td><td>Daily closes, dividends and exchange rates, read after each close. They give the price, the market cap, the 1-day, 7-day, 30-day and year-to-date changes, the 52-week range, the dividend yield and beta. Share counts, read once a week.</td><td>{{READ}}</td></tr>
       <tr><td>Company filings and exchange notices</td><td>The share issues and lockup releases. Each row of the <a href="#unlocks">Unlocks</a> tab links to its own source.</td><td>Dec 23 to 27, 2026</td></tr>
       <tr><td><a href="https://www.coingecko.com/en/coins/bitcoin/historical_data">CoinGecko</a></td><td>Bitcoin daily closes.</td><td>Dec 12, 2026</td></tr>
@@ -552,7 +552,7 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
     <div><dt>Operating income</dt><dd>What is left of sales after the costs of the business, before interest and tax, as the company prints it. Banks, insurers and some others print no such line, so theirs is empty.</dd></div>
     <div><dt>Price to sales</dt><dd>Market cap divided by the sales of the last 12 months. For a group it is the combined value divided by the combined sales of the names that have both.</dd></div>
     <div><dt>P/E ratio</dt><dd>Market cap divided by the net income of the last 12 months, counting only the profit that belongs to the holders of common shares. A company with a loss has no P/E ratio. For a group, the combined value is divided by the combined net income, losses included. The median counts profitable names only. Earnings yield is net income divided by value. The Treasury yield next to it is a US figure, and about three quarters of the value is in US names.</dd></div>
-    <div><dt>Dividend yield</dt><dd>All dividends for one share over the last year, special ones included, divided by the price. A company that has paid nothing for more than a year shows no dividend.</dd></div>
+    <div><dt>Dividend yield</dt><dd>All dividends for one share over the last year, special ones included, divided by the price. A company that has paid nothing for 14 months shows no dividend. For Toyota, Sony, MUFG, TotalEnergies, AstraZeneca and Roche the dividends come from another listing of the same company, because Yahoo has none or wrong ones for the listing used here.</dd></div>
     <div><dt>Beta</dt><dd>How far a share moves when the S&amp;P 500 moves by 1%. This page works it out from the weekly moves of up to two years, with the Vanguard S&amp;P 500 ETF standing in for the index. A name with less than a year of trading has none.</dd></div>
     <div><dt>Sector and industry</dt><dd>Labels of this site. A company gets the sector of its largest business, by its own report.</dd></div>
     <div><dt>Founded</dt><dd>The commonly cited founding year, or the launch year for an ETF. A dagger <span class="dag">&dagger;</span> marks a year that needs a note, such as a merger or a spin-off.</dd></div>
@@ -1911,7 +1911,7 @@ function renderPane(r){
               fact("Net margin<small>net income divided by revenue</small>", r.nm != null ? r.nm.toFixed(1) + "%" + mark("nm") : "", 1) +
               fact("Market cap per employee", r.emp ? cap(r.m / r.emp) : "", 1) +
               fact("Revenue per employee", r.emp && r.rev != null ? cap(r.rev / r.emp) : "", 1);
-  if (biz) h += '<div class="card"><h3>Business' + (to12 ? " <small>" + to12 + "</small>" : "") + "</h3><dl>" + biz + "</dl>" + (to12 ? '<p class="cap">' + (r.src_u ? "From the company\u2019s own reports. " + outLink(r.src_u, "Newest report") + ". " : "") +
+  if (biz) h += '<div class="card"><h3>Business' + (to12 ? " <small>" + to12 + "</small>" : "") + "</h3><dl>" + biz + "</dl>" + (to12 ? '<p class="cap">' + (r.why ? esc(r.why) + " " : "") + (r.src_u ? "From the company\u2019s own reports. " + outLink(r.src_u, "Newest report") + ". " : "") +
     (r.bc ? "In US dollars at today\u2019s rate, " + (r.bx < 0.05 ? "$1 for " + fnum(1 / r.bx) + " " + r.bc : "1 " + r.bc + " = $" + r.bx.toFixed(4)) + "." : "") + (oldFig(r, "ni") ? " \u00a7 A newer report should be out by now." : "") + "</p>" : "") + "</div>";
 
   h += listingsCard(r);

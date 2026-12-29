@@ -10,13 +10,15 @@ More fields, all optional:
   "part":  1 when growth has to be measured on the months of this year, because a purchase or a sale
            made the older periods another company
   "next":  the day of the next results, once the company has announced it
+  "why":   [last day, sentence]: what lies behind an odd net income. The page shows it while that day is the
+           last one of the 12 months, so it disappears with the next report.
   "note":  a sentence for the person who reads this file
 
 The page shows the last 12 months. Few companies print them, so they are added up here:
   last full year + the months of this year so far - the same months of last year
 Growth compares these 12 months with the 12 before them.
 
-People and scripts/filings.py edit data/results.json. The refresh only reads it.
+People edit data/results.json. The refresh only reads it.
 """
 import datetime as dt, json, os
 
@@ -111,7 +113,7 @@ def put(rows, B, rates, snap):
         b = B.get(r["t"])
         kept = r.get("bx") if b and r.get("bc") == b["cur"] else None    # the rate of the last run, when no source answers now
         rate = b and (1 if b["cur"] == "USD" else rates.get(b["cur"]) or kept)
-        for k in ("rev", "op", "ni", "pe", "rg", "ng", "to", "gm", "src_u", "bc", "bx", "lines", "nx"):
+        for k in ("rev", "op", "ni", "pe", "rg", "ng", "to", "gm", "src_u", "bc", "bx", "lines", "nx", "why"):
             r.pop(k, None)
         if not rate:
             none.append(r["n"])
@@ -130,6 +132,8 @@ def put(rows, B, rates, snap):
             r["pe"] = round(r["m"] / r["ni"], 2)
         if (b.get("next") or "") > snap.isoformat():
             r["nx"] = b["next"]
+        if (b.get("why") or [None])[0] == x["to"]:
+            r["why"] = b["why"][1]
         if (snap - day(x["to"])).days > LATE:
             late.append(f"{r['n']} ({x['to']})")
     out = []
