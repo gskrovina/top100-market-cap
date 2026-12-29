@@ -64,7 +64,7 @@ To add an event, write it into the `ev` list of the company in `data/shares.json
 
 The look lives in the style block of `data/template.html`. Headlines use Anybody, all other text uses Archivo. Yellow marks the logo and whatever is selected. Green and red always mean up and down.
 
-Logos: `data/logos.json` holds one SVG per ticker under `svg`, and where it came from under `from`. To add or change one, put the SVG text (or an https or data address of a picture) under the ticker. A name without a logo shows its first letter. `data/site/og.png` is the picture that a shared link shows.
+Logos: `data/logos.json` holds one SVG per ticker under `svg`, and where it came from under `from`. To add or change one, put the SVG text or a `data:image/webp;base64,` address under the ticker. A name without a logo shows its first letter. `data/site/og.png` is the picture that a shared link shows.
 
 ## Stored data
 

@@ -976,5 +976,5 @@ def test_logos_are_plain_pictures():
     L = json.load(open(os.path.join(ROOT, "data", "logos.json"), encoding="utf-8"))
     assert set(L["svg"]) == set(L["from"]) and len(L["svg"]) >= 90
     for t, v in L["svg"].items():
-        assert v.startswith("<svg") and "xmlns" in v[:600], t
+        assert v.startswith("data:image/webp;base64,") or v.startswith("<svg") and "xmlns" in v[:600], t
         assert not re.search(r"<script|<foreignObject|\son\w+=|href=\"https?:", v, re.I), t
