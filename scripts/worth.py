@@ -10,6 +10,9 @@ splits their count:
 A block is [ticker, listed shares in millions, ordinary shares in one of them, name on the page].
 null stands for the rest of the count in shares.json.
 
+"dividends": {"TM": "7203.T"} names the listing to read the dividends from, for a name whose own listing
+has none or wrong ones on Yahoo.
+
 Two more parts of facts.json correct stored figures:
   "bars": {"1398.HK": {"2019": 294.6}}   year-end values in billions of dollars
   "fix":  [{"t": ticker, "k": field, "old": wrong figure, "new": right figure, "why": "..."}]
@@ -23,7 +26,7 @@ DAY = dt.timedelta(days=1)
 
 
 def load(path):
-    return {"blocks": {}, "bars": {}, "float": {}, "fix": [], **(json.load(open(path)) if os.path.exists(path) else {})}
+    return {"blocks": {}, "bars": {}, "float": {}, "dividends": {}, "fix": [], **(json.load(open(path)) if os.path.exists(path) else {})}
 
 
 def fix(rows, F):

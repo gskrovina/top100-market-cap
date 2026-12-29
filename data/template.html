@@ -1791,7 +1791,7 @@ function rangeFact(r){
 function ratioNote(r){
   const t = [];
   if (r.pe != null || r.ps) t.push((r.pe != null ? "The P/E ratio" + (r.ps ? " and price to sales use" : " uses") : "Price to sales uses") + " the 12 months to " + dLong(dn(r.to)) + ".");
-  if (r.dy) t.push("The yield counts all dividends of the last year.");
+  if (r.dy) t.push("The yield counts " + (r.dn > 1 ? "the " + r.dn + " dividends" : r.dn ? "the one dividend" : "all dividends") + " of the last year." + (r.dx ? " The one of " + dLong(dn(r.dx[0])) + " makes up " + r.dx[1] + "% of the sum." : ""));
   if (r.beta != null) t.push("Beta compares its weekly moves of up to two years with those of the S&amp;P 500.");
   return t.length ? '<p class="cap srcn">' + t.join(" ") + "</p>" : "";
 }

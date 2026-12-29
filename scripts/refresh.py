@@ -384,7 +384,8 @@ def main(sources=None, now=None):
         r["d1"] = None
     stale = [r for r in stale if r["t"] in shown]
     missed = [r for r in D["rows"] if r["t"] in shown and r["t"] not in done and r not in stale]
-    RATIOS.put(D["rows"], closes, S.DIVIDENDS, MARKET, snap)
+    away = {t: (S.fetch(sym, srcs, now)[1] or [(None, None)])[-1][1:] + (S.DIVIDENDS.get(sym),) for t, sym in F["dividends"].items()}
+    RATIOS.put(D["rows"], closes, S.DIVIDENDS, MARKET, snap, away)
     log += RESULTS.put(D["rows"], B, {c: at_or_before(ser, snap)[1] for c, ser in fx.items() if at_or_before(ser, snap)}, snap)
     d30ref = snap - dt.timedelta(days=30)
     D.setdefault("meta", {}).update({"snap": snap.isoformat(), "read": now.date().isoformat(), "d30ref": d30ref.isoformat(),
@@ -487,7 +488,7 @@ def main(sources=None, now=None):
         print("::notice title=Refresh report::" + "%0A".join(x.replace("%", "%25") for x in rep))
         if os.environ.get("GITHUB_EVENT_NAME") == "push":
             # A branch has no page to look at, so its dry run also lists what was worked out from the closes and the dividends.
-            fig = [f"{r['t']} P/E {r.get('pe')}, yield {r.get('dy')} ({r.get('dv')} a share, last {r.get('xd')}), beta {r.get('beta')}"
+            fig = [f"{r['t']} P/E {r.get('pe')}, yield {r.get('dy')} ({r.get('dn')} x, {r.get('dv')} a share, last {r.get('xd')}), beta {r.get('beta')}"
                    for r in D["rows"] if r["k"] in ("co", "etf")]
             for i in range(0, len(fig), 40):
                 print(f"::notice title=Figures from {i + 1}::" + "%0A".join(fig[i:i + 40]))

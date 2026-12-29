@@ -836,10 +836,25 @@ def test_dividends_of_one_round():
     import ratios as R
     d = dt.date
     quarters = [(d(2025, 11, 10), .25), (d(2026, 2, 9), .25), (d(2026, 5, 11), .26), (d(2026, 8, 10), .26), (d(2026, 11, 9), .26)]
-    assert [round(R.paid(quarters, day)[0], 2) for day in (d(2026, 11, 8), TUESDAY)] == [1.02, 1.03]   # never five quarters
-    assert R.paid(quarters, TUESDAY)[1] == d(2026, 11, 9)
-    assert R.paid([(d(2025, 4, 25), 3), (d(2026, 5, 4), 4), (d(2026, 9, 1), 1)], TUESDAY)[0] == 5      # a year and a special one
-    assert R.paid([(d(2025, 11, 1), 9)], TUESDAY) == (0, None) and R.paid([], TUESDAY) == (0, None)    # stopped, and never paid
+    total = lambda l, day=TUESDAY: round(sum(v for _, v in R.paid(l, day)), 2)
+    assert [total(quarters, day) for day in (d(2026, 11, 8), TUESDAY)] == [1.02, 1.03]                 # never five quarters
+    assert R.paid(quarters, TUESDAY)[-1][0] == d(2026, 11, 9)
+    assert total([(d(2025, 4, 25), 3), (d(2026, 5, 4), 4), (d(2026, 9, 1), 1)]) == 5                   # a year and a special one
+    assert total([(d(2025, 1, 6), 1), (d(2025, 7, 13), 2), (d(2025, 12, 15), 1.1), (d(2026, 7, 10), 2.1), (d(2026, 10, 9), 1.2)]) == 3.3   # an earlier half-year date
+    assert total([(d(2025, 5, 20), 5), (d(2026, 3, 30), 6)]) == 6                                      # an earlier yearly date
+    assert R.paid([(d(2025, 10, 1), 9)], TUESDAY) == [] == R.paid([], TUESDAY)                         # stopped, and never paid
+
+
+def test_dividends_from_another_listing_and_one_large_payment():
+    import ratios as R
+    d = dt.date
+    rows = [{"t": "TM", "k": "co", "pl": 200, "p": 200}, {"t": "TTE", "k": "co", "pl": 80, "p": 80, "dv": 4, "dn": 4, "xd": "2026-09-30"},
+            {"t": "COST", "k": "co", "pl": 1000, "p": 1000}]
+    cost = [(d(2026, 2, 6), 1), (d(2026, 5, 1), 1), (d(2026, 8, 7), 1), (d(2026, 10, 30), 1), (d(2026, 11, 24), 30)]
+    R.put(rows, {}, {"TM": [], "TTE": [(d(2026, 9, 30), 1)], "COST": cost}, "VOO", TUESDAY,
+          {"TM": (3000, [(d(2026, 3, 30), 45), (d(2026, 9, 29), 45)]), "TTE": (None, None)})
+    assert [(r["dy"], r["dn"], r["xd"], r.get("dx")) for r in rows] == [
+        (3, 2, "2026-09-29", None), (5, 4, "2026-09-30", None), (3.4, 5, "2026-11-24", ["2026-11-24", 88])]
 
 
 def test_beta_is_the_slope_of_weekly_moves():
