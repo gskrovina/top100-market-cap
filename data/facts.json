@@ -21,9 +21,6 @@
 "TSM": {"2020": 504.8, "2021": 585.8, "2022": 380.2, "2023": 509.8, "2024": 885.8}
 },
 "float": {"ANT": "2026-11-18", "688825.SS": "2026-07-27"},
-"fix": [
-{"t": "688825.SS", "k": "ni", "old": 22424468085, "new": 21485000000, "why": "net income was worked out from a value that counted 4% too many shares"},
-{"t": "NFLX", "k": "ceo", "old": null, "new": "Ted Sarandos and Greg Peters", "why": "the source page lists two chiefs, so the field stayed empty"},
-{"t": "601988.SS", "k": "ceo", "old": null, "new": "Hui Zhang", "why": "the field was empty, the name is from boc.cn"}
-]
+"dividends": {"TM": "7203.T", "SONY": "6758.T", "MUFG": "8306.T", "TTE": "TTE.PA", "AZN": "AZN.L", "RO.SW": "ROP.SW"},
+"fix": []
 }

@@ -1,5 +1,5 @@
 """Offline tests for the refresh: fake sources, no network.  Run: python -m pytest tests"""
-import datetime as dt, importlib, json, os, random, shutil, sys
+import datetime as dt, importlib, json, os, random, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -36,7 +36,8 @@ def run(tmp, sources, now=NOW, data=None):
     if d.exists():
         shutil.rmtree(d)
     d.mkdir()
-    shutil.copy(os.path.join(ROOT, "data", "template.html"), d)
+    for f in ("template.html", "results.json", "profiles.json"):
+        shutil.copy(os.path.join(ROOT, "data", f), d)
     D = json.load(open(data or os.path.join(ROOT, "data", "data.json")))
     if not data:  # fake prices start fresh: no stored close to chain from
         for r in D["rows"]:
@@ -430,7 +431,7 @@ def flat(price, last=None, end=TUESDAY, start=dt.date(2025, 10, 1)):
     return [(d, price) for d in days[:-1]] + [(days[-1], price if last is None else last)]
 
 
-def world(tmp, counts, prices, facts=None, watch=(), held=MONDAY):
+def world(tmp, counts, prices, facts=None, watch=(), held=MONDAY, results=None, profiles=None):
     """data.json with the companies in `counts` (millions of shares), last read on `held`."""
     d = tmp / "w"
     d.mkdir()
@@ -447,6 +448,8 @@ def world(tmp, counts, prices, facts=None, watch=(), held=MONDAY):
     json.dump({t: c for t, c in share.items() if t not in watch}, open(d / "shares.json", "w"))
     json.dump({"rows": [r for r in rows if r["t"] in watch], "shares": {t: share[t] for t in watch}}, open(d / "watch.json", "w"))
     json.dump(facts or {}, open(d / "facts.json", "w"))
+    json.dump(results or {}, open(d / "results.json", "w"))
+    json.dump(profiles or {}, open(d / "profiles.json", "w"))
     return d
 
 
@@ -534,12 +537,16 @@ def test_split_spin_off_and_wrong_unit(tmp_path):
     px = {t: flat(100) for t in ("AAPL", "MSFT", "V", "MA")}
     d = world(tmp_path, dict.fromkeys(px, 1000), px)
     go(d, px)                                          # the first run stores the closes
+    D = json.load(open(d / "data.json"))
+    next(r for r in D["rows"] if r["t"] == "AAPL")["dv"] = 4
+    json.dump(D, open(d / "data.json", "w"))
     day = dt.date(2026, 12, 23)
     px = {"AAPL": flat(25, 26, end=day), "MSFT": flat(80, 81, end=day), "V": flat(1, end=day), "MA": flat(100, 101, end=day)}
     rows, cov, rep = go(d, px, now=NOW + dt.timedelta(days=1))
     C = json.load(open(d / "shares.json"))
     assert "split AAPL: 4 shares for each one" in rep and C["AAPL"]["now"][1] == 4000
     assert rows["AAPL"]["m"] == 4000 * 26 * 1e6 and rows["AAPL"]["d1"] == 4
+    assert rows["AAPL"]["dv"] == 1 and rows["AAPL"]["dy"] == round(1 / 26 * 100, 2)
     # Closes cut by a fifth for a company that gave part of itself away: the count stays.
     assert "restated MSFT" in rep and C["MSFT"]["now"][1] == 1000 and rows["MSFT"]["m"] == 1000 * 81 * 1e6
     assert C["MSFT"]["sp"] == ["2026-12-23", 1.25] and rows["MSFT"]["d1"] == 1.25
@@ -572,15 +579,15 @@ def test_new_year(tmp_path):
     D = json.load(open(d / "data.json"))
     gold = [r for r in json.load(open(os.path.join(ROOT, "data", "data.json")))["rows"] if r["t"] == "GOLD"][0]
     D["rows"].append({**gold, "pd": "2026-12-21", "pl": 4000, "p": 4000, "m": 28e12, "h": [[2025, 27e12], [2026, 28e12]]})
-    D["rows"][0].update(h=[[2024, 9e10], [2025, 9.5e10], [2026, 1e11]], ed="Jan 4, 2027")
+    D["rows"][0].update(h=[[2024, 9e10], [2025, 9.5e10], [2026, 1e11]])
     json.dump(D, open(d / "data.json", "w"))
     at = lambda day: dt.datetime(day.year, day.month, day.day, 23, tzinfo=dt.timezone.utc)
     rows, cov, rep = go(d, {t: [x for x in s if x[0] <= d31] for t, s in px.items()}, now=at(d31))
-    assert rows["AAPL"]["h"][-1] == [2026, 1.1e11] and rows["AAPL"]["ytd"] == 10 and rows["AAPL"]["edn"] == 1
+    assert rows["AAPL"]["h"][-1] == [2026, 1.1e11] and rows["AAPL"]["ytd"] == 10
     rows, cov, rep = go(d, px, now=at(d4))
     assert cov["close"] == "2027-01-04"
     assert rows["AAPL"]["h"] == [[2024, 9e10], [2025, 9.5e10], [2026, 1.1e11], [2027, 1.21e11]]
-    assert rows["AAPL"]["ytd"] == 10 and rows["AAPL"]["d1"] == 10 and rows["AAPL"]["edn"] == 0
+    assert rows["AAPL"]["ytd"] == 10 and rows["AAPL"]["d1"] == 10
     assert [y for y, _ in rows["GOLD"]["h"]] == [2025, 2026, 2027] and rows["GOLD"]["h"][1][1] == round(28e12 * 1.025)
     # The same close read twice adds nothing.
     assert go(d, px, now=at(d4))[0]["AAPL"]["h"] == rows["AAPL"]["h"]
@@ -644,15 +651,19 @@ def test_share_count_can_pass_the_diluted_count():
     assert fd(99) == {"n": 100, "how": "read by hand"} and fd(101) == {"n": 101, "how": "read by hand"}
 
 
+# Written by every run from results.json, the closes and the dividends (see results.py and ratios.py).
+WORKED_OUT = {"rev", "op", "ni", "pe", "rg", "ng", "to", "gm", "src_u", "bc", "bx", "lines", "nx", "dv", "xd", "dy", "beta"}
+
+
 def test_followed_list_and_facts_are_complete():
-    import refresh, worth
+    import profiles, refresh, worth
     data = lambda f: json.load(open(os.path.join(ROOT, "data", f)))
     F, W, C = worth.load(os.path.join(ROOT, "data", "facts.json")), data("watch.json"), data("shares.json")
     have, rows = data("data.json")["rows"], W["rows"]
     model = [r for r in have if r["k"] == "co"]
     everyone = {r["t"] for r in have} | {r["t"] for r in rows}
     assert len({r["t"] for r in rows}) == len(rows) and {r["t"] for r in rows} == set(W["shares"])
-    must = set.intersection(*(set(r) for r in model)) - {"pl", "src", "fxl", "rng", "rlo", "rhi", "rnow", "rp", "off", "d30ref", "ls", "v"}
+    must = set.intersection(*(set(r) for r in model)) - {"pl", "src", "fxl", "rng", "rlo", "rhi", "rnow", "rp", "off", "d30ref", "ls", "v"} - WORKED_OUT - set(profiles.KEYS + profiles.GONE)
     for r in rows:
         assert not must - set(r), (r["t"], must - set(r))
         assert r["h"][-1][0] == int(r["pd"][:4]) and all(v > 0 for _, v in r["h"]), r["t"]
@@ -778,3 +789,184 @@ def test_every_run_writes_the_calendar(tmp_path):
         go(d, px, now=dt.datetime(2026, 12, 22, 17 if flags else 22, tzinfo=dt.timezone.utc), flags=flags)
         assert [e["SUMMARY"] for e in read_feed(open(d / "site" / "unlocks.ics", newline="").read())] == ["Microsoft: 40 million shares unlock"]
     assert 'id="tab-unlocks"' in open(d / "site" / "index.html").read()
+
+
+# Sales and profit from the reports, and the ratios built on them.
+def book(*rows, **more):
+    """One company as data/results.json holds it. Every row links to the first page."""
+    return {"cur": "USD", "names": ["Sales", None, "Profit"], "p": [[*r, 0] for r in rows], "u": ["https://example.com/report"], **more}
+
+
+def test_last_12_months_from_a_year_and_two_parts():
+    import results as R
+    y24, y25 = ["2024-01-01", "2024-12-31", 100, 20, 10], ["2025-01-01", "2025-12-31", 110, 22, 12]
+    p24, p25, p26 = (["%d-01-01" % y, "%d-09-30" % y, *v] for y, v in ((2024, (70, 14, 7)), (2025, (80, 16, 8)), (2026, (100, 21, 10))))
+    x = R.last12(book(y24, y25, p24, p25, p26))
+    assert (x["rev"], x["op"], x["ni"], x["to"]) == (130, 27, 14, "2026-09-30")
+    assert x["rg"] == round((130 / 110 - 1) * 100, 1) and x["ng"] == round((14 / 11 - 1) * 100, 1)   # the 12 months before: 100 + 80 - 70
+    assert R.last12(book(y24, y25))["rev"] == 110 and R.last12(book(y24, y25))["rg"] == 10
+    # A later report shows last year without a business that was sold. The sum needs the figures of that time,
+    # and growth the ones that compare like with like.
+    x = R.last12(book(y24, y25, ["2025-01-01", "2025-09-30", 60, 12, 6], p26, first=[p24, p25], part=1))
+    assert (x["rev"], x["op"], x["ni"]) == (130, 27, 14) and x["gm"] == 9
+    assert x["rg"] == round((100 / 60 - 1) * 100, 1) and x["ng"] == round((10 / 6 - 1) * 100, 1)
+
+
+def test_last_12_months_with_odd_calendars():
+    import results as R
+    # Years of 52 and 53 weeks: the last Saturday of September, and quarters of 13 weeks.
+    x = R.last12(book(["2024-09-29", "2025-09-27", 416, 133, 112], ["2025-09-28", "2025-12-27", 124, 42, 36], ["2025-09-28", "2026-09-26", 450, 150, 120],
+                      ["2023-10-01", "2024-09-28", 391, 123, 94], ["2024-09-29", "2024-12-28", 120, 40, 34], ["2026-09-27", "2026-12-26", 130, 45, 40]))
+    assert (x["rev"], x["ni"], x["to"]) == (450 + 130 - 124, 120 + 40 - 36, "2026-12-26")
+    # Quarters of 12 weeks with one of 16 or 17: PepsiCo and Costco report 12, 24 and 36 weeks.
+    x = R.last12(book(["2024-01-01", "2024-12-28", 92, 13, 9], ["2024-01-01", "2024-09-07", 64, 9, 7], ["2025-01-01", "2025-12-27", 94, 14, 10],
+                      ["2025-01-01", "2025-09-06", 65, 8, 6], ["2025-12-28", "2026-09-05", 69, 10, 8]))
+    assert (x["rev"], x["op"], x["ni"], x["to"]) == (94 - 65 + 69, 14 - 8 + 10, 10 - 6 + 8, "2026-09-05") and x["rg"] == round((98 / 93 - 1) * 100, 1)
+    # A company that has printed no full year yet: four quarters in a row.
+    q = [["2025-10-01", "2025-12-31", 1, None, -1], ["2026-01-01", "2026-03-31", 2, None, -1], ["2026-04-01", "2026-06-30", 3, None, 1], ["2026-07-01", "2026-09-30", 4, None, 2]]
+    x = R.last12(book(*q))
+    assert (x["rev"], x["op"], x["ni"], x["rg"]) == (10, None, 1, None)
+    assert R.last12(book(*q[1:]))["rev"] is None   # nine months are no year
+    # Growth from or to a loss means nothing.
+    x = R.last12(book(["2024-01-01", "2024-12-31", 100, 1, -5], ["2025-01-01", "2025-12-31", 120, 1, 5]))
+    assert x["rg"] == 20 and x["ng"] is None
+
+
+def test_dividends_of_one_round():
+    import ratios as R
+    d = dt.date
+    quarters = [(d(2025, 11, 10), .25), (d(2026, 2, 9), .25), (d(2026, 5, 11), .26), (d(2026, 8, 10), .26), (d(2026, 11, 9), .26)]
+    total = lambda l, day=TUESDAY: round(sum(v for _, v in R.paid(l, day)), 2)
+    assert [total(quarters, day) for day in (d(2026, 11, 8), TUESDAY)] == [1.02, 1.03]                 # never five quarters
+    assert R.paid(quarters, TUESDAY)[-1][0] == d(2026, 11, 9)
+    assert total([(d(2025, 4, 25), 3), (d(2026, 5, 4), 4), (d(2026, 9, 1), 1)]) == 5                   # a year and a special one
+    assert total([(d(2025, 1, 6), 1), (d(2025, 7, 13), 2), (d(2025, 12, 15), 1.1), (d(2026, 7, 10), 2.1), (d(2026, 10, 9), 1.2)]) == 3.3   # an earlier half-year date
+    assert total([(d(2025, 5, 20), 5), (d(2026, 3, 30), 6)]) == 6                                      # an earlier yearly date
+    assert R.paid([(d(2025, 10, 1), 9)], TUESDAY) == [] == R.paid([], TUESDAY)                         # stopped, and never paid
+
+
+def test_dividends_from_another_listing_and_one_large_payment():
+    import ratios as R
+    d = dt.date
+    rows = [{"t": "TM", "k": "co", "pl": 200, "p": 200}, {"t": "TTE", "k": "co", "pl": 80, "p": 80, "dv": 4, "dn": 4, "xd": "2026-09-30"},
+            {"t": "COST", "k": "co", "pl": 1000, "p": 1000}]
+    cost = [(d(2026, 2, 6), 1), (d(2026, 5, 1), 1), (d(2026, 8, 7), 1), (d(2026, 10, 30), 1), (d(2026, 11, 24), 30)]
+    R.put(rows, {}, {"TM": [], "TTE": [(d(2026, 9, 30), 1)], "COST": cost}, "VOO", TUESDAY,
+          {"TM": (3000, [(d(2026, 3, 30), 45), (d(2026, 9, 29), 45)]), "TTE": (None, None)})
+    assert [(r["dy"], r["dn"], r["xd"], r.get("dx")) for r in rows] == [
+        (3, 2, "2026-09-29", None), (5, 4, "2026-09-30", None), (3.4, 5, "2026-11-24", ["2026-11-24", 88])]
+
+
+def test_beta_is_the_slope_of_weekly_moves():
+    import ratios as R
+    market, twice, still, day, m, t = [], [], [], dt.date(2025, 1, 3), 100.0, 100.0
+    rnd = random.Random(1)
+    while day <= dt.date(2026, 12, 18):
+        x = rnd.uniform(-.03, .03)
+        m, t, day = m * (1 + x), t * (1 + 2 * x), day + dt.timedelta(days=7)
+        market.append((day, m)); twice.append((day, t)); still.append((day, 50))
+    assert R.beta(twice, market) == 2 and R.beta(market, market) == 1 and R.beta(still, market) == 0
+    assert R.beta(twice[-40:], market) is None   # less than a year of trading
+
+
+def test_yahoo_dividends_come_with_the_closes(monkeypatch):
+    ts = lambda y, m, d: int(dt.datetime(y, m, d, 14, 30, tzinfo=dt.timezone.utc).timestamp())
+    body = {"chart": {"result": [{"meta": {"exchangeTimezoneName": "America/New_York"}, "timestamp": [ts(2026, 12, 15), ts(2026, 12, 16)],
+            "events": {"dividends": {"b": {"amount": 0.26, "date": ts(2026, 11, 9)}, "a": {"amount": 0.25, "date": ts(2026, 8, 10)}}},
+            "indicators": {"quote": [{"close": [100.0, 105.0]}]}}]}}
+    asked = []
+    monkeypatch.setattr(S, "_get", lambda url, **k: asked.append(url) or json.dumps(body))
+    S.DIVIDENDS.clear()
+    assert len(S.yahoo_chart("AAPL")) == 2 and "events=div" in asked[0]
+    assert S.DIVIDENDS == {"AAPL": [(dt.date(2026, 8, 10), 0.25), (dt.date(2026, 11, 9), 0.26)]}
+    del body["chart"]["result"][0]["events"]
+    S.yahoo_chart("BRK-B")
+    assert S.DIVIDENDS["BRK-B"] == []    # asked, and it pays none
+    monkeypatch.setattr(S, "_get", lambda url, **k: "")
+    S.yahoo_chart("MSFT")
+    assert "MSFT" not in S.DIVIDENDS     # nobody answered
+    S.DIVIDENDS.clear()
+
+
+def test_run_works_out_the_ratios(tmp_path, monkeypatch):
+    px = {"AAPL": flat(200, 210), "SIE.DE": flat(100, 110), "NEW": flat(50), "EURUSD=X": flat(1.2, 1.25)}
+    year, before = ["2025-07-01", "2026-06-30"], ["2024-07-01", "2025-06-30"]
+    d = world(tmp_path, {"AAPL": 1000, "SIE.DE": 800, "NEW": 10}, px, results={
+        "AAPL": book([*before, 50000, None, 8000], [*year, 60000, None, 10000]),
+        "SIE.DE": book([*before, 70000, 9000, 9500], [*year, 80000, 10000, -400], cur="EUR", next="2027-02-10", why=[year[1], "One bad deal."])},
+        profiles={"AAPL": {"hq": "Here", "sec": "Technology", "u": {"hq": "https://example.com"}}})
+    D = json.load(open(d / "data.json"))
+    for r in D["rows"]:
+        r.update(fpe=30, pe=99, ped="Dec 11", vq="Dec 11", earn=5, ceo="Old Name", ipo="Dec 12, 1980", beta=9)
+    json.dump({**D, "meta": {}, "xchk": {"n": 1}}, open(d / "data.json", "w"))
+    div = {"AAPL": [(dt.date(2026, 11, 9), 2.1)], "SIE.DE": [(dt.date(2026, 2, 13), 5.5)]}
+    paid = lambda s: S.DIVIDENDS.update({s: div[s]} if s in div else {}) or px.get(s, [])
+    import refresh
+    argv, sys.argv = sys.argv, ["refresh.py", str(d)]
+    try:
+        importlib.reload(refresh)
+        refresh.main(sources=[("yahoo", paid)], now=NOW)
+    finally:
+        sys.argv = argv
+    D = json.load(open(d / "data.json"))
+    rows, rep = {r["t"]: r for r in D["rows"]}, open(d / "site" / "report.txt").read()
+    a, s = rows["AAPL"], rows["SIE.DE"]
+    assert (a["rev"], a["ni"], a["pe"], a["rg"], a["ng"], a["to"]) == (6e10, 1e10, 21, 20, 25, "2026-06-30") and "op" not in a and "bc" not in a
+    assert (s["rev"], s["op"], s["ni"], s["bc"], s["bx"], s["nx"]) == (1e11, 1.25e10, -5e8, "EUR", 1.25, "2027-02-10") and "pe" not in s and "ng" not in s
+    assert s["why"] == "One bad deal." and "why" not in a
+    assert (a["dy"], a["xd"], s["dy"]) == (1, "2026-11-09", 5)
+    assert "no reported figures: 1: NEW" in rep and "no profile: 2: " in rep
+    # Nothing of the old source stays, and the names keep what the profile says.
+    old = {"fpe", "ped", "vq", "earn", "ipo"}
+    assert not any(old & set(r) for r in rows.values()) and "xchk" not in D and (a["hq"], a.get("ceo")) == ("Here", None) and a.get("beta") != 9
+    # The next run hears nothing about dividends. The yield follows the price from the stored dividend.
+    S.DIVIDENDS.clear()
+    later, _, _ = go(d, {t: s + [(dt.date(2026, 12, 23), s[-1][1] / 1.05)] for t, s in px.items()}, now=NOW + dt.timedelta(days=1))
+    assert later["AAPL"]["dy"] == 1.05 and later["AAPL"]["pe"] == 20
+
+
+def test_stored_reports_and_profiles_are_complete():
+    import results as R
+    text = lambda *p: open(os.path.join(ROOT, *p), encoding="utf-8").read()
+    B, P, page = json.loads(text("data", "results.json")), json.loads(text("data", "profiles.json")), text("data", "template.html")
+    rows = json.loads(text("data", "data.json"))["rows"] + json.loads(text("data", "watch.json"))["rows"]
+    co, etf = ({r["t"] for r in rows if r["k"] == k} for k in ("co", "etf"))
+    assert set(B) == co and set(P) == co | etf, (co ^ set(B), (co | etf) ^ set(P))
+    for t, b in B.items():
+        assert all(u.startswith("https://") for u in b["u"]) and len(b.get("names", [0] * 3)) == 3, t
+        for p in b["p"] + b.get("first", []):
+            assert len(p) == 6 and R.day(p[0]) < R.day(p[1]) and 80 < R.length(p) < 380 and b["u"][p[5]], (t, p)
+            assert p[2] is None or p[2] > 0 and all(v is None or abs(v) < 100 * p[2] for v in p[3:5]), (t, p)
+        x = R.last12(b)
+        assert x["rev"] and x["ni"] is not None and x["u"] and x["rg"] is not None, (t, x)
+        assert "next" not in b or R.day(b["next"]) > R.day(x["to"]), t
+        assert "why" not in b or b["why"][0] == x["to"] and len(b["why"]) == 2, t    # a new report needs a new sentence, or none
+    hues = set(re.findall(r'"?([A-Z][A-Za-z ]+)"?:\d', re.search(r"const HUE = \{(.+?)\}", page).group(1)))
+    for t in co:
+        p = P[t]
+        assert all(p.get(k) for k in ("hq", "ceo", "sec", "ind", "ex", "u")) and p["sec"] in hues, (t, p.get("sec"), hues)
+        assert "emp" not in p or p["emp"] > 0 and p["u"].get("emp"), t
+        assert "empd" not in p or re.fullmatch(r"202\d", p["empd"]) or R.day(p["empd"]) > dt.date(2024, 1, 1), t
+    assert all(u.startswith("https://") for p in P.values() for u in p.get("u", {}).values())
+    # The figures come from the companies' own reports now, and none of the old source may come back.
+    assert not any("stockanalysis" in text(*f).lower() for f in (("data", "template.html"), ("data", "results.json"), ("data", "profiles.json"), ("data", "watch.json"), ("data", "facts.json")))
+
+
+def test_a_report_that_is_overdue_is_named():
+    import results as R
+    rows = [{"t": "A", "n": "A", "k": "co", "m": 1000e6}]
+    B = {"A": book(["2025-01-01", "2025-12-31", 100, 10, 5])}
+    assert R.put(rows, B, {}, dt.date(2026, 6, 1)) == [] and rows[0]["pe"] == 200
+    assert R.put(rows, B, {}, dt.date(2026, 9, 1)) == ["a newer report should be out: 1: A (2025-12-31)"]
+
+
+def test_an_exchange_rate_that_is_missing_today_stays():
+    import results as R
+    rows, day = [{"t": "A", "n": "A", "k": "co", "m": 1000e6}], dt.date(2026, 6, 1)
+    B = {"A": book(["2025-01-01", "2025-12-31", 100, 10, 5], cur="CAD")}
+    assert R.put(rows, B, {}, day) == ["no reported figures: 1: A"] and "pe" not in rows[0]
+    R.put(rows, B, {"CAD": .5}, day)
+    assert rows[0]["pe"] == 400 and rows[0]["bx"] == .5
+    assert R.put(rows, B, {}, day) == [] and rows[0]["pe"] == 400       # nobody answered: the rate of the last run
+    B["A"]["cur"] = "AUD"
+    assert R.put(rows, B, {}, day) == ["no reported figures: 1: A"]     # another currency needs its own rate

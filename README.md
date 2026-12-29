@@ -32,7 +32,19 @@ Market cap is the share count times the close times the exchange rate. Every run
 
 ## Which companies are followed
 
-The page shows the 100 largest of the companies in `data/data.json`, so a company enters or leaves the list by itself. The run report names the ones that did, and it gives the value at rank 100. To follow one more company, add its row and its share count to `data/watch.json`. The next close run copies both into `data/data.json` and `data/shares.json`, and from then on it reads the company like any other.
+The page shows the 100 largest of the companies in `data/data.json`, so a company enters or leaves the list by itself. The run report names the ones that did, and it gives the value at rank 100. To follow one more company, add its row and its share count to `data/watch.json`, its reports to `data/results.json` and its profile to `data/profiles.json`. The next close run copies the row and the count into `data/data.json` and `data/shares.json`, and from then on it reads the company like any other.
+
+## Sales, profit and the ratios
+
+`data/results.json` holds the sales, the operating income and the net income of each company, as the company printed them and in its own currency. Every row has a first day, a last day and a link to its report. The top of `scripts/results.py` explains each field.
+
+Every run turns these rows into the figures of the last 12 months: the last full year, plus the months of this year so far, minus the same months of last year. It then works out the P/E ratio, price to sales, the margins and the growth rates. Dividend yield and beta come from the daily closes and the dividends that Yahoo sends with them (see `scripts/ratios.py`).
+
+To enter a new report, add its rows to the company's `p` list and its link to `u`, then put the place of that link at the end of each row. For a report on the first nine months of a year, add the nine months of this year and the same months of last year. The sum needs last year's months as they were printed at the time. If the new report shows them restated, keep the old rows under `first`. Then set `part` to 1, so that growth compares only the months of this year with the restated ones. The run report names each company whose 12 months ended more than 240 days ago.
+
+`data/profiles.json` holds the head office, the chief executive and the number of employees, each with the page it was read from. The sector and the industry in it are labels of this site. It also holds the facts and the largest holdings of the 7 ETFs.
+
+People edit both files and bot commits never touch them. Do not add data from a site whose terms forbid automated reading or reuse.
 
 ## The cut line and its log
 
@@ -62,4 +74,4 @@ Checks:
 - A move above 25% needs a second source to agree within 2%. An exchange rate that moves more than 3% needs one too. A jump that lasts for a second session is used without one. The price of a second listing, such as ICBC in Shanghai, always waits for that second session.
 - `data/site/coverage.json` records how many of the top 100 are current. The run fails, and GitHub emails you, when fewer than 95 are.
 
-Tests: `python -m pytest tests` (offline, no network). A push to any branch other than `main` runs the tests and then a dry run against the live sources. A failed test stops that run. In a daily run it only warns, because some tests read the stored data, which changes every day. `REFRESH_SKIP=yahoo,yahoo2` rehearses an outage.
+Tests: `python -m pytest tests` (offline, no network). A push to any branch other than `main` runs the tests and then a dry run against the live sources. A failed test stops that run. The dry run publishes nothing, so its annotations list the P/E ratio, the yield and the beta of every name. In a daily run a failed test only warns, because some tests read the stored data, which changes every day. `REFRESH_SKIP=yahoo,yahoo2` rehearses an outage.
