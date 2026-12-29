@@ -765,7 +765,7 @@ function usd(v){ return cap(v).replace("-", "\u2212"); }
 function csv(){
   const cols = [["rank", r => r.rank], ["name", r => r.n], ["ticker", r => r.t], ["type", r => KINDLONG[r.k]], ["country", r => r.c], ["sector", r => r.sec], ["industry", r => r.ind],
     ["close_date", r => r.pd], ["market_cap_usd", r => r.m], ["price_usd", r => r.p], ["change_1d_pct", r => r.d1], ["change_7d_pct", r => r.d7], ["change_30d_pct", r => r.d30], ["founded", r => r.yl || r.y],
-    ["employees", r => r.emp], ["employees_on", r => r.empd], ["last_12_months_end", r => r.to], ["revenue_usd", r => r.rev], ["operating_income_usd", r => r.op], ["net_income_usd", r => r.ni],
+    ["employees", r => r.emp], ["employees_on", r => r.empd], ["employees_counted_as", r => r.empn], ["last_12_months_end", r => r.to], ["revenue_usd", r => r.rev], ["operating_income_usd", r => r.op], ["net_income_usd", r => r.ni],
     ["report_currency", r => r.to ? r.bc || "USD" : null], ["usd_per_unit_of_report_currency", r => r.to ? r.bx || 1 : null], ["pe", r => r.pe], ["dividend_yield_pct", r => r.dy], ["beta", r => r.beta], ["price_to_sales", r => r.ps ? +r.ps.toFixed(2) : null],
     ["operating_margin_pct", r => r.om != null ? +r.om.toFixed(1) : null], ["net_margin_pct", r => r.nm != null ? +r.nm.toFixed(1) : null],
     ["revenue_growth_pct", r => r.rg], ["net_income_growth_pct", r => r.ng], ["growth_covers_months", r => r.rg != null || r.ng != null ? r.gm || 12 : null], ["change_since_" + (yearOn(state.day) - 1) + "_pct", r => r.ytd], ["market_cap_change_since_" + Y5 + "_pct", r => r.c5 != null ? +r.c5.toFixed(1) : null], ["market_cap_change_since_" + Y10 + "_pct", r => r.c10 != null ? +r.c10.toFixed(1) : null],
@@ -1795,6 +1795,11 @@ function ratioNote(r){
   if (r.beta != null) t.push("Beta compares its weekly moves of up to two years with those of the S&amp;P 500.");
   return t.length ? '<p class="cap srcn">' + t.join(" ") + "</p>" : "";
 }
+// The day a count of employees stands for, and how the report counts them: "full-time equivalents on Sep 26, 2026".
+function empOn(r){
+  const d = !r.empd ? "" : r.empd.length === 4 ? "in " + r.empd : (/ to$/.test(r.empn || "") ? "" : "on ") + dLong(dn(r.empd));
+  return [r.empn, d].filter(Boolean).join(" ");
+}
 const outLink = (u, label) => '<a href="' + esc(u) + '" rel="noopener" target="_blank">' + label + "</a>";
 const joined = a => a.join(", ").replace(/, ([^,]*)$/, " and $1");
 // The pages behind the profile, with one link for each page.
@@ -1917,7 +1922,7 @@ function renderPane(r){
              fact("Country", r.c ? '<a href="#' + state.view + '" data-set="country" data-v="' + esc(r.c) + '" title="Show names from ' + esc(r.c) + ' in the list">' + esc(r.c) + "</a>" : "") +
              fact("Headquarters", r.hq ? esc(r.hq) : "") +
              (r.k === "etf" ? "" : fact(r.k === "co" ? "Founded" : "Origin", founded)) +
-             fact("Employees" + (r.empd ? "<small>on " + dLong(dn(r.empd)) + "</small>" : ""), r.emp ? r.emp.toLocaleString("en-US") : "", 1) +
+             fact("Employees" + (empOn(r) ? "<small>" + empOn(r) + "</small>" : ""), r.emp ? r.emp.toLocaleString("en-US") : "", 1) +
              fact("Chief executive", r.ceo ? esc(r.ceo) : "") +
              fact("Sector", r.sec ? '<a href="#' + state.view + '" data-set="sector" data-v="' + esc(r.sec) + '" title="Show ' + esc(r.sec) + ' names in the list">' + esc(r.sec) + "</a>" : "") +
              fact("Industry", r.ind ? esc(r.ind) : "") +

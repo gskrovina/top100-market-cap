@@ -944,7 +944,7 @@ def test_stored_reports_and_profiles_are_complete():
         p = P[t]
         assert all(p.get(k) for k in ("hq", "ceo", "sec", "ind", "ex", "u")) and p["sec"] in hues, (t, p.get("sec"), hues)
         assert "emp" not in p or p["emp"] > 0 and p["u"].get("emp"), t
-        assert "empd" not in p or R.day(p["empd"]) > dt.date(2024, 1, 1), t
+        assert "empd" not in p or re.fullmatch(r"202\d", p["empd"]) or R.day(p["empd"]) > dt.date(2024, 1, 1), t
     assert all(u.startswith("https://") for p in P.values() for u in p.get("u", {}).values())
     # The figures come from the companies' own reports now, and none of the old source may come back.
     assert not any("stockanalysis" in text(*f).lower() for f in (("data", "template.html"), ("data", "results.json"), ("data", "profiles.json"), ("data", "watch.json"), ("data", "facts.json")))
