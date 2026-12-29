@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Top 100 by market cap</title>
-<meta name="claude:search" content="A market cap board of the 100 largest public companies and the 100 largest assets in the world, as a snapshot at one close. A heat map sizes each name by value and colors it by its change, with a sortable list, search, filters, stars and a details pane with history, valuation, growth, margins and sources. An Insights view adds up the group: concentration, breadth, sectors, countries and valuation. A Compare view puts up to six names side by side. Light paper look with yellow highlights. Similar to companiesmarketcap or a stock screener.">
+<meta name="claude:search" content="A market cap board of the 100 largest public companies and the 100 largest assets in the world, as a snapshot at one close. A heat map sizes each name by value and colors it by its change, with a sortable list, search, filters, stars and a details pane with history, valuation, growth, margins and sources. A Cut line view shows which companies are close to entering or leaving the top 100 and logs every entry and exit with its date. An Insights view adds up the group: concentration, breadth, sectors, countries and valuation. A Compare view puts up to six names side by side. Light paper look with yellow highlights. Similar to companiesmarketcap or a stock screener.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -92,6 +92,7 @@ kbd{font:500 11px/1 var(--num);border:1px solid var(--line);border-radius:4px;pa
   <nav class="seg" aria-label="View">
     <a href="#companies" id="tab-companies" aria-current="page">Companies</a>
     <a href="#assets" id="tab-assets">Assets</a>
+    <a href="#cutline" id="tab-cutline">Cut line</a>
     <a href="#insights" id="tab-insights">Insights</a>
     <a href="#compare" id="tab-compare">Compare<b id="cmp-n"></b></a>
   </nav>
@@ -126,6 +127,7 @@ kbd{font:500 11px/1 var(--num);border:1px solid var(--line);border-radius:4px;pa
 .lede{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0}
 .lede b{font:800 clamp(40px,6.4vw,68px)/.95 var(--display);letter-spacing:-.035em}
 .lede span{font-size:16px;line-height:1.3;color:var(--muted);max-width:26ch;text-wrap:balance}
+.lede a{white-space:nowrap;color:var(--ink);text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:3px}
 .hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pill{display:inline-flex;gap:7px;align-items:baseline;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;text-decoration:none;white-space:nowrap}
 a.pill:hover{border-color:var(--ink)}
@@ -222,6 +224,7 @@ small.mv.up{color:var(--up)} small.mv.down{color:var(--down)}
 @media (max-width:640px){.cmpt th.l{width:124px}.cmpt td.l{white-space:normal}}
 .hctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
 @media (max-width:700px){.top{gap:8px 10px;padding:9px 14px}.brand{order:0}.stamp{order:1}#theme{order:1}.top nav.seg{order:2;flex:1 1 100%}.top nav.seg a{flex:1;text-align:center;padding:7px 4px}.top .search{order:3}.hctl{margin-left:0}}
+@media (max-width:350px){.top nav.seg a{font-size:12px;padding:7px 1px}}
 .cmpt th{position:static;padding:8px 10px;text-align:right;vertical-align:bottom;font:600 13px/1.25 var(--body);color:var(--ink);background:none;white-space:normal;min-width:104px}
 .cmpt th i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}
 .cmpt th a{text-decoration:none}
@@ -434,13 +437,37 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 .cb .cbar i.pos{background:var(--hm-up)} .cb .cbar i.neg{background:var(--hm-down)}
 .cb .pv{font:400 12px var(--num);text-align:right;white-space:nowrap}
 .cb .pv small{display:block;color:var(--muted)}
+.near td{vertical-align:top}
+.near td.c-r{color:var(--muted);width:1%}
+.near td.l a{font-weight:600}
+.near td.go{width:23%;min-width:150px}
+.near td.go small{display:inline;margin-right:9px}
+.near td.go.reach small{color:inherit}
+.near td.go.reach{background:color-mix(in srgb,var(--mark) 32%,var(--surface))}
+.near tbody tr.line td{background:var(--mark);color:var(--on-mark);text-align:left;font:600 13px/1.35 var(--body);white-space:normal;border-bottom:0}
+.near .vn{display:none!important}
+.gapb{display:block;position:relative;height:5px;margin:6px 0 1px;border-radius:3px;background:var(--hm-0)}
+.gapb i{position:absolute;right:0;top:0;height:100%;border-radius:3px;background:var(--ink);opacity:.5}
+.gapb b{position:absolute;top:-3px;width:2px;height:11px;background:var(--ink)}
+.log td{vertical-align:top}
+.log td.l span{display:block}
+.log td.l span+span{margin-top:6px}
+.log td.l a{font-weight:600}
+.log td.l small{white-space:nowrap}
+.log tr.now td{background:color-mix(in srgb,var(--mark) 22%,var(--surface))}
+.log details{margin-top:2px}.log summary{cursor:pointer;font-size:12.5px;font-weight:600;min-height:28px;padding-top:8px}
+.cutrow td{text-align:left;white-space:normal;font-family:var(--body);background:color-mix(in srgb,var(--mark) 30%,var(--surface));border-radius:0 0 11px 11px}
+.cutrow a{font-weight:600;text-decoration-color:var(--ink);text-underline-offset:3px}
+.near td.l small{white-space:nowrap}
+@container (max-width:560px){.near .hn,.log .hn{display:none}.near .vn{display:block!important}.near td.go{min-width:0;width:44%}.near td.go small.vn{margin:0}}
 </style>
 <section class="ins" id="ins" hidden></section>
+<section class="ins" id="cut" hidden></section>
 <section class="ins" id="cmp" hidden></section>
 <section class="notes" id="notes">
   <h2>How to use this page</h2>
   <p>Select any row or map block to open its details beside the list. With details open, <kbd>&uarr;</kbd> and <kbd>&darr;</kbd> move through the list and <kbd>Esc</kbd> closes them. Press <kbd>/</kbd> to search by name, ticker, sector or country, and <kbd>Enter</kbd> to open the first match. Stars are saved in this browser only.</p>
-  <p>The Extra column menu swaps the last number column. Choosing a column also sorts the list by it. Copy as CSV copies the rows you see, with every column. The Insights tab adds up the 100 companies. The Compare tab puts up to 6 columns side by side, and each column has its own date. A small arrow under a rank shows places gained or lost over the chosen period, among all the names followed here. A search also finds the followed names below rank 100.</p>
+  <p>The Extra column menu swaps the last number column. Choosing a column also sorts the list by it. Copy as CSV copies the rows you see, with every column. The Cut line tab shows who is close to entering or leaving the top 100, and it logs every entry and exit. The Insights tab adds up the 100 companies. The Compare tab puts up to 6 columns side by side, and each column has its own date. A small arrow under a rank shows places gained or lost over the chosen period, among all the names followed here. A search also finds the followed names below rank 100.</p>
   <p>Select the date at the top right to see the page at any earlier US close. In the calendar, the color of a day is the total change of the 100 companies on that day. In Compare, each column has its own calendar, so you can put a company next to its own past or next to another company on another date.</p>
   <p>This page is rebuilt every evening after the US market close from Yahoo Finance daily closes. Prices are the close on {{SNAPFULL}}, read on {{READ}}. Gold, silver, platinum and Bitcoin are the price when read.{{STALELIST}} <span id="n-missing"></span></p>
   <h2>Sources</h2>
@@ -463,6 +490,8 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
   <h2>Definitions</h2>
   <dl class="defs">
     <div><dt>Market cap</dt><dd>Share count times the latest close, in US dollars. The page works it out again after every close. Some companies have two kinds of shares that trade at different prices, such as ICBC in Shanghai and in Hong Kong. Each kind then counts at its own price, and the company's details show the sum. Other sites often use one price for all the shares, so their figure for such a company can differ a lot. For the metals it is an estimate: all the metal above ground times the spot price.</dd></div>
+    <div><dt>Cut line</dt><dd>The market cap of the company at rank 100. A company outside gets on the list when it passes that value. A company on the list drops out when it falls below the first one outside.</dd></div>
+    <div><dt>Normal day</dt><dd>The average size of a company's daily price move over its last 60 closes, up or down. When a company's distance to the cut line is smaller than that, one ordinary day can carry it over.</dd></div>
     <div><dt>Change today, 7 days, 30 days</dt><dd>Price change. The 7-day and 30-day figures compare the shown close with the last close on or before 7 and 30 calendar days earlier. Shares listed outside the US are measured in their own currency.</dd></div>
     <div><dt>Total change</dt><dd>The change in the combined value of a group. Large names count for more than small ones.</dd></div>
     <div><dt>Like for like</dt><dd>A comparison that keeps the same members on both sides and leaves out any name with no earlier price.</dd></div>
@@ -475,7 +504,8 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
   <h2>Limits to keep in mind</h2>
   <ul>
     <li>The page takes the 100 largest of the companies it follows, so a company enters or leaves the list by itself. The followed companies were the largest in the world in December 2026. A company that is not followed cannot enter until it is added by hand.</li>
-    <li>Group figures follow today's members. They do not rebuild who was in the top 100 a week or a month ago, so a name that just entered or left a group is not tracked.</li>
+    <li>Group figures follow today's members. They do not rebuild who was in the top 100 a week or a month ago, so a name that just entered or left a group is not tracked. The Cut line tab lists the names that entered or left the top 100.</li>
+    <li>The log on the Cut line tab starts at the Nov 30, 2026 close and covers the companies followed here. A few large companies were in the top 100 earlier in 2026 and are not followed, so an earlier start would show wrong entries.</li>
     <li>The history chart in the details shows each name's own past value. It is not a record of past rankings.</li>
     <li>For shares listed outside the US, the changes leave out currency moves against the dollar.</li>
     <li>A market cap on an earlier date is that day's close times the share count on that day. Counts come from quarter-end reports. Between two reports the count moves in a straight line, and it steps on the day of a known share issue. Checked against recorded values at the end of 2025, the typical gap is about 1.5%.</li>
@@ -530,6 +560,7 @@ a.ib:hover,button.ib:hover{border-color:var(--ink);background:color-mix(in srgb,
 .shc .evk.unlock{border-color:currentColor}
 .shc details{margin-top:8px}.shc summary{cursor:pointer;font-size:12.5px;font-weight:600;min-height:28px}
 .card .cap{font-size:12px;color:var(--muted);margin:8px 0 0}
+.card .cap a{text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:3px}
 dl{margin:0;display:flex;flex-direction:column}
 .f{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
 .f:first-child{padding-top:0}
@@ -603,6 +634,8 @@ const series = (kind, k) => { const id = kind + k; if (!PXC[id]) PXC[id] = (HX[k
 function atOB(a, n){ let i = Math.min(n - H0, a.length - 1); while (i >= 0 && a[i] === null) i--; return i < 0 ? null : [i + H0, a[i]]; }
 // The first month only feeds the 30-day change, so the calendar starts after it.
 const SESS = HX.s.map(i => i + H0).filter(n => n >= H0 + 31 && n < SNAP);
+// The log of entries and exits, and its first close.
+const LOG = HX.log && HX.log.days.length ? HX.log : null, L0 = LOG ? dn(LOG.days[0][0]) : null;
 const sessAt = n => { let best = SESS[0]; for (const x of SESS){ if (x <= n) best = x; else break; } return best; };
 const FIXED = ["t","n","k","c","y","yl","yn","desc","cats","sec","ind","ex","ipo","hq","ceo","web"];
 function fxRatio(r, n){
@@ -626,8 +659,8 @@ function rowAt(b, n){
   const a = series("px", b.t), hit = atOB(a, n), o = {past:1, d1:null, d7:null, d30:null, ytd:null};
   FIXED.forEach(k => { if (b[k] !== undefined) o[k] = b[k]; });
   if (!hit || !b.pl){
-    // No daily source for this name: its one stored close counts from its own date on.
-    if (hit || !b.pd || n < dn(b.pd) || HX.px[b.t]) return null;
+    // No daily source for this name: its one stored close counts for every day of the log, and from its own date on.
+    if (hit || !b.pd || n < Math.min(dn(b.pd), LOG ? L0 : Infinity) || HX.px[b.t]) return null;
     return prep(Object.assign(o, {m:b.m, p:b.p, pd:b.pd}));
   }
   const fx = fxRatio(b, hit[0]); if (fx === null) return null;
@@ -902,7 +935,107 @@ function setDay(n){
   applyDay(n); paintDay();
   filtersUI(); renderHero(); renderTable(); renderMap(false);
   if (!$("ins").hidden) renderInsights();
+  if (!$("cut").hidden) renderCut();
   if (state.sel){ const r = BY[slug(state.sel)]; if (r) renderPane(r); else location.hash = state.view; }
+}
+/* The cut line: the company at rank 100, the ones close to it, and every entry and exit. */
+const nameOf = t => { const r = LATEST.rows.find(x => x.t === t); return r ? r.n : t; };
+const goTo = t => BY[slug(t)] ? '<a href="#' + slug(t) + '">' + esc(nameOf(t)) + "</a>" : "<b>" + esc(nameOf(t)) + "</b>";
+const dNear = n => dt(n).getUTCFullYear() === SY ? dShort(n) : dLong(n);
+// The average size of a daily price move over the last 60 closes up to day n, in percent.
+function normalDay(t, n){
+  const a = series("px", t), v = [];
+  for (let i = Math.min(n - H0, a.length - 1); i >= 0 && v.length < 61; i--) if (a[i] !== null) v.push(a[i]);
+  if (v.length < 21) return null;
+  let sum = 0; for (let i = 1; i < v.length; i++) sum += Math.abs(v[i - 1] / v[i] - 1);
+  return 100 * sum / (v.length - 1);
+}
+// The logged crossings of one company up to day n, oldest first, as [day, came in, rank, value in billions].
+function crossings(t, n){
+  const out = [];
+  if (LOG) LOG.days.forEach(d => { if (dn(d[0]) <= n) [d[3], d[4]].forEach((side, i) => side.forEach(x => { if (x[0] === t) out.push([dn(d[0]), !i, x[1], x[2]]); })); });
+  return out;
+}
+// The top 100 after the last logged close, and what changed on the page since then.
+function sinceLog(){
+  if (!LOG || state.day !== null) return {came:[], left:[]};
+  const was = new Set(LOG.first), now = new Set(R.companies.map(r => r.t));
+  LOG.days.forEach(d => { d[4].forEach(x => was.delete(x[0])); d[3].forEach(x => was.add(x[0])); });
+  return {came:R.companies.filter(r => !was.has(r.t)), left:ALL.companies.slice(TOP).filter(r => was.has(r.t))};
+}
+// The change in value that carries a company over the line, in percent. Below zero for a company on the list.
+function toCross(r){ const A = ALL.companies, to = r.rank <= TOP ? A[TOP] : A[TOP - 1]; return to ? 100 * (to.m / r.m - 1) : null; }
+const usd1 = v => "$" + (v / 1e9).toFixed(1), gapB = v => (v < 0 ? "\u2212" : "+") + "$" + (Math.abs(v) / 1e9).toFixed(2) + " B";
+function lineChart(days, on){
+  const W = 440, H = 210, L = 58, Rt = 20, T = 14, B = 26, v = days.map(d => d[2] * 1e9), mn = Math.min.apply(null, v), mx = Math.max.apply(null, v);
+  const st = niceStep(Math.max(mx - mn, mx * 0.02)), lo = Math.floor(mn / st) * st, hi = Math.ceil(mx / st) * st, n0 = dn(days[0][0]), n1 = dn(days[days.length - 1][0]);
+  const X = n => L + (W - L - Rt) * (n - n0) / Math.max(1, n1 - n0), Y = x => T + (H - T - B) * (hi - x) / (hi - lo);
+  let s = '<svg class="ch" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Value of the company at rank 100 at each close, from ' + usd1(v[0]) + " billion to " + usd1(v[v.length - 1]) + ' billion">';
+  for (let g = lo; g <= hi + st / 2; g += st) s += '<line class="grid" x1="' + L + '" x2="' + (W - Rt) + '" y1="' + Y(g).toFixed(1) + '" y2="' + Y(g).toFixed(1) + '"/><text class="ax" x="' + (L - 7) + '" y="' + (Y(g) + 4).toFixed(1) + '" text-anchor="end">' + capShort(g) + "</text>";
+  const marks = days.length < 5 ? days.map((d,i) => i) : [0, 1, 2, 3, 4].map(i => Math.round(i * (days.length - 1) / 4));
+  marks.forEach((i,j) => { s += '<text class="ax" x="' + X(dn(days[i][0])).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="' + (j === 0 ? "start" : j === marks.length - 1 ? "end" : "middle") + '">' + dShort(dn(days[i][0])) + "</text>"; });
+  s += '<path class="cv" d="' + days.map((d,i) => (i ? "L" : "M") + X(dn(d[0])).toFixed(1) + " " + Y(v[i]).toFixed(1)).join("") + '"/>';
+  days.forEach((d,i) => { const cur = dn(d[0]) === on || (on === null && i === days.length - 1); if (cur || days.length <= 45) s += '<circle class="dot" cx="' + X(dn(d[0])).toFixed(1) + '" cy="' + Y(v[i]).toFixed(1) + '" r="' + (cur ? 4.5 : 2.4) + '"' + (cur ? "" : ' style="fill:var(--ink)"') + "><title>" + dLong(dn(d[0])) + ": " + cap(v[i]) + ", " + esc(nameOf(d[1])) + "</title></circle>"; });
+  return s + "</svg>";
+}
+function logCsv(){
+  const q = v => /[",]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v, out = ["close,event,company,ticker,rank,market_cap_usd_billions,rank_100_company,rank_100_market_cap_usd_billions"];
+  LOG.days.forEach(d => [d[3], d[4]].forEach((side, i) => side.forEach(x => out.push([d[0], i ? "left" : "entered", q(nameOf(x[0])), x[0], x[1] || "", x[2] || "", q(nameOf(d[1])), d[2]].join(",")))));
+  return out;
+}
+function nearCard(at){
+  const A = ALL.companies, a = A[TOP - 1], b = A[TOP], close = r => Math.abs(toCross(r)) <= 5;
+  const up = A.slice(0, TOP).filter((r,i) => i >= TOP - 5 || close(r)).slice(-15), dnw = A.slice(TOP).filter((r,i) => i < 5 || close(r)).slice(0, 15);
+  const all = up.concat(dnw), max = Math.max.apply(null, all.map(r => Math.abs(toCross(r))).concat([1])), day = {}, news = sinceLog();
+  all.forEach(r => { day[r.t] = normalDay(r.t, at); });
+  const reach = r => day[r.t] !== null && Math.abs(toCross(r)) <= day[r.t];
+  const tag = r => {
+    if (news.came.indexOf(r) >= 0) return "in, not logged yet";
+    if (news.left.indexOf(r) >= 0) return "out, not logged yet";
+    const c = crossings(r.t, at).pop();
+    return (c && c[1] === r.rank <= TOP ? (c[1] ? "in since " : "out since ") + dNear(c[0]) : "") || (LATEST.rows.some(x => x.t === r.t && !x.pl) ? "value of " + dNear(dn(r.pd)) : "");
+  };
+  const row = r => {
+    const g = toCross(r), to = r.rank <= TOP ? b : a, nd = day[r.t], w = v => (100 * Math.min(1, v / max)).toFixed(1), note = tag(r);
+    return '<tr><td class="c-r">' + r.rank + '</td><td class="l"><a href="#' + slug(r.t) + '">' + esc(r.n) + '</a><small class="vn">' + cap(r.m) + "</small>" + (note ? "<small>" + note + "</small>" : "") + '</td><td class="hn">' + cap(r.m) + '</td><td class="go' + (reach(r) ? " reach" : "") + '">' + '<small>' + gapB(to.m - r.m) + "</small>" + pct(g) + (nd === null ? "" : '<small class="vn">normal day \u00b1' + nd.toFixed(1) + "%</small>") + '<i class="gapb" aria-hidden="true"><i style="width:' + w(Math.abs(g)) + '%"></i>' + (nd === null || nd > max ? "" : '<b style="right:calc(' + w(nd) + '% - 1px)"></b>') + "</i></td><td class=hn>" + (nd === null ? '<span class="na">&ndash;</span>' : "\u00b1" + nd.toFixed(1) + "%") + '</td><td class="hn">' + chg(r.d7) + '</td><td class="hn">' + chg(r.d30) + "</td></tr>";
+  };
+  const inR = up.filter(reach).length, outR = dnw.filter(reach).length;
+  return {inR:inR, outR:outR, html:'<div class="aggc near"><h3>Who is close to the line</h3><p class="take">' + (inR + outR ? "A normal day " + (state.day === null ? "is" : "was") + " enough to carry " + (outR ? outR + (outR === 1 ? " company" : " companies") + " in" : "") + (inR && outR ? " and " : "") + (inR ? inR + (outR ? "" : inR === 1 ? " company" : " companies") + " out" : "") + (inR + outR === 1 ? ". Its cell is yellow." : ". Their cells are yellow.") : "Every company here " + (state.day === null ? "is" : "was") + " more than a normal day away from the line.") + '</p><table><thead><tr><th class="c-r">#</th><th class="l">Company</th><th class="hn">Market cap</th><th>Change that crosses the line</th><th class="hn">Normal day</th><th class="hn">7 days</th><th class="hn">30 days</th></tr></thead><tbody>' +
+    up.map(row).join("") + '<tr class="line"><td colspan="7">Cut line: ' + cap(a.m) + "</td></tr>" + dnw.map(row).join("") +
+    '</tbody></table><p class="src">A company on the list crosses the line when it falls below #' + (TOP + 1) + ". A company outside crosses it when it passes #" + TOP + ". The bar shows that distance and the mark on it shows a normal day, which is the average size of the company\u2019s daily price move over the last 60 closes.</p></div>"};
+}
+function logCard(at){
+  const news = sinceLog(), days = LOG.days.slice().reverse(), moves = days.filter(d => d[3].length), n = {};
+  moves.forEach(d => d[3].concat(d[4]).forEach(x => { n[x[0]] = (n[x[0]] || 0) + 1; }));
+  const order = Object.keys(n).sort((a,b) => n[b] - n[a]), most = order[0], closes = LOG.days.length - 1;
+  const who = x => "<span>" + goTo(x[0]) + "<small>" + (x[1] ? "#" + x[1] + " \u00b7 $" + x[2].toFixed(1) + " B" : "") + "</small></span>", side = list => '<td class="l">' + (list.map(who).join("") || '<span class="na">&ndash;</span>') + "</td>";
+  const row = d => "<tr" + (dn(d[0]) === state.day ? ' class="now"' : "") + '><td class="l">' + dNear(dn(d[0])) + "</td>" + side(d[3]) + side(d[4]) + '<td class="hn">$' + d[2].toFixed(1) + " B<small>" + esc(nameOf(d[1])) + "</small></td></tr>";
+  const live = r => [r.t, r.rank, r.m / 1e9], a = ALL.companies[TOP - 1], head = '<table><thead><tr><th class="l">Close</th><th class="l">Came in</th><th class="l">Dropped out</th><th class="hn">Rank ' + TOP + "</th></tr></thead><tbody>";
+  const top = news.came.length || news.left.length ? '<tr class="now"><td class="l">Now<small>not logged yet</small></td>' + side(news.came.map(live)) + side(news.left.map(live)) + '<td class="hn">' + usd1(a.m) + " B<small>" + esc(a.n) + "</small></td></tr>" : "";
+  return '<div class="aggc log"><div class="chead"><h3>Every entry and exit</h3><button type="button" class="chip" id="log-csv">Copy as CSV</button></div><p class="take">' + (moves.length ? "The list changed at " + moves.length + " of the " + closes + " closes since " + dLong(L0) + "." + (n[most] > 2 && !(n[order[1]] === n[most]) ? " " + esc(nameOf(most)) + " crossed the line " + n[most] + " times, more than any other company." : "") : "The list has not changed since " + dLong(L0) + ".") + "</p>" +
+    (moves.length || top ? head + top + moves.slice(0, 10).map(row).join("") + "</tbody></table>" : "") + (moves.length > 10 ? "<details" + (state.day !== null && moves.slice(10).some(d => dn(d[0]) === state.day) ? " open" : "") + "><summary>Show " + (moves.length - 10) + " earlier closes</summary>" + head + moves.slice(10).map(row).join("") + "</tbody></table></details>" : "") +
+    '<div id="logbox" hidden><p>Copying was blocked here. Select all of the text in the box and copy it.</p><textarea id="logtext" readonly rows="5" aria-label="Log as CSV"></textarea></div>' +
+    '<p class="src">Each row shows the rank and the value at that close. ' + (!LOG.live ? "The rows so far were worked out later from the stored closes. " : dn(LOG.live) > L0 ? "The rows before " + dLong(dn(LOG.live)) + " were worked out later from the stored closes. " : "") + "Some prices arrive late, so the site checks each row again at the next close. After that the row stays as it is, even when a share count is corrected later.</p></div>";
+}
+function oftenCard(at){
+  const n = {}; LOG.days.forEach(d => d[3].concat(d[4]).forEach(x => { n[x[0]] = (n[x[0]] || 0) + 1; }));
+  const rows = Object.keys(n).filter(t => n[t] > 1).map(t => ({t:t, n:n[t], r:ALL.companies.find(r => r.t === t)})).sort((a,b) => b.n - a.n || (a.r ? a.r.rank : 1e3) - (b.r ? b.r.rank : 1e3)).slice(0, 6), max = rows.length ? rows[0].n : 1;
+  if (rows.length < 2) return "";
+  return '<div class="aggc"><h3>Crossed the line most often</h3><p class="take">Every entry and every exit since ' + dLong(L0) + ' counts once.</p><table><thead><tr><th class="l">Company</th><th>Times</th><th>Rank ' + (state.day === null ? "now" : "on " + dNear(at)) + "</th></tr></thead><tbody>" +
+    rows.map(x => '<tr><td class="l">' + goTo(x.t) + '<i class="gbar" style="width:' + (100 * x.n / max).toFixed(0) + '%"></i></td><td>' + x.n + "</td><td>" + (x.r ? "#" + x.r.rank : "&ndash;") + "</td></tr>").join("") + "</tbody></table></div>";
+}
+function renderCut(){
+  const A = ALL.companies, a = A[TOP - 1], b = A[TOP], at = state.day === null ? SNAP : state.day, past = state.day !== null;
+  if (!b){ $("cut").innerHTML = '<div class="ihead"><div><h2>The cut line</h2><p>This site follows too few companies on this date to show who was close to rank ' + TOP + ".</p></div></div>"; return; }
+  const g = toCross(b), near = nearCard(at);
+  let h = '<div class="ihead"><div><h2>' + usd1(a.m) + " billion " + (past ? "was" : "is") + " the cut line</h2><p>" + goTo(a.t) + (past ? " held rank " : " holds rank ") + TOP + (past ? " at the " + dLong(at) + " close" : " at the {{SNAPLONG}} close") + ". " + goTo(b.t) + (past ? " was" : " is") + " first outside, and a rise of " + (g < 0.01 ? "less than 0.01" : g.toFixed(2)) + "% " + (past ? "was enough to bring it level." : "brings it level.") + "</p></div></div>";
+  if (LOG && at < L0) h += '<p class="vs">Some companies that were in the top 100 on this date are not followed here, so the true line was higher. The record is complete from ' + dLong(L0) + ".</p>";
+  h += near.html;
+  if (LOG){
+    const first = LOG.days[0], last = LOG.days[LOG.days.length - 1], d = 100 * (last[2] / first[2] - 1);
+    h += '<div class="igrid">' + logCard(at) + '<div class="icol"><div class="aggc"><h3>What rank ' + TOP + ' was worth</h3><p class="take">From ' + dNear(L0) + " to " + dLong(dn(last[0])) + " the line " + (Math.abs(d) < 0.05 ? "hardly moved" : (d > 0 ? "rose " : "fell ") + Math.abs(d).toFixed(1) + "%") + ". " + esc(nameOf(first[1])) + " held rank " + TOP + " at the start" + (first[1] === last[1] ? " and at the end." : " and " + esc(nameOf(last[1])) + " at the end.") + "</p>" + lineChart(LOG.days, past ? at : null) + '<p class="src">The value of the company at rank ' + TOP + " at each US close.</p></div>" + oftenCard(at) + "</div></div>";
+  }
+  $("cut").innerHTML = h;
 }
 const CALICON = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3.2" width="12" height="10.8" rx="2"/><path d="M2 6.8h12M5.3 1.6v3M10.7 1.6v3"/></svg>';
 function stepDay(n, d){ const all = SESS.concat([SNAP]), i = all.indexOf(n === null ? SNAP : n) + d; return i < 0 || i >= all.length ? undefined : all[i] === SNAP ? null : all[i]; }
@@ -1236,6 +1369,12 @@ function moveTag(d, k){
   if (!d) return "";
   return '<small class="mv ' + (d > 0 ? "up" : "down") + '" title="' + (d > 0 ? "Up " : "Down ") + Math.abs(d) + (Math.abs(d) === 1 ? " place" : " places") + " over " + PWORD[k] + ", among the names followed here\">" + (d > 0 ? "\u25B2" : "\u25BC") + Math.abs(d) + "</small>";
 }
+// The unfiltered list ends at rank 100, and this row says what comes next.
+function cutRow(){
+  const a = ALL.companies[TOP - 1], b = ALL.companies[TOP];
+  if (!b || state.view !== "companies" || filtered() || state.sort !== "rank" || state.dir !== 1) return "";
+  return '<tr class="cutrow"><td colspan="11">Cut line: ' + cap(a.m) + ". " + esc(b.n) + (state.day === null ? " is" : " was") + " first outside, " + capShort(a.m - b.m) + ' short. <a href="#cutline">See who is close</a></td></tr>';
+}
 function renderTable(){
   $("tbl").dataset.p = state.period;
   const full = R[state.view], rows = visible(), max = full[0].m, mv = rankMoves(ALL[state.view], state.period);
@@ -1253,7 +1392,7 @@ function renderTable(){
     '<td class="c-trend">' + extraCell(r) + "</td>" +
     '<td class="c-ctry l">' + (r.c ? esc(r.c) : '<span class="na">&ndash;</span>') + "</td>" +
     '<td class="c-yr">' + year(r) + "</td></tr>";
-  }).join("") : '<tr class="empty"><td colspan="11">' + (state.starOnly && !stars.size ? "Nothing is starred yet. Select the star beside a name to keep it here." : "No rows match. Clear the search or the filters.") + "</td></tr>";
+  }).join("") + cutRow() : '<tr class="empty"><td colspan="11">' + (state.starOnly && !stars.size ? "Nothing is starred yet. Select the star beside a name to keep it here." : "No rows match. Clear the search or the filters.") + "</td></tr>";
   $("count").textContent = rows.length + " of " + pool().length + (pool() === full ? "" : " followed") + (rows.some(r => oldFig(r, state.extra) && r[state.extra] != null) ? " \u00b7 \u00a7 source page older than 7 days" : "");
   $("clear").hidden = !filtered();
   $("th-x-b").textContent = XL[state.extra];
@@ -1269,6 +1408,7 @@ function renderHero(){
   const total = full.reduce((a,r) => a + r.m, 0);
   $("h-total").textContent = "$" + (total/1e12).toFixed(1) + " trillion";
   $("h-what").textContent = state.day !== null ? "in the " + full.length + " largest " + (state.view === "companies" ? "companies" : "assets") + " followed here, on " + dLong(state.day) : state.view === "companies" ? "in the 100 largest public companies" : "in the 100 largest assets of any kind";
+  if (state.view === "companies" && full.length === TOP) $("h-what").innerHTML += '<br><a href="#cutline">It ' + (state.day === null ? "takes " : "took ") + usd1(full[TOP - 1].m) + " B to get in</a>";
   const have = full.filter(r => r[p] !== null && r[p] !== undefined);
   const up = have.filter(r => r[p] > 0.004).length, down = have.filter(r => r[p] < -0.004).length;
   $("h-breadth").innerHTML = '<b class="up">' + up + ' up</b><b class="down">' + down + " down</b><i>" + PLABEL[p] + "</i>";
@@ -1430,7 +1570,7 @@ function filtersUI(){
 }
 function tabs(cur){
   const c = cur || state.view;
-  ["companies","assets","insights","compare"].forEach(k => {
+  ["companies","assets","cutline","insights","compare"].forEach(k => {
     if (k === c) $("tab-" + k).setAttribute("aria-current", "page"); else $("tab-" + k).removeAttribute("aria-current");
   });
 }
@@ -1527,6 +1667,17 @@ function listingsCard(r){
     r.ls.map(x => '<tr><td class="l"><b>' + esc(x[1]) + "</b><small>" + esc(x[0]) + "</small></td><td>" + mil(x[2]) + "</td><td>" + price(x[3]) + "</td><td>" + cap(x[2] * x[3] * 1e6) + "</td></tr>").join("") +
     '</tbody></table><p class="cap">These shares trade at different prices, so each block counts at its own price. Prices are in US dollars. The P/E ratio and the dividend yield use the combined value.</p></div>';
 }
+// Where a company stands against the cut line, for the ones close to it and the ones that crossed it.
+function placeCard(r){
+  const x = ALL.companies.find(y => y.t === r.t), to = x && ALL.companies[x.rank <= TOP ? TOP : TOP - 1];
+  if (!to) return "";
+  const at = state.day === null ? SNAP : state.day, on = x.rank <= TOP, g = toCross(x), nd = normalDay(r.t, at), ev = crossings(r.t, at).reverse();
+  if (!ev.length && Math.abs(g) > 10) return "";
+  return '<div class="card shc"><h3>Place in the top 100</h3><dl>' + fact("Change that takes it " + (on ? "off" : "onto") + " the list", pct(g) + "<small>" + gapB(to.m - x.m) + ", level with " + esc(to.n) + " at #" + to.rank + "</small>", 1) +
+    fact("Normal day<small>average daily price move, last 60 closes</small>", nd === null ? "" : "\u00b1" + nd.toFixed(1) + "%", 1) + "</dl>" +
+    (ev.length ? '<table><thead><tr><th class="l">Logged at the close of</th><th>Rank</th><th>Value</th></tr></thead><tbody>' + ev.map(e => '<tr><td class="l"><b>' + dLong(e[0]) + '</b><span class="evk">' + (e[1] ? "Came in" : "Dropped out") + "</span></td><td>" + (e[2] ? "#" + e[2] : "&ndash;") + "</td><td>" + (e[3] ? "$" + e[3].toFixed(1) + " B" : "&ndash;") + "</td></tr>").join("") + "</tbody></table>" : "") +
+    '<p class="cap"><a href="#cutline">See every company close to the cut line</a></p></div>';
+}
 function renderPane(r){
   const v = state.view, vis = visible(), list = vis.some(x => x.t === r.t) ? vis : ALL[v];
   const i = list.findIndex(x => x.t === r.t), prev = list[i - 1], next = list[i + 1];
@@ -1540,7 +1691,7 @@ function renderPane(r){
     (cmp.length && inC ? '<a class="cgo" href="#compare">Compare ' + (cmp.length > 1 ? cmp.length + " " : "") + "\u2192</a>" : "") +
     "</div>";
   h += '<div class="p-head">' + av(r) + "<div><h2>" + esc(r.n) + '</h2><span class="tk">' + esc(r.t) + (r.ex ? " · " + esc(r.ex) : "") + '</span><span class="where">' + (rc >= 0 ? "#" + (rc + 1) + " company · " : "") + "#" + (ra + 1) + " asset" + (rc >= TOP ? " · outside the top 100" : "") + (state.day === null ? "" : " \u00b7 " + dLong(state.day)) + "</span></div></div>";
-  if (state.day !== null && dn(r.pd) < state.day) h += '<p class="cap" style="margin:0;font-size:12px;color:var(--muted)">No close on this day. The figures use the close of ' + dLong(dn(r.pd)) + ".</p>";
+  if (state.day !== null && dn(r.pd) !== state.day) h += '<p class="cap" style="margin:0;font-size:12px;color:var(--muted)">' + (dn(r.pd) < state.day ? "No close on this day. The figures use the close of " : "No free source gives this company\u2019s daily closes. The figures use the close of ") + dLong(dn(r.pd)) + ".</p>";
   if (r.desc) h += '<p class="p-desc">' + esc(r.desc) + "</p>";
   h += '<div class="tags"><span class="tag k">' + KINDLONG[r.k] + "</span>" + (r.cats || []).slice(0, 4).map(c => '<span class="tag">' + esc(c) + "</span>").join("") + "</div>";
   h += '<div class="stats">' + stat("Market cap", cap(r.m)) + stat("Price", price(r.p)) + pstat(state.day === null ? "Today" : "1 day", r.d1) +
@@ -1553,6 +1704,7 @@ function renderPane(r){
   } else {
     h += '<div class="card"><h3>Market cap history</h3><p class="cap" style="margin:0">The source page gave no year by year history for this ' + (r.k === "co" ? "company" : "asset") + ".</p></div>";
   }
+  if (r.k === "co") h += placeCard(r);
   const val = fact("P/E ratio", r.pe != null ? r.pe.toFixed(1) + (oldFig(r, "pe") ? DD : "") + (r.pe > 100 ? "<small>net income is small next to the value</small>" : "") : "", 1) +
               (r.ni < 0 ? fact("Net income, last 12 months", money(r.ni).replace("+", "") + (oldFig(r, "ni") ? DD : "") + "<small>a loss, so there is no P/E ratio</small>", 1) : "") +
               fact("Forward P/E", r.fpe != null ? r.fpe.toFixed(1) + (oldFig(r, "fpe") ? DD : "") + (r.fpe > 100 ? "<small>forecast profit is small next to the value</small>" : "") : "", 1) +
@@ -1608,8 +1760,8 @@ function markSel(scroll){
 function route(){
   const h = location.hash.slice(1), r = BY[h];
   const wasOpen = !$("pane").hidden;
-  const ins = h === "insights", cm = h === "compare", off = ins || cm;
-  $("ins").hidden = !ins; $("cmp").hidden = !cm; $("hero").hidden = off; $("ctl").hidden = off; $("tbl").hidden = off;
+  const ins = h === "insights", cm = h === "compare", ct = h === "cutline", off = ins || cm || ct;
+  $("ins").hidden = !ins; $("cmp").hidden = !cm; $("cut").hidden = !ct; $("hero").hidden = off; $("ctl").hidden = off; $("tbl").hidden = off;
   $("tip").hidden = true; $("notes").hidden = cm; closeCal(); $("daybar").hidden = state.day === null || cm;
   if (cm){
     state.sel = null; $("pane").hidden = true; $("main").classList.remove("open");
@@ -1621,6 +1773,12 @@ function route(){
     state.sel = null; $("pane").hidden = true; $("main").classList.remove("open");
     if (!inited) setView("companies");
     tabs("insights"); renderInsights(); $("list").scrollTop = 0;
+    return;
+  }
+  if (ct){
+    state.sel = null; $("pane").hidden = true; $("main").classList.remove("open");
+    if (!inited) setView("companies");
+    tabs("cutline"); renderCut(); $("list").scrollTop = 0;
     return;
   }
   if (r){
@@ -1670,7 +1828,7 @@ function start(saved){
   $("q").addEventListener("input", e => {
     state.q = e.target.value;
     refresh();
-    if (!$("ins").hidden || !$("cmp").hidden) location.hash = state.view;
+    if (!$("ins").hidden || !$("cmp").hidden || !$("cut").hidden) location.hash = state.view;
   });
   $("q").addEventListener("keydown", e => {
     if (e.key !== "Enter") return;
@@ -1695,6 +1853,11 @@ function start(saved){
     if (j){ const el = document.getElementById(j.dataset.jump) || document.querySelector('#ins [data-j="' + j.dataset.jump + '"]') || $("ins-agg"); if (el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth", block:"start"}); return; }
     const b = e.target.closest("button[data-p]"); if (!b) return;
     state.period = b.dataset.p; filtersUI(); renderHero(); renderTable(); renderInsights();
+  });
+  $("cut").addEventListener("click", e => {
+    if (e.target.id !== "log-csv") return;
+    const text = logCsv(), b = e.target, fallback = () => { $("logbox").hidden = false; $("logtext").value = text.join("\n"); $("logtext").focus(); $("logtext").select(); };
+    try { navigator.clipboard.writeText(text.join("\n")).then(() => { b.textContent = "Copied " + (text.length - 1) + " rows"; setTimeout(() => { b.textContent = "Copy as CSV"; }, 2200); }, fallback); } catch (x) { fallback(); }
   });
   $("h-more").addEventListener("click", () => { state.aggOpen = !state.aggOpen; renderAgg(); });
   $("clear").addEventListener("click", () => { state.q = ""; state.country = ""; state.sector = ""; state.kind = ""; state.starOnly = false; filtersUI(); refresh(); });

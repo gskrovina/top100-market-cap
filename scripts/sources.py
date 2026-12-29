@@ -105,11 +105,12 @@ def yahoo_chart(sym, host="query1", days=400):
         closes = res["indicators"]["quote"][0]["close"]
         pairs = [(dt.datetime.fromtimestamp(t, tz).date(), c) for t, c in zip(ts, closes)]
         # Outside market hours Yahoo often leaves the latest session out of a long daily
-        # range and reports it only in meta. Add it back from there.
+        # range, or sends its bar without a close, and reports it only in meta. Add it back
+        # from there.
         meta = res["meta"]
         if meta.get("regularMarketTime") and meta.get("regularMarketPrice"):
             md = dt.datetime.fromtimestamp(meta["regularMarketTime"], tz).date()
-            if not pairs or md > max(d for d, _ in pairs):
+            if md > max((d for d, c in pairs if c), default=dt.date.min):
                 pairs.append((md, meta["regularMarketPrice"]))
         return _clean(pairs)[-days:]
     except Exception:

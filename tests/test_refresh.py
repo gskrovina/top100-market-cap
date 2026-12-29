@@ -137,7 +137,13 @@ def test_yahoo_meta_adds_missing_latest_session(monkeypatch):
     monkeypatch.setattr(S, "_get", lambda url, **k: _j.dumps(body))
     ser = S.yahoo_chart("AAPL")
     assert ser[-1] == (dt.date(2026, 12, 17), 110.0)
-
+    # The same when the bar of that session is there without a close.
+    res = body["chart"]["result"][0]
+    res["timestamp"].append(tz_ts(2026, 12, 17)); res["indicators"]["quote"][0]["close"].append(None)
+    assert S.yahoo_chart("AAPL") == ser
+    # A bar with a close stays as it is.
+    res["indicators"]["quote"][0]["close"][-1] = 109.5
+    assert S.yahoo_chart("AAPL")[-1] == (dt.date(2026, 12, 17), 109.5)
 
 
 def test_intraday_uses_live_bar_and_keeps_saved_closes(tmp_path):
@@ -656,3 +662,55 @@ def test_followed_list_and_facts_are_complete():
     bars = {r["t"]: dict(r["h"]) for r in have if r["t"] in F["bars"]}
     for t, years in F["bars"].items():
         assert all(int(y) in bars[t] and int(y) < 2025 and 50 < v < 2000 for y, v in years.items()), t
+
+
+def test_log_of_entries_and_exits():
+    import cutline as CUT
+    days = [dt.date(2026, 12, d) for d in (1, 2, 3)]
+    caps = {days[0]: dict(A=9e9, B=8e9, C=7e9), days[1]: dict(A=9e9, B=6e9, C=7e9), days[2]: dict(A=5e9, B=6e9, C=7e9)}
+    rank = lambda d: sorted(caps[d].items(), key=lambda x: -x[1])
+    L = CUT.update({}, days[:1], rank, 2)
+    assert L == {"live": "2026-12-01", "first": ["A", "B"], "days": [["2026-12-01", "B", 8.0, [], []]]}
+    # The next run comes two closes later and fills both.
+    L = CUT.update(L, days, rank, 2)
+    assert L["days"][1:] == [["2026-12-02", "C", 7.0, [["C", 2, 7.0]], [["B", 3, 6.0]]],
+                             ["2026-12-03", "B", 6.0, [["B", 2, 6.0]], [["A", 3, 5.0]]]]
+    assert CUT.members(L) == {"B", "C"} and L["live"] == "2026-12-01"
+    names = {"A": "Ay", "C": "Cee"}
+    assert CUT.words(L, names, {}) == ["2026-12-02: in Cee (#2, $7.0 B), out B (#3, $6.0 B)", "2026-12-03: in B (#2, $6.0 B), out Ay (#3, $5.0 B)"]
+    # A price that came late changes the latest row. The row before it is worked out once more too.
+    old, caps[days[2]]["A"] = L, 6.5e9
+    L = CUT.update(L, days, rank, 2)
+    assert L["days"] == old["days"][:2] + [["2026-12-03", "A", 6.5, [], []]] and CUT.members(L) == {"A", "C"}
+    assert CUT.words(L, names, old) == ["2026-12-03: no change (corrected)"]
+    # At the next close the older rows stay as they are, although a count was corrected.
+    old, caps[days[1]]["B"] = L, 99e9
+    days, caps[dt.date(2026, 12, 4)] = days + [dt.date(2026, 12, 4)], dict(A=5e9, B=6e9, C=7e9)
+    L = CUT.update(L, days, rank, 2)
+    assert L["days"] == old["days"] + [["2026-12-04", "B", 6.0, [["B", 2, 6.0]], [["A", 3, 5.0]]]]
+    assert CUT.words(L, names, old) == ["2026-12-04: in B (#2, $6.0 B), out Ay (#3, $5.0 B)"]
+    assert CUT.words(L, names, L) == CUT.words(L, names, old)   # the latest close is always in the report
+    # A log that was worked out later has no day of its own until the next new close.
+    seed = CUT.update({**L, "live": None}, days, rank, 2)
+    assert seed["live"] is None
+    days, caps[dt.date(2026, 12, 7)] = days + [dt.date(2026, 12, 7)], caps[days[-1]]
+    assert CUT.update(seed, days, rank, 2)["live"] == "2026-12-07"
+
+
+def test_close_run_writes_the_log(tmp_path):
+    px = {"AAPL": flat(100), "MSFT": flat(90, 80), "NVDA": flat(85)}
+    d = world(tmp_path, dict.fromkeys(px, 1000), px)
+    noon = dt.datetime(2026, 12, 22, 17, tzinfo=dt.timezone.utc)
+    page = lambda: open(d / "site" / "index.html").read()
+    go(d, px, now=noon, size=2, flags=("--intraday",))
+    assert not (d / "log.json").exists() and '"log":null' in page()
+    rows, cov, rep = go(d, px, size=2)
+    L = json.load(open(d / "log.json"))
+    weekdays = [x for x in (dt.date(2026, 11, 30) + dt.timedelta(days=i) for i in range(23)) if x.weekday() < 5]
+    assert L["live"] == "2026-12-22" and L["first"] == ["AAPL", "MSFT"] and [x[0] for x in L["days"]] == [x.isoformat() for x in weekdays]
+    assert L["days"][-2:] == [["2026-12-21", "MSFT", 90.0, [], []], ["2026-12-22", "NVDA", 85.0, [["NVDA", 2, 85.0]], [["MSFT", 3, 80.0]]]]
+    assert "2026-12-22: in NVIDIA (#2, $85.0 B), out Microsoft (#3, $80.0 B)" in rep
+    assert '"log":' + json.dumps(L, separators=(",", ":")) in page()
+    before = open(d / "log.json").read()
+    go(d, px, size=2)   # a backup run for the same close
+    assert open(d / "log.json").read() == before
