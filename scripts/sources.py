@@ -93,8 +93,13 @@ def _clean(pairs):
     return sorted(seen.items())
 
 
-def yahoo_chart(sym, host="query1", days=400):
-    url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{sym}?range=2y&interval=1d&includePrePost=false"
+# Dividends that came along with the closes: {symbol: [(ex-dividend day, amount for one share), ...]}.
+# An empty list stands for a name that paid none, and a missing symbol for one that nobody answered for.
+DIVIDENDS = {}
+
+
+def yahoo_chart(sym, host="query1", days=520):
+    url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{sym}?range=2y&interval=1d&includePrePost=false&events=div"
     body = _get(url)
     if not body:
         return []
@@ -112,17 +117,21 @@ def yahoo_chart(sym, host="query1", days=400):
             md = dt.datetime.fromtimestamp(meta["regularMarketTime"], tz).date()
             if md > max((d for d, c in pairs if c), default=dt.date.min):
                 pairs.append((md, meta["regularMarketPrice"]))
+        paid = ((res.get("events") or {}).get("dividends") or {}).values()
+        DIVIDENDS[sym] = sorted((dt.datetime.fromtimestamp(x["date"], tz).date(), float(x["amount"])) for x in paid)
         return _clean(pairs)[-days:]
     except Exception:
         return []
 
 
-def yfinance_hist(sym, days=400):
+def yfinance_hist(sym, days=520):
     try:
         import yfinance as yf
         h = yf.Ticker(sym).history(period="2y", interval="1d", auto_adjust=False)
         if h is None or h.empty:
             return []
+        if "Dividends" in h:
+            DIVIDENDS[sym] = [(i.date(), float(v)) for i, v in h["Dividends"].items() if v]
         return _clean([(i.date(), v) for i, v in h["Close"].items()])[-days:]
     except Exception:
         return []

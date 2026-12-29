@@ -2,12 +2,13 @@
 """Rebuild the Top 100 page and the widget feed from daily closes.
 
 Usage: python scripts/refresh.py DIR [--intraday]
-  DIR holds data.json, history.json, shares.json, facts.json, watch.json and template.html. The
-  script rewrites data.json, history.json (every daily close, see history.py), shares.json
-  (share counts, see shares.py) and log.json (entries and exits, see cutline.py). It writes
-  DIR/site/index.html, DIR/site/widget-data.json, DIR/site/unlocks.ics (the calendar feed, see
-  unlocks.py), DIR/site/report.txt and DIR/site/coverage.json.
-  People edit facts.json and watch.json, and the script only reads them (see worth.py).
+  DIR holds data.json, history.json, shares.json, facts.json, watch.json, results.json,
+  profiles.json and template.html. The script rewrites data.json, history.json (every daily close,
+  see history.py), shares.json (share counts, see shares.py) and log.json (entries and exits, see
+  cutline.py). It writes DIR/site/index.html, DIR/site/widget-data.json, DIR/site/unlocks.ics (the
+  calendar feed, see unlocks.py), DIR/site/report.txt and DIR/site/coverage.json.
+  People edit facts.json and watch.json (see worth.py), results.json (sales and profit, see
+  results.py) and profiles.json (see profiles.py), and the script only reads them.
 
 Rules:
 - Each name is read one at a time from a chain of sources (see sources.py): Yahoo
@@ -24,6 +25,8 @@ Rules:
   does an exchange rate that moves more than 3%. A jump that lasts for a second session is used
   without one, because some markets have no second source.
 - A name with no fresh close keeps its older values and date, and the page names it.
+- Sales and profit come from the companies' own reports. P/E, yield and beta are worked out again in
+  every run from those reports, the closes and the dividends that come with the closes (see ratios.py).
 - --intraday builds the page from live prices during market hours. It reads the saved
   closes but never writes data.json or history.json, so the evening close run stays the record.
 """
@@ -33,6 +36,9 @@ from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cutline as CUT
 import history as HIST
+import profiles as PROFILES
+import ratios as RATIOS
+import results as RESULTS
 import shares as SHARES
 import sources as S
 import unlocks as UNLOCKS
@@ -56,6 +62,7 @@ GAP_DAYS = 10
 MIN_UPDATED = 0.5
 COVERAGE_TARGET = 95
 SIZE = 100
+MARKET = "VOO"   # the S&P 500 fund that beta is measured against
 LIST_READ = "2026-12-11"   # the close behind the totals for all listed companies in data.json
 
 
@@ -187,14 +194,6 @@ def value_all(rows, C, F, closes, H, fx, log):
             r["v"] = round(m / 1e6 / (c["now"][1] / c.get("r", 1)), 6)   # an average share, in units of the main listing
 
 
-def rescale(r, k):
-    """Ratios with a price in them follow the price. P/E is value over net income where both are known."""
-    for x in ("pe", "fpe", "pe2"):
-        if isinstance(r.get(x), (int, float)): r[x] = round(r[x] * k, 2)
-    if isinstance(r.get("dy"), (int, float)): r["dy"] = round(r["dy"] / k, 2)
-    if r.get("pe") and r.get("ni", 0) > 0: r["pe"] = round(r["m"] / r["ni"], 2)
-
-
 def set_years(rows, snap, closes, past, F, log):
     """The change since the end of last year, and one bar per year. The last bar is the latest value."""
     end = dt.date(snap.year - 1, 12, 31)
@@ -225,24 +224,26 @@ def main(sources=None, now=None):
     now = now or dt.datetime.now(dt.timezone.utc)
     srcs = S.SOURCES if sources is None else sources
     S.LIVE = INTRADAY
+    S.DIVIDENDS.clear()
     if INTRADAY and sources is None:
         # live prices come from Yahoo only; the other sources publish closes
         srcs = [x for x in srcs if FAMILY[x[0]] == "yahoo"]
     log, done, used, kept, closes = [], [], Counter(), [], {}
     shares_path, hist_path = os.path.join(DIR, "shares.json"), os.path.join(DIR, "history.json")
     C, H, F = SHARES.load(shares_path), HIST.load(hist_path), WORTH.load(os.path.join(DIR, "facts.json"))
+    B = RESULTS.load(os.path.join(DIR, "results.json"))
     members = [r["t"] for r in top(D["rows"])]
     new = WORTH.join(D, C, os.path.join(DIR, "watch.json"))
     if new:
         log.append(f"followed from now on: {len(new)} companies")
     WORTH.fix(D["rows"], F)
+    log += PROFILES.put(D, PROFILES.load(os.path.join(DIR, "profiles.json")))
     syms = {r["t"]: SYM.get(r["t"], r["t"]) for r in D["rows"]}
     start = dt.date.fromisoformat(H["start"])
     for c in S.PEGGED:
         H["fx"].pop(c, None)
     fx = {c: read_rate(c, HIST.decode(H["fx"].get(c, ""), start), srcs, now, log)
-          for c in sorted({cur_of(t) for t in list(syms) + WORTH.others(F)} - {"USD"})}
-    base_v = {r["t"]: r.get("v") or r["p"] for r in D["rows"]}
+          for c in sorted({cur_of(t) for t in list(syms) + WORTH.others(F)} | RESULTS.currencies(B) - {"USD"})}
 
     for r in D["rows"]:
         t = r["t"]; sym = syms[t]
@@ -275,9 +276,8 @@ def main(sources=None, now=None):
             elif t in C:
                 C[t]["sp"] = [last_day.isoformat(), round(1 / k, 6)]
             stored = {d: v * k for d, v in stored.items()}
-            for x in ("pl", "p", "v"):
+            for x in ("pl", "p", "v", "dv"):
                 if r.get(x): r[x] *= k
-            base_v[t] *= k
         ser, gaps = fill_gaps(ser, stored)
         if gaps:
             log.append(f"gap filled: {t} ({name} had no close for " + ", ".join(map(str, gaps)) + ")")
@@ -335,15 +335,12 @@ def main(sources=None, now=None):
             ref = at_or_before(ser, last_day - dt.timedelta(days=n))
             r[k] = round((close / ref[1] - 1) * 100, 2) if ref else None
         yr = [v for d, v in ser if d > last_day - dt.timedelta(days=365)]
-        if r["k"] == "co" or r.get("rhi"):
+        if r["k"] in ("co", "etf") or r.get("rhi"):
             lo, hi = min(yr) * scale, max(yr) * scale
             r["rlo"], r["rhi"], r["rnow"] = round(lo, 2), round(hi, 2), round(close * scale, 2)
             r["rng"] = f"{lo:.2f} to {hi:.2f}"
             r["rp"] = round((close * scale - lo) / (hi - lo) * 100, 1) if hi > lo else 50.0
             r["off"] = round((close * scale / hi - 1) * 100, 1)
-        gap = (last_day - held).days if held else 0
-        for k in ("vg", "pg"):
-            if isinstance(r.get(k), (int, float)): r[k] = r[k] + gap
         r["pd"] = last_day.isoformat()
         r["d30ref"] = None
         closes[t] = ser
@@ -367,8 +364,6 @@ def main(sources=None, now=None):
             continue
         closes[sym] = ser
     value_all(D["rows"], C, F, closes, H, fx, log)
-    for r in D["rows"]:
-        rescale(r, (r.get("v") or r["p"]) / base_v[r["t"]])
     D["rows"].sort(key=lambda r: -r["m"])
     shown = {r["t"] for r in top(D["rows"])} | {r["t"] for r in D["rows"] if r["k"] != "co"}
     # The snapshot is the US close most rows sit on; a late run that also sees Asia's
@@ -389,9 +384,8 @@ def main(sources=None, now=None):
         r["d1"] = None
     stale = [r for r in stale if r["t"] in shown]
     missed = [r for r in D["rows"] if r["t"] in shown and r["t"] not in done and r not in stale]
-    for r in D["rows"]:
-        if r.get("ed"):
-            r["edn"] = int(dt.datetime.strptime(r["ed"], "%b %d, %Y").date() > snap)
+    RATIOS.put(D["rows"], closes, S.DIVIDENDS, MARKET, snap)
+    log += RESULTS.put(D["rows"], B, {c: at_or_before(ser, snap)[1] for c, ser in fx.items() if at_or_before(ser, snap)}, snap)
     d30ref = snap - dt.timedelta(days=30)
     D.setdefault("meta", {}).update({"snap": snap.isoformat(), "read": now.date().isoformat(), "d30ref": d30ref.isoformat(),
                                      "source": "Yahoo Finance, with Nasdaq and CoinGecko as fallbacks"})
@@ -491,6 +485,12 @@ def main(sources=None, now=None):
     if os.environ.get("GITHUB_ACTIONS"):
         # The run page of the workflow shows this without opening the log.
         print("::notice title=Refresh report::" + "%0A".join(x.replace("%", "%25") for x in rep))
+        if os.environ.get("GITHUB_EVENT_NAME") == "push":
+            # A branch has no page to look at, so its dry run also lists what was worked out from the closes and the dividends.
+            fig = [f"{r['t']} P/E {r.get('pe')}, yield {r.get('dy')} ({r.get('dv')} a share, last {r.get('xd')}), beta {r.get('beta')}"
+                   for r in D["rows"] if r["k"] in ("co", "etf")]
+            for i in range(0, len(fig), 40):
+                print(f"::notice title=Figures from {i + 1}::" + "%0A".join(fig[i:i + 40]))
 
 
 if __name__ == "__main__":
