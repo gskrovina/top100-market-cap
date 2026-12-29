@@ -32,7 +32,7 @@ Market cap is the share count times the close times the exchange rate. Every run
 
 ## Which companies are followed
 
-The page shows the 100 largest of the companies in `data/data.json`, so a company enters or leaves the list by itself. The run report names the ones that did, and it gives the value at rank 100. To follow one more company, add its row and its share count to `data/watch.json`, its reports to `data/results.json` and its profile to `data/profiles.json`. The next close run copies the row and the count into `data/data.json` and `data/shares.json`, and from then on it reads the company like any other.
+The page shows the 100 largest of the companies in `data/data.json`, so a company enters or leaves the list by itself. The run report names the ones that did, and it gives the value at rank 100. To follow one more company, add its row and its share count to `data/watch.json`, its reports to `data/results.json` and its profile to `data/profiles.json`. A US company also gets a line in `data/sec.json`. The next close run copies the row and the count into `data/data.json` and `data/shares.json`, and from then on it reads the company like any other.
 
 ## Sales, profit and the ratios
 
@@ -45,6 +45,36 @@ To enter a new report, add its rows to the company's `p` list and its link to `u
 `data/profiles.json` holds the head office, the chief executive and the number of employees, each with the page it was read from. The sector and the industry in it are labels of this site. It also holds the facts and the largest holdings of the 7 ETFs.
 
 People edit both files and bot commits never touch them. Do not add data from a site whose terms forbid automated reading or reuse.
+
+## New reports from the SEC
+
+The SEC publishes the figures of each US report as data. The close run looks there for newer reports of the 83 companies in `data/sec.json` (see `scripts/filings.py`). It asks for a company from the 94th day after the end of its last report. It takes the same rows that a person would enter and stores them in `data/filings.json`. The run report lists every report that came in this way.
+
+A report has to pass some checks before it goes in. The lines must hold the figures of the last report, and the quarters must add up. Net income has to agree with the earnings per share. A large jump in sales or in a margin stops a report, and so does a restatement of last year's months. We played back the 1,134 reports that these companies filed between July 2023 and December 2026. The checks took 1,099 of them. When a report fails, the older figures stay on the page and the run report names the company and the reason.
+
+The newer report of the two files counts. If both have the same last day, `data/results.json` wins, so enter a report there to correct a wrong reading. A sentence for `why` goes there too, also for a report that the job has read.
+
+`python scripts/filings.py data MU` prints the newest report that the SEC has for a company, with the result of the checks. It writes nothing.
+
+The job calls itself `company-figures-reader/1.0`. The SEC asks programs to name a contact, and it answers this name without one today. If it stops doing so, add a repository secret with the name `SEC_CONTACT` that holds an email address. The job sends it to the SEC with each request and prints it nowhere.
+
+## The weekly check
+
+The other 61 companies need a person. Most of them report outside the United States, and the SEC's data on Citigroup and NextEra Energy comes months late. `python scripts/todo.py data` prints the work:
+
+- reports that are out, with the ones that failed the checks above
+- companies whose next results day is not known yet
+- net incomes that need a sentence, which are losses and P/E ratios above 100 after a fall in profit
+- unlock days that were estimates and are now less than two weeks away
+
+Work through it in this order:
+
+1. Open each report on the company's own site or on the site of its regulator. Read the lines that `names` in `data/results.json` gives.
+2. Add the rows and the link as described under "Sales, profit and the ratios".
+3. Put the day of the next results into `next` when the company has announced it. Take out a day that has passed.
+4. Write the sentences for `why` from what the report says.
+5. Compare each estimated unlock day with the company's own report, then correct it in `data/shares.json`.
+6. Run `python -m pytest -q tests`, push a branch and read the figures of these companies in the run report.
 
 ## The cut line and its log
 

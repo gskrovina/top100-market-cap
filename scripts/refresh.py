@@ -2,13 +2,15 @@
 """Rebuild the Top 100 page and the widget feed from daily closes.
 
 Usage: python scripts/refresh.py DIR [--intraday]
-  DIR holds data.json, history.json, shares.json, facts.json, watch.json, results.json,
+  DIR holds data.json, history.json, shares.json, facts.json, watch.json, results.json, sec.json,
   profiles.json and template.html. The script rewrites data.json, history.json (every daily close,
-  see history.py), shares.json (share counts, see shares.py) and log.json (entries and exits, see
-  cutline.py). It writes DIR/site/index.html, DIR/site/widget-data.json, DIR/site/unlocks.ics (the
-  calendar feed, see unlocks.py), DIR/site/report.txt and DIR/site/coverage.json.
+  see history.py), shares.json (share counts, see shares.py), filings.json (new reports from the SEC,
+  see filings.py) and log.json (entries and exits, see cutline.py). It writes DIR/site/index.html,
+  DIR/site/widget-data.json, DIR/site/unlocks.ics (the calendar feed, see unlocks.py),
+  DIR/site/report.txt and DIR/site/coverage.json.
   People edit facts.json and watch.json (see worth.py), results.json (sales and profit, see
-  results.py) and profiles.json (see profiles.py), and the script only reads them.
+  results.py), sec.json (see filings.py) and profiles.json (see profiles.py), and the script only
+  reads them.
 
 Rules:
 - Each name is read one at a time from a chain of sources (see sources.py): Yahoo
@@ -25,8 +27,9 @@ Rules:
   does an exchange rate that moves more than 3%. A jump that lasts for a second session is used
   without one, because some markets have no second source.
 - A name with no fresh close keeps its older values and date, and the page names it.
-- Sales and profit come from the companies' own reports. P/E, yield and beta are worked out again in
-  every run from those reports, the closes and the dividends that come with the closes (see ratios.py).
+- Sales and profit come from the companies' own reports. People enter them, and a close run adds the
+  new reports of most US companies by itself (see filings.py). P/E, yield and beta are worked out again
+  in every run from those reports, the closes and the dividends that come with the closes (see ratios.py).
 - --intraday builds the page from live prices during market hours. It reads the saved
   closes but never writes data.json or history.json, so the evening close run stays the record.
 """
@@ -35,6 +38,7 @@ from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cutline as CUT
+import filings as FILINGS
 import history as HIST
 import profiles as PROFILES
 import ratios as RATIOS
@@ -231,7 +235,11 @@ def main(sources=None, now=None):
     log, done, used, kept, closes = [], [], Counter(), [], {}
     shares_path, hist_path = os.path.join(DIR, "shares.json"), os.path.join(DIR, "history.json")
     C, H, F = SHARES.load(shares_path), HIST.load(hist_path), WORTH.load(os.path.join(DIR, "facts.json"))
-    B = RESULTS.load(os.path.join(DIR, "results.json"))
+    B, filed_path = RESULTS.load(os.path.join(DIR, "results.json")), os.path.join(DIR, "filings.json")
+    filed = FILINGS.load(filed_path)
+    if not INTRADAY and sources is None:
+        log += FILINGS.refresh(filed, B, FILINGS.load(os.path.join(DIR, "sec.json")), {r["t"]: r["n"] for r in D["rows"]}, now.astimezone(ET).date())
+    B = FILINGS.merge(B, filed)
     members = [r["t"] for r in top(D["rows"])]
     new = WORTH.join(D, C, os.path.join(DIR, "watch.json"))
     if new:
@@ -406,6 +414,7 @@ def main(sources=None, now=None):
         HIST.update(H, closes, {c: ser for c, ser in fx.items() if ser and c not in S.PEGGED})
         HIST.save(H, hist_path)
         SHARES.save(C, shares_path)
+        FILINGS.save(filed, filed_path)
     else:
         # A name followed since today has no stored closes yet. This page takes them from the series just read.
         HIST.update(H, {t: ser for t, ser in closes.items() if not H["px"].get(t)},
