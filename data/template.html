@@ -64,6 +64,7 @@ kbd{font:500 11px/1 var(--num);border:1px solid var(--line);border-radius:4px;pa
 .daybtn .sh{display:none}
 @media (max-width:1560px){.daybtn .old{display:none}}
 @media (min-width:701px) and (max-width:1400px){.search{flex:1 1 170px;max-width:330px}}
+@media (min-width:701px) and (max-width:1560px){.top nav.seg a{padding:6px 9px}}
 .daybtn.past{background:var(--mark);color:var(--on-mark);border-color:var(--ink)}
 .daybtn.past svg{color:inherit}
 .stamp .ib:disabled{color:var(--line);cursor:default;background:none;border-color:var(--line)}
@@ -93,6 +94,7 @@ kbd{font:500 11px/1 var(--num);border:1px solid var(--line);border-radius:4px;pa
     <a href="#companies" id="tab-companies" aria-current="page">Companies</a>
     <a href="#assets" id="tab-assets">Assets</a>
     <a href="#cutline" id="tab-cutline">Cut line</a>
+    <a href="#unlocks" id="tab-unlocks">Unlocks</a>
     <a href="#insights" id="tab-insights">Insights</a>
     <a href="#compare" id="tab-compare">Compare<b id="cmp-n"></b></a>
   </nav>
@@ -124,7 +126,7 @@ kbd{font:500 11px/1 var(--num);border:1px solid var(--line);border-radius:4px;pa
 
 <style>
 .hero{display:flex;flex-direction:column;gap:12px;container-type:inline-size}
-.lede{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0}
+.lede{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 14px;margin:0}
 .lede b{font:800 clamp(40px,6.4vw,68px)/.95 var(--display);letter-spacing:-.035em}
 .lede span{font-size:16px;line-height:1.3;color:var(--muted);max-width:26ch;text-wrap:balance}
 .lede a{white-space:nowrap;color:var(--ink);text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:3px}
@@ -223,8 +225,8 @@ small.mv.up{color:var(--up)} small.mv.down{color:var(--down)}
 .cmpt th.l{width:168px}
 @media (max-width:640px){.cmpt th.l{width:124px}.cmpt td.l{white-space:normal}}
 .hctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
-@media (max-width:700px){.top{gap:8px 10px;padding:9px 14px}.brand{order:0}.stamp{order:1}#theme{order:1}.top nav.seg{order:2;flex:1 1 100%}.top nav.seg a{flex:1;text-align:center;padding:7px 4px}.top .search{order:3}.hctl{margin-left:0}}
-@media (max-width:350px){.top nav.seg a{font-size:12px;padding:7px 1px}}
+@media (max-width:700px){.top{gap:8px 10px;padding:9px 14px}.brand{order:0}.stamp{order:1}#theme{order:1}.top nav.seg{order:2;flex:1 1 100%}.top nav.seg{gap:1px}.top nav.seg a{flex:1 1 auto;text-align:center;padding:7px 2px;font-size:clamp(10.5px,3.1vw,13px)}.top nav.seg a b{min-width:14px;margin-left:3px;padding:0 3px;font-size:9.5px}.top .search{order:3}.hctl{margin-left:0}}
+@media (max-width:340px){.top nav.seg a b{display:none}}
 .cmpt th{position:static;padding:8px 10px;text-align:right;vertical-align:bottom;font:600 13px/1.25 var(--body);color:var(--ink);background:none;white-space:normal;min-width:104px}
 .cmpt th i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}
 .cmpt th a{text-decoration:none}
@@ -342,6 +344,7 @@ td.c-star,th.c-star{width:1%;padding-right:0}
 .star[aria-pressed="true"]{color:var(--ink);opacity:1}
 .star:focus-visible{outline:2px solid var(--ink);border-radius:4px}
 td.c-rank{color:var(--muted);width:1%}
+.rkp{display:none;font:400 12px/1 var(--num);color:var(--muted);text-align:center}
 td.c-name{font-family:var(--body);white-space:normal;min-width:190px}
 .nmw{display:flex;align-items:center;gap:10px}
 .av{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:800 14px/1 var(--display);background:hsl(var(--h) var(--av-s) var(--av-l));color:var(--ink)}
@@ -367,13 +370,13 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 @container (max-width:590px){.c-d7{display:none}}
 @container (max-width:690px){.tbl[data-p="d30"] .c-d30{display:table-cell}.tbl[data-p="d30"] .c-d7{display:none}}
 @container (max-width:590px){.tbl[data-p="d7"] .c-d1,.tbl[data-p="d30"] .c-d1{display:none}.tbl[data-p="d7"] .c-d7{display:table-cell}}
-@container (max-width:470px){.c-rank{display:none}td.c-name{min-width:0}.tbl .av{display:none}.tbl td{padding:9px 6px}.tbl th button{padding:11px 6px}.tbl .chg{min-width:0}}
+@container (max-width:470px){.c-rank{display:none}.rkp{display:block}td.c-name{min-width:0}.tbl .av{display:none}.tbl td{padding:9px 6px}.tbl th button{padding:11px 6px}.tbl .chg{min-width:0}}
 </style>
 <section class="tbl" id="tbl">
   <table>
     <thead>
       <tr>
-        <th class="c-star"><span></span></th>
+        <th class="c-star"><span class="rkp">#</span></th>
         <th class="c-rank" data-s="rank" aria-sort="ascending"><button type="button">#</button></th>
         <th class="c-name l" data-s="n"><button type="button">Name</button></th>
         <th class="c-cap" data-s="m"><button type="button">Market cap</button></th>
@@ -460,14 +463,61 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 .cutrow a{font-weight:600;text-decoration-color:var(--ink);text-underline-offset:3px}
 .near td.l small{white-space:nowrap}
 @container (max-width:560px){.near .hn,.log .hn{display:none}.near .vn{display:block!important}.near td.go{min-width:0;width:44%}.near td.go small.vn{margin:0}}
+/* Unlocks. The fills are darker than the line colors of Compare in the dark theme, because a bar is a larger area. */
+:root{--u1:#2563eb;--u2:#d97706;--u3:#7c3aed;--u4:#8a8f84}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--u1:#5b8df5;--u2:#d28a12;--u3:#9b7bef;--u4:#8a9085}}
+:root[data-theme="dark"]{--u1:#5b8df5;--u2:#d28a12;--u3:#9b7bef;--u4:#8a9085}
+.ulg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--muted);margin:0 0 4px}
+.ulg i,.evt .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.uch{position:relative;height:214px;margin-left:44px;margin-top:24px}
+.uch>i{position:absolute;left:0;right:0;height:1px;background:var(--line)}
+.uch>i span{position:absolute;right:calc(100% + 7px);top:-7px;font:400 11px/14px var(--num);font-style:normal;color:var(--muted);white-space:nowrap}
+.uch>div{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+.um{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column-reverse;align-items:center;border-radius:6px 6px 0 0}
+.um:hover{background:color-mix(in srgb,var(--mark) 26%,transparent)}
+.um:focus-visible{outline:2px solid var(--ink)}
+.um u{display:block;width:62%;max-width:24px;flex:none;border-top:2px solid var(--surface);background-clip:padding-box}
+.um u:last-of-type{border-radius:6px 6px 0 0}
+.um b{font:500 11px/1 var(--num);white-space:nowrap;margin-bottom:4px}
+.um em{position:absolute;top:calc(100% + 7px);font:400 11px/1 var(--num);font-style:normal;color:var(--muted);text-align:center}
+.um em small{display:block;margin-top:4px;font-size:1em}
+.uch+p{margin-top:44px!important}
+.mt{display:block;height:10px;border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--ink) 9%,var(--surface));overflow:hidden}
+.mt i{display:block;height:100%;border-radius:0 4px 4px 0}
+.evt td.mtc{width:34%;vertical-align:middle}
+.evt td{vertical-align:top}
+.evt td.l a{font-weight:600}
+.evt td.l small{font-size:12px;line-height:1.4;white-space:normal;max-width:78ch}
+.evt td.l small a{font-weight:400}
+.evt td.w{white-space:nowrap;width:1%;padding-right:16px;font:500 13px/1.4 var(--num)}
+.evt .evk{display:inline-block;font:400 11px/16px var(--body);padding:0 6px;margin-left:5px;border-radius:99px;border:1px solid var(--line);color:var(--muted);vertical-align:1px}
+.evt tr.mo td{font:600 13px/1.2 var(--body);padding-top:20px;border-bottom:1px solid var(--ink)}
+.evt tr.mo td+td{font-family:var(--num)}
+.evt tbody:first-of-type tr.mo:first-child td{padding-top:10px}
+.evt details summary{cursor:pointer;font-size:12.5px;font-weight:600;min-height:28px;padding-top:10px}
+.evt tr.fl td{animation:fl 1.6s ease-out}
+@keyframes fl{from{background:color-mix(in srgb,var(--mark) 70%,var(--surface))}}
+.feed .chips{margin:12px 0 0}
+.feed .chip{padding:9px 13px}
+.feed a.chip{text-decoration:none;color:var(--on-mark);background:var(--mark);border-color:var(--ink)}
+.feed ol{margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.5;color:var(--muted)}
+.feed input{width:100%;margin-top:10px;font:400 12.5px/1.4 var(--num);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.sums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;margin:2px 0 0}
+.sums div{border-top:2px solid var(--ink);padding-top:8px;font-size:12px;line-height:1.35;color:var(--muted)}
+.sums b{display:block;white-space:nowrap;font:600 19px/1.25 var(--num);color:var(--ink);letter-spacing:-.02em}
+.evt td.dt{white-space:normal;min-width:104px}
+@container (max-width:740px){.aggc.evt .hn{display:none}.aggc.evt small.vn{display:block}.evt td.w{white-space:normal;padding-right:8px}.evt small.vn.mt{height:7px;margin:7px 8px 2px 0}}
+@container (max-width:560px){.evt td.w{font-size:12px}.uch{margin-left:40px}.um u{width:70%}.um em{font-size:10px}.um b.fst{display:none}}
+@container (max-width:340px){.um em span{display:none}.sums b{font-size:16px}}
 </style>
 <section class="ins" id="ins" hidden></section>
 <section class="ins" id="cut" hidden></section>
+<section class="ins" id="unl" hidden></section>
 <section class="ins" id="cmp" hidden></section>
 <section class="notes" id="notes">
   <h2>How to use this page</h2>
   <p>Select any row or map block to open its details beside the list. With details open, <kbd>&uarr;</kbd> and <kbd>&darr;</kbd> move through the list and <kbd>Esc</kbd> closes them. Press <kbd>/</kbd> to search by name, ticker, sector or country, and <kbd>Enter</kbd> to open the first match. Stars are saved in this browser only.</p>
-  <p>The Extra column menu swaps the last number column. Choosing a column also sorts the list by it. Copy as CSV copies the rows you see, with every column. The Cut line tab shows who is close to entering or leaving the top 100, and it logs every entry and exit. The Insights tab adds up the 100 companies. The Compare tab puts up to 6 columns side by side, and each column has its own date. A small arrow under a rank shows places gained or lost over the chosen period, among all the names followed here. A search also finds the followed names below rank 100.</p>
+  <p>The Extra column menu swaps the last number column. Choosing a column also sorts the list by it. Copy as CSV copies the rows you see, with every column. The Cut line tab shows who is close to entering or leaving the top 100, and it logs every entry and exit. The Unlocks tab puts lockup releases and share issues in date order, and a calendar app can follow them. The Insights tab adds up the 100 companies. The Compare tab puts up to 6 columns side by side, and each column has its own date. A small arrow under a rank shows places gained or lost over the chosen period, among all the names followed here. A search also finds the followed names below rank 100.</p>
   <p>Select the date at the top right to see the page at any earlier US close. In the calendar, the color of a day is the total change of the 100 companies on that day. In Compare, each column has its own calendar, so you can put a company next to its own past or next to another company on another date.</p>
   <p>This page is rebuilt every evening after the US market close from Yahoo Finance daily closes. Prices are the close on {{SNAPFULL}}, read on {{READ}}. Gold, silver, platinum and Bitcoin are the price when read.{{STALELIST}} <span id="n-missing"></span></p>
   <h2>Sources</h2>
@@ -478,6 +528,7 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
       <tr><td><a href="https://stockanalysis.com/">stockanalysis.com</a></td><td>Headquarters, chief executive, sector, industry, stock exchange and IPO date.<span id="src-val" hidden> The P/E ratio for <span id="src-nsa">most</span> names, with forward P/E, dividend yield and beta. Each page carries its own date. <span id="src-nold">Some</span> of the 100 pages are dated more than 7 days before the snapshot, and the oldest is <span id="src-maxage">many</span> days old. Ratios with a price in them were rescaled to the {{SNAPSHORT}} price, and figures from the older pages carry a &sect; mark.</span></td><td>Dec 12 to 25, 2026</td></tr>
       <tr id="src-cpe" hidden><td><a href="https://companiesmarketcap.com/apple/pe-ratio/">companiesmarketcap.com P/E pages</a></td><td>The P/E ratio over the last 12 months, one page per company. It is the P/E shown for <span id="src-ncmc">a few</span> names whose other page was older than an earnings report or could not be dated against one. It is also a second reading for the rest: <span id="src-xchk"></span></td><td>Dec 12 and 13, 2026</td></tr>
       <tr><td><a href="https://finance.yahoo.com/">Yahoo Finance</a></td><td>Daily closes and exchange rates, read after each close. They give the price, the market cap, the 1-day, 7-day, 30-day and year-to-date changes, and the 52-week range. Share counts, read once a week.</td><td>{{READ}}</td></tr>
+      <tr><td>Company filings and exchange notices</td><td>The share issues and lockup releases. Each row of the <a href="#unlocks">Unlocks</a> tab links to its own source.</td><td>Dec 23 to 27, 2026</td></tr>
       <tr><td><a href="https://www.coingecko.com/en/coins/bitcoin/historical_data">CoinGecko</a></td><td>Bitcoin daily closes.</td><td>Dec 12, 2026</td></tr>
       <tr><td><a href="https://companiesmarketcap.com/gold/marketcap/">companiesmarketcap.com metal pages</a></td><td>The stock of gold, silver and platinum that each market cap counts, and the body named as the source of each stock figure.</td><td>Dec 14, 2026</td></tr>
       <tr><td><a href="https://stockanalysis.com/etf/voo/">stockanalysis.com ETF pages</a></td><td>For the 7 ETFs: P/E ratio, dividend yield, beta, 52-week range, fund assets, expense ratio, number of holdings, index tracked and the largest holdings.</td><td>Dec 14, 2026</td></tr>
@@ -492,6 +543,9 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
     <div><dt>Market cap</dt><dd>Share count times the latest close, in US dollars. The page works it out again after every close. Some companies have two kinds of shares that trade at different prices, such as ICBC in Shanghai and in Hong Kong. Each kind then counts at its own price, and the company's details show the sum. Other sites often use one price for all the shares, so their figure for such a company can differ a lot. For the metals it is an estimate: all the metal above ground times the spot price.</dd></div>
     <div><dt>Cut line</dt><dd>The market cap of the company at rank 100. A company outside gets on the list when it passes that value. A company on the list drops out when it falls below the first one outside.</dd></div>
     <div><dt>Normal day</dt><dd>The average size of a company's daily price move over its last 60 closes, up or down. When a company's distance to the cut line is smaller than that, one ordinary day can carry it over.</dd></div>
+    <div><dt>Unlock</dt><dd>The day on which a lockup ends and early holders may sell. Those shares join the float, and the share count stays as it is. Its size is the most that can be sold from that day.</dd></div>
+    <div><dt>Issuance</dt><dd>New shares that a company sells or uses to pay for a purchase. The share count goes up, so each older share owns a smaller part of the company.</dd></div>
+    <div><dt>Float and all shares</dt><dd>The float is the part that trades freely. It leaves out shares in a lockup and large stakes that seldom change hands. All shares means the shares outstanding. For a company with events it is the fully diluted count, which adds options, stock units and other promised shares.</dd></div>
     <div><dt>Change today, 7 days, 30 days</dt><dd>Price change. The 7-day and 30-day figures compare the shown close with the last close on or before 7 and 30 calendar days earlier. Shares listed outside the US are measured in their own currency.</dd></div>
     <div><dt>Total change</dt><dd>The change in the combined value of a group. Large names count for more than small ones.</dd></div>
     <div><dt>Like for like</dt><dd>A comparison that keeps the same members on both sides and leaves out any name with no earlier price.</dd></div>
@@ -509,7 +563,9 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
     <li>The history chart in the details shows each name's own past value. It is not a record of past rankings.</li>
     <li>For shares listed outside the US, the changes leave out currency moves against the dollar.</li>
     <li>A market cap on an earlier date is that day's close times the share count on that day. Counts come from quarter-end reports. Between two reports the count moves in a straight line, and it steps on the day of a known share issue. Checked against recorded values at the end of 2025, the typical gap is about 1.5%.</li>
-    <li>The issuance and unlock lists come from company filings, exchange notices and lockup trackers, and each row links to its source. Percentages use the latest float and fully diluted counts. An unlock is the most that can be sold on that date, and the holders may keep the shares. New events are added by hand, so a recent one can be missing.</li>
+    <li>The issuance and unlock lists come from company filings, exchange notices and lockup trackers, and each row links to its source. New events are added by hand, so a recent one can be missing. In the details of a company, percentages use the latest float and fully diluted counts.</li>
+    <li>Many unlocks follow an earnings report, and their day is an estimate until the company sets the date of the report. When an estimated day has passed, the event stays on top of the Unlocks list until a source confirms it.</li>
+    <li>The value of a coming unlock uses the price on the page. The price on the day itself will be another one.</li>
     <li>Earlier dates rank the companies followed here. A company that fell far down before December 2026 is missing, and a company appears from its first day of trading. Valuation and business figures are shown for the latest close only.</li>
     <li>Revenue and EBIT cover different fiscal periods across companies.</li>
     <li id="lim-old" hidden>Figures marked &sect; come from source pages stored more than 7 days before the snapshot. Rescaling to the {{SNAPSHORT}} price corrects the price in a ratio. It does not correct earnings or dividends that changed after the page was stored.</li>
@@ -676,7 +732,7 @@ function rowAt(b, n){
 }
 const ROWSC = {};
 function rowsAt(n){ if (n === null) return LATEST.rows; if (!ROWSC[n]) ROWSC[n] = LATEST.rows.map(r => rowAt(r, n)).filter(Boolean).sort((a,b) => b.m - a.m); return ROWSC[n]; }
-const XL = {trend:"12-year trend", get ytd(){ return "Since end of " + (yearOn(state.day) - 1); }, c5:"Since end of " + Y5, c10:"Since end of " + Y10, off:"From 52-week high",
+const XL = {trend:"12-year trend", get ytd(){ return "Price since end of " + (yearOn(state.day) - 1); }, c5:"Market cap since end of " + Y5, c10:"Market cap since end of " + Y10, off:"From 52-week high",
   pe:"P/E ratio", fpe:"Forward P/E", ps:"Price to sales", dy:"Dividend yield", beta:"Beta",
   rg:"Revenue growth", ng:"Profit growth", om:"Operating margin", nm:"Net margin",
   rev:"Revenue", earn:"EBIT", emp:"Employees", cpe:"Value per employee"};
@@ -707,7 +763,7 @@ function csv(){
     ["close_date", r => r.pd], ["market_cap_usd", r => r.m], ["price_usd", r => r.p], ["change_1d_pct", r => r.d1], ["change_7d_pct", r => r.d7], ["change_30d_pct", r => r.d30], ["founded", r => r.yl || r.y],
     ["employees", r => r.emp], ["revenue_usd", r => r.rev], ["ebit_usd", r => r.earn], ["pe", r => r.pe], ["forward_pe", r => r.fpe], ["dividend_yield_pct", r => r.dy], ["beta", r => r.beta], ["price_to_sales", r => r.ps ? +r.ps.toFixed(2) : null],
     ["net_income_usd", r => r.ni], ["operating_margin_pct", r => r.om != null ? +r.om.toFixed(1) : null], ["net_margin_pct", r => r.nm != null ? +r.nm.toFixed(1) : null],
-    ["revenue_growth_pct", r => r.rg], ["net_income_growth_pct", r => r.ng], ["change_since_" + (yearOn(state.day) - 1) + "_pct", r => r.ytd], ["change_since_" + Y5 + "_pct", r => r.c5 != null ? +r.c5.toFixed(1) : null], ["change_since_" + Y10 + "_pct", r => r.c10 != null ? +r.c10.toFixed(1) : null],
+    ["revenue_growth_pct", r => r.rg], ["net_income_growth_pct", r => r.ng], ["change_since_" + (yearOn(state.day) - 1) + "_pct", r => r.ytd], ["market_cap_change_since_" + Y5 + "_pct", r => r.c5 != null ? +r.c5.toFixed(1) : null], ["market_cap_change_since_" + Y10 + "_pct", r => r.c10 != null ? +r.c10.toFixed(1) : null],
     ["week52_low_local", r => r.rlo], ["week52_high_local", r => r.rhi], ["pct_from_52w_high", r => r.off],
     ["earnings_report_date", r => r.ed], ["earnings_report_is_next", r => r.ed ? (r.edn ? "yes" : "no") : null], ["ex_dividend_date", r => r.xd], ["pe_other_source", r => r.pe2],
     ["pe_source", r => r.pes === "cmc" ? "companiesmarketcap.com" : r.pes === "sa" ? "stockanalysis.com" : null], ["pe_read", r => r.ped ? withYear(r.ped) : null],
@@ -936,6 +992,7 @@ function setDay(n){
   filtersUI(); renderHero(); renderTable(); renderMap(false);
   if (!$("ins").hidden) renderInsights();
   if (!$("cut").hidden) renderCut();
+  if (!$("unl").hidden) renderUnl();
   if (state.sel){ const r = BY[slug(state.sel)]; if (r) renderPane(r); else location.hash = state.view; }
 }
 /* The cut line: the company at rank 100, the ones close to it, and every entry and exit. */
@@ -1036,6 +1093,127 @@ function renderCut(){
     h += '<div class="igrid">' + logCard(at) + '<div class="icol"><div class="aggc"><h3>What rank ' + TOP + ' was worth</h3><p class="take">From ' + dNear(L0) + " to " + dLong(dn(last[0])) + " the line " + (Math.abs(d) < 0.05 ? "hardly moved" : (d > 0 ? "rose " : "fell ") + Math.abs(d).toFixed(1) + "%") + ". " + esc(nameOf(first[1])) + " held rank " + TOP + " at the start" + (first[1] === last[1] ? " and at the end." : " and " + esc(nameOf(last[1])) + " at the end.") + "</p>" + lineChart(LOG.days, past ? at : null) + '<p class="src">The value of the company at rank ' + TOP + " at each US close.</p></div>" + oftenCard(at) + "</div></div>";
   }
   $("cut").innerHTML = h;
+}
+/* Unlocks: every share event of the followed companies in date order. An event with "o" names no day. */
+const FEED = "https://top100marketcap.com/unlocks.ics", MONL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const EVS = Object.keys(HX.sh || {}).reduce((a,t) => a.concat((HX.sh[t].ev || []).map(e => ({t:t, e:e, d:dn(e.d)}))), []).sort((a,b) => a.d - b.d);
+const baseRow = t => LATEST.rows.find(r => r.t === t), low1 = s => s.charAt(0).toLowerCase() + s.slice(1);
+const mKey = n => dt(n).getUTCFullYear() * 12 + dt(n).getUTCMonth(), mName = k => MONL[k % 12] + " " + Math.floor(k / 12), dWord = n => MONL[dt(n).getUTCMonth()] + " " + dt(n).getUTCDate();
+const sig3 = v => String(+v.toPrecision(3)), usd3 = v => "$" + (v >= 999.5e9 ? sig3(v / 1e12) + " T" : v >= 999.5e6 ? sig3(v / 1e9) + " B" : sig3(v / 1e6) + " M");
+const usdW = v => "$" + (v >= 999.5e9 ? sig3(v / 1e12) + " trillion" : v >= 999.5e6 ? sig3(v / 1e9) + " billion" : sig3(v / 1e6) + " million");
+const cnt3 = n => n >= 999.5 ? sig3(n / 1e3) + " B" : sig3(n) + " M", cntW = n => n >= 999.5 ? sig3(n / 1e3) + " billion" : sig3(n) + " million";
+// What one share was worth on day n, in dollars. With two listings, the events here are shares of the main one.
+function perShare(t, n){
+  const b = baseRow(t), o = b && (n >= SNAP ? b : rowAt(b, n));
+  if (!o || !o.pd || (n < SNAP && n - dn(o.pd) > 5)) return null;
+  return b.ls ? o.p : o.m / (HX.sh[t].now[1] * 1e6 * shareAt(t, dn(o.pd)));
+}
+// An event is worth its shares at the close of its own day, or at the close on the page when it is still to come.
+function evWorth(x, at){ if (x.e.v) return x.e.v * 1e9; const p = x.e.n ? perShare(x.t, Math.min(x.d, at)) : null; return p === null ? null : x.e.n * 1e6 * p; }
+// The stored float counts the lockups that have ended. An earlier day takes the later ones out again.
+function floatAt(t, n){
+  const s = HX.sh[t]; if (!s.f) return null;
+  const f = s.f - EVS.reduce((a,x) => a + (x.t === t && x.e.k === "unlock" && x.e.n && x.d > n && x.d <= SNAP ? x.e.n : 0), 0);
+  return f > 0 ? f : null;
+}
+const allShares = t => { const s = HX.sh[t]; return s.fd ? s.fd.n : s.now[1]; };
+const comingUp = at => EVS.filter(x => !x.e.o && x.d > at);
+// An estimated day can pass before anybody confirms the event. The float counts its shares from that day, so the totals leave it out.
+const isLate = (x, at) => !!x.e.e && x.d <= at && at >= SNAP, isDue = (x, at) => x.d > at || isLate(x, at);
+// The unlocks that count in a total are the coming ones that have a number.
+const counted = (list, days) => list.filter(x => x.e.k === "unlock" && x.e.n && !(x.d > days)), worthOf = (list, at) => list.reduce((a,x) => a + (evWorth(x, at) || 0), 0);
+// The next unlock: its day and every release on that day.
+function nextUnlock(at){
+  const up = counted(comingUp(at)), a = up.filter(x => x.d === up[0].d);
+  return a.length ? {d:a[0].d, list:a, w:a[0].e.w, m:worthOf(a, at)} : null;
+}
+// Under a month heading the year of the heading is left out.
+const evDay = (x, y) => (x.e.w ? esc(x.e.w) : y ? dLong(x.d) : dNear(x.d)).replace(", " + y, "").replace(/([A-Z][a-z]{2}) (\d{1,2})(?!\d)/, "$1\u00a0$2");
+function evRow(x, at, o){
+  const e = x.e, v = evWorth(x, at), pc = b => e.n && b ? pct1(100 * e.n / b) : "", f = o.float ? pc(floatAt(x.t, at)) : "", a = pc(allShares(x.t)), na = '<span class="na">&ndash;</span>';
+  return '<tr><td class="l w">' + evDay(x, o.y) + '</td><td class="l">' + goTo(x.t) + (o.tag || e.k !== "unlock" ? '<span class="evk">' + EVK[e.k] + "</span>" : "") + "<small>" + esc(e.x) + ' <a href="' + esc(e.u) + '" rel="noopener" target="_blank">Source</a></small></td><td class="hn">' + (e.n ? cnt3(e.n) : na) +
+    "</td><td>" + (v === null ? na : usd3(v)) + '<small class="vn">' + (e.n ? cnt3(e.n) : "no number yet") + (f ? "<br>" + f + " of float" : a ? "<br>" + a + " of all" : "") + "</small></td>" + (o.float ? '<td class="hn">' + (f || na) + "</td>" : "") + '<td class="hn">' + (a || na) + "</td></tr>";
+}
+const evHead = (o, day, val) => '<table><thead><tr><th class="l">' + day + '</th><th class="l">Company</th><th class="hn">Shares</th><th>' + val + "</th>" + (o.float ? '<th class="hn">% of float</th>' : "") + '<th class="hn">% of all shares</th></tr></thead>';
+// The first n rows stay open and the others fold away. A list with up to three rows more stays open as a whole.
+function fold(list, n, head, row, what){
+  const k = list.length <= n + 3 ? list.length : n, tab = l => head + "<tbody>" + l.map(row).join("") + "</tbody></table>";
+  return tab(list.slice(0, k)) + (list.length > k ? "<details><summary>Show " + (list.length - k) + " " + what + "</summary>" + tab(list.slice(k)) + "</details>" : "");
+}
+// One color for each of the three companies with the most locked value, the same on every date.
+const UCOL = (function(){ const m = {}; EVS.forEach(x => { if (x.e.k === "unlock" && !x.e.o) m[x.t] = (m[x.t] || 0) + (evWorth(x, SNAP) || 0); }); return Object.keys(m).sort((a,b) => m[b] - m[a]).slice(0, 3); })();
+const uCol = t => "var(--u" + (UCOL.indexOf(t) + 1 || 4) + ")";
+function unlockMonths(at){
+  const up = counted(comingUp(at)), k0 = up.length && mKey(up[0].d) > mKey(at) ? mKey(at) + 1 : mKey(at);
+  return Array.from({length:12}, (_,i) => {
+    const by = {}, list = up.filter(x => mKey(x.d) === k0 + i);
+    list.forEach(x => { const c = UCOL.indexOf(x.t) >= 0 ? x.t : ""; by[c] = (by[c] || 0) + (evWorth(x, at) || 0); });
+    return {k:k0 + i, list:list, by:by, m:Object.keys(by).reduce((a,c) => a + by[c], 0)};
+  });
+}
+const byName = by => UCOL.concat([""]).filter(c => by[c]).map(c => [c ? nameOf(c) : "Other companies", by[c], c]);
+function monthChart(ms){
+  const max = Math.max.apply(null, ms.map(m => m.m)), st = niceStep(max), top = Math.ceil(max / st - 1e-9) * st, hi = ms.findIndex(m => m.m === max), first = ms.findIndex(m => m.m > 0), y = v => (100 * v / top).toFixed(2) + "%";
+  let h = '<div class="ulg">' + byName(ms.reduce((a,m) => { Object.keys(m.by).forEach(c => { a[c] = (a[c] || 0) + m.by[c]; }); return a; }, {})).map(c => '<span><i style="background:' + uCol(c[2]) + '"></i>' + esc(c[0]) + "</span>").join("") + '</div><div class="uch">';
+  for (let g = 0; g <= top + st / 2; g += st) h += '<i style="bottom:' + y(g) + '"><span>' + capShort(g) + "</span></i>";
+  return h + "<div>" + ms.map((m,i) => '<button type="button" class="um" data-um="' + m.k + '" aria-label="' + mName(m.k) + ": " + (m.m ? usdW(m.m) + ". " + byName(m.by).map(c => esc(c[0]) + " " + usdW(c[1])).join(", ") : "no unlock") + '">' +
+    byName(m.by).map(c => '<u style="height:' + y(c[1]) + ";background-color:" + uCol(c[2]) + '"></u>').join("") + (i === hi || i === first ? (i === hi ? "<b>" : '<b class="fst">') + usd3(m.m) + "</b>" : "") + "<em>" + MON[m.k % 12].replace(/(.)(.*)/, "$1<span>$2</span>") + (i && m.k % 12 ? "" : "<small>" + Math.floor(m.k / 12) + "</small>") + "</em></button>").join("") + "</div></div>";
+}
+function agenda(at){
+  const up = comingUp(at), late = EVS.filter(x => !x.e.o && isLate(x, at)), g = {}, head = evHead({float:1}, "Day", "Value");
+  up.forEach(x => { const k = mKey(x.d); (g[k] = g[k] || []).push(x); });
+  const ks = Object.keys(g).map(Number).sort((a,b) => a - b); let n = 0, cut = 0;
+  while (cut < ks.length && (n < 8 || n + g[ks[cut]].length <= 10)) n += g[ks[cut++]].length;
+  const block = (id, name, m, l, y) => "<tbody" + id + '><tr class="mo"><td class="l" colspan="2">' + name + '</td><td class="hn"></td><td>' + (m ? usd3(m) : "") + '</td><td class="hn"></td><td class="hn"></td></tr>' + l.map(x => evRow(x, at, {float:1, y:y})).join("") + "</tbody>";
+  const body = l => l.map(k => block(' id="um-' + k + '"', mName(k), worthOf(counted(g[k]), at), g[k], Math.floor(k / 12))).join("");
+  const rest = ks.slice(cut);
+  return '<div class="aggc evt"><div class="chead"><h3>Coming up</h3><button type="button" class="chip" id="unl-csv">Copy as CSV</button></div><p class="take">' + (up.length ? "The number next to a month adds up its unlocks." : "No event with a date is stored after this day.") + "</p>" + (cut || late.length ? head + (late.length ? block("", "The day has passed, and no source confirms the event yet", 0, late, 0) : "") + body(ks.slice(0, cut)) + "</table>" : "") +
+    (rest.length ? '<details id="unl-more"><summary>Show ' + mName(rest[0]) + " to " + mName(rest[rest.length - 1]) + ", " + (up.length - n) + " events</summary>" + head + body(rest) + "</table></details>" : "") +
+    '<div id="unlbox" hidden><p>Copying was blocked here. Select all of the text in the box and copy it.</p><textarea id="unltext" readonly rows="5" aria-label="Share events as CSV"></textarea></div>' +
+    '<p class="src">“About” and “after” mark a day that depends on an earnings report, so it can move. Float means the shares that trade freely ' + (at < SNAP ? "on " + dLong(at) : "today") + ". All shares means the fully diluted count where one is stored, and the shares outstanding for the rest.</p></div>";
+}
+function lockedCard(at){
+  const g = {};
+  comingUp(at).filter(x => x.e.k === "unlock").forEach(x => { const c = g[x.t] = g[x.t] || {t:x.t, n:0, m:0, more:0}; if (!x.e.n){ c.more = 1; return; } c.n += x.e.n; c.m += evWorth(x, at) || 0; c.a = c.a || x; c.z = x; });
+  const rows = Object.keys(g).map(t => g[t]).filter(c => c.n).sort((a,b) => b.m - a.m); if (!rows.length) return "";
+  const pc = c => Math.min(100, 100 * c.n / allShares(c.t)), bar = c => '<i style="width:' + pc(c).toFixed(1) + "%;background:" + uCol(c.t) + '"></i>';
+  return '<div class="aggc evt"><h3>Still locked, by company</h3><p class="take">' + esc(nameOf(rows[0].t)) + " has " + cntW(rows[0].n) + " shares left to release, " + pct1(pc(rows[0])) + ' of all its shares. The bars show the locked part of each company.</p><table><thead><tr><th class="l">Company</th><th class="hn"></th><th>% of all shares</th><th class="hn">Shares</th><th class="hn">Value</th><th class="hn">Next release</th><th class="hn">Last release</th></tr></thead><tbody>' +
+    rows.map(c => '<tr><td class="l">' + goTo(c.t) + (c.more ? "<small>plus a release that has no number yet</small>" : "") + '<small class="vn mt">' + bar(c) + '</small></td><td class="hn mtc"><span class="mt">' + bar(c) + "</span></td><td>" + pct1(pc(c)) + '<small class="vn">' + cnt3(c.n) + "<br>" + usd3(c.m) + '</small></td><td class="hn">' + cnt3(c.n) + '</td><td class="hn">' + usd3(c.m) + '</td><td class="hn dt">' + evDay(c.a) + '</td><td class="hn dt">' + evDay(c.z) + "</td></tr>").join("") + "</tbody></table></div>";
+}
+function unlCsv(){
+  const q = v => /[",]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v, open = x => x.d > dn("9000-01-01");
+  return ["date,date_label,date_type,event,company,ticker,shares_millions,pct_of_all_shares,what,source"].concat(EVS.map(x => [open(x) ? "" : x.e.d, q(x.e.w || ""), open(x) ? "open" : x.e.o ? "period" : x.e.e ? "estimate" : "day", x.e.k, q(nameOf(x.t)), x.t, x.e.n || "", x.e.n ? (100 * x.e.n / allShares(x.t)).toFixed(3) : "", q(x.e.x), q(x.e.u)].join(",")));
+}
+function feedCard(){
+  return '<div class="aggc feed"><h3>Follow these dates in your calendar</h3><p class="take">Your calendar app can show every unlock and share issue that has a day. When a day moves or a new one comes in, your calendar changes with it.</p>' +
+    '<div class="chips"><a class="chip" href="' + FEED.replace("https:", "webcal:") + '">Open in Apple Calendar</a><button type="button" class="chip" id="feed-copy">Copy address</button></div><input id="feed-url" readonly value="' + FEED + '" aria-label="Calendar address">' +
+    "<p class=\"src\">For Google Calendar, copy the address and use a computer: next to Other calendars select +, then From URL, and paste it. Your phone then shows the calendar too. It holds dates, share counts and sources, and no prices.</p></div>";
+}
+function renderUnl(){
+  const at = state.day === null ? SNAP : state.day, past = state.day !== null, nx = nextUnlock(at), close = past ? "at the " + dLong(at) + " close" : "at the {{SNAPLONG}} close";
+  let h = '<div class="ihead"><div>';
+  if (nx){
+    const x = nx.list[0], one = nx.list.every(y => y.t === x.t), n = nx.list.reduce((a,y) => a + y.e.n, 0), f = one ? floatAt(x.t, at) : null;
+    h += "<h2>" + usdW(nx.m) + (past ? " was next to unlock, " : " unlocks ") + (nx.w ? low1(nx.w) : "on " + dWord(nx.d) + (yearOn(at) === dt(nx.d).getUTCFullYear() || nx.d - at < 120 ? "" : ", " + dt(nx.d).getUTCFullYear())) + "</h2><p>" +
+      (one ? cntW(n) + " " + goTo(x.t) + " shares can trade from that day" + (f ? ", " + pct1(100 * n / f) + " of the shares that trade freely " + (past ? "then" : "now") : "") + "." : "Shares of " + nx.list.map(y => goTo(y.t)).filter((v,i,a) => a.indexOf(v) === i).join(" and ") + " can trade from that day.") +
+      " An unlock is the most that can be sold, and the holders may keep their shares. Values are " + close + ".</p>";
+  } else h += "<h2>Unlocks and new shares</h2><p>No unlock with a number and a day is stored after " + dLong(at) + ".</p>";
+  h += "</div></div>";
+  const ms = unlockMonths(at), tot = ms.reduce((a,m) => a + m.m, 0), hi = ms.reduce((a,m) => m.m > a.m ? m : a, ms[0]);
+  const near = days => counted(comingUp(at), at + days);
+  const tile = days => { const l = near(days); return "<div><b>" + (l.length ? usd3(worthOf(l, at)) : "$0") + "</b>next " + days + " days<br>" + l.length + (l.length === 1 ? " unlock" : " unlocks") + "</div>"; };
+  const top = near(90).sort((a,b) => evWorth(b, at) - evWorth(a, at))[0];
+  if (tot){
+    const big = hi.list.slice().sort((a,b) => evWorth(b, at) - evWorth(a, at))[0], bv = evWorth(big, at);
+    h += '<div class="igrid"><div class="aggc"><h3>What unlocks each month</h3><p class="take">' + usdW(tot) + " of shares " + (past ? "were due to leave" : "leave") + " their lockups in these 12 months. " + MONL[hi.k % 12] + " is the largest month" + (hi.list.length > 1 ? ", and " + (big.e.h ? esc(big.e.h) + "\u2019s " + esc(nameOf(big.t)) + " shares" : "one " + esc(nameOf(big.t)) + " release") + " make" + (big.e.h ? "" : "s") + " up " + usdW(bv) + " of it" : "") + ".</p>" + monthChart(ms) +
+      '<p class="src">Select a month to see its dates.</p></div><div class="icol"><div class="aggc"><h3>How soon</h3><p class="take">' + (top ? "The largest release in the next 90 days " + (past ? "was due " : "comes ") + (top.e.w ? low1(evDay(top)) : "on " + dLong(top.d)) + ": " + cntW(top.e.n) + " " + esc(nameOf(top.t)) + " shares, worth " + usdW(evWorth(top, at)) + "." : "No unlock is due in the next 90 days.") + '</p><div class="sums">' + tile(30) + tile(90) + tile(180) + "</div></div>" + feedCard() + "</div></div>";
+  } else h += feedCard();
+  h += agenda(at);
+  const open = EVS.filter(x => x.e.o && isDue(x, at)), done = EVS.filter(x => !isDue(x, at)).reverse();
+  h += lockedCard(at);
+  if (open.length) h += '<div class="aggc evt"><h3>No day yet</h3><p class="take">Purchases paid in shares, planned share sales, warrants and awards. Their terms are public and their day is open.</p>' + fold(open, 7, evHead({}, "When", "Value"), x => evRow(x, at, {tag:1}), "more") + "</div>";
+  if (done.length) h += '<div class="aggc evt"><h3>Already happened</h3><p class="take">Every stored unlock, share issue and large buyback offer since October 2025, valued at the close of its own day.</p>' + fold(done, 10, evHead({}, "Day", "Value then"), x => evRow(x, at, {tag:1}), "earlier events") + '<p class="src">H shares that were sold apart from the main listing count at their sale price. A dash means that no close or no number is stored for the day.</p></div>';
+  $("unl").innerHTML = h;
 }
 const CALICON = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3.2" width="12" height="10.8" rx="2"/><path d="M2 6.8h12M5.3 1.6v3M10.7 1.6v3"/></svg>';
 function stepDay(n, d){ const all = SESS.concat([SNAP]), i = all.indexOf(n === null ? SNAP : n) + d; return i < 0 || i >= all.length ? undefined : all[i] === SNAP ? null : all[i]; }
@@ -1381,9 +1559,9 @@ function renderTable(){
   $("rows").innerHTML = rows.length ? rows.map(r => {
     const on = stars.has(r.t);
     return '<tr data-go="' + slug(r.t) + '"' + (state.sel === r.t ? ' class="sel"' : "") + ">" +
-    '<td class="c-star"><button type="button" class="star" data-star="' + esc(r.t) + '" aria-pressed="' + on + '" aria-label="Star ' + esc(r.n) + '">' + (on ? "★" : "☆") + "</button></td>" +
+    '<td class="c-star"><span class="rkp">' + r.rank + '</span><button type="button" class="star" data-star="' + esc(r.t) + '" aria-pressed="' + on + '" aria-label="Star ' + esc(r.n) + '">' + (on ? "★" : "☆") + "</button></td>" +
     '<td class="c-rank">' + r.rank + moveTag(mv[r.t], state.period) + "</td>" +
-    '<td class="c-name l"><div class="nmw">' + av(r) + '<div><a class="nm" href="#' + slug(r.t) + '">' + esc(r.n) + '</a><div class="sub">' + (r.rank > TOP ? "#" + r.rank + " \u00b7 " : "") + esc(shortT(r.t)) + " · " + esc(r.k === "co" ? (r.sec || "Company") : KINDLONG[r.k]) + "</div></div></div></td>" +
+    '<td class="c-name l"><div class="nmw">' + av(r) + '<div><a class="nm" href="#' + slug(r.t) + '">' + esc(r.n) + '</a><div class="sub">' + esc(shortT(r.t)) + " · " + esc(r.k === "co" ? (r.sec || "Company") : KINDLONG[r.k]) + "</div></div></div></td>" +
     '<td class="c-cap">' + cap(r.m) + '<i class="capbar" style="width:' + Math.max(2, 100 * r.m / max).toFixed(1) + '%"></i></td>' +
     '<td class="c-price">' + price(r.p) + "</td>" +
     '<td class="c-d1">' + chg(r.d1) + "</td>" +
@@ -1409,6 +1587,8 @@ function renderHero(){
   $("h-total").textContent = "$" + (total/1e12).toFixed(1) + " trillion";
   $("h-what").textContent = state.day !== null ? "in the " + full.length + " largest " + (state.view === "companies" ? "companies" : "assets") + " followed here, on " + dLong(state.day) : state.view === "companies" ? "in the 100 largest public companies" : "in the 100 largest assets of any kind";
   if (state.view === "companies" && full.length === TOP) $("h-what").innerHTML += '<br><a href="#cutline">It ' + (state.day === null ? "takes " : "took ") + usd1(full[TOP - 1].m) + " B to get in</a>";
+  const nx = state.view === "companies" ? nextUnlock(state.day === null ? SNAP : state.day) : null;
+  if (nx) $("h-what").innerHTML += '<br><a href="#unlocks">Next unlock: ' + esc(nameOf(nx.list[0].t)) + ", " + usd3(nx.m) + (nx.w ? " " + low1(esc(nx.w)) : " on " + dShort(nx.d)) + "</a>";
   const have = full.filter(r => r[p] !== null && r[p] !== undefined);
   const up = have.filter(r => r[p] > 0.004).length, down = have.filter(r => r[p] < -0.004).length;
   $("h-breadth").innerHTML = '<b class="up">' + up + ' up</b><b class="down">' + down + " down</b><i>" + PLABEL[p] + "</i>";
@@ -1570,7 +1750,7 @@ function filtersUI(){
 }
 function tabs(cur){
   const c = cur || state.view;
-  ["companies","assets","cutline","insights","compare"].forEach(k => {
+  ["companies","assets","cutline","unlocks","insights","compare"].forEach(k => {
     if (k === c) $("tab-" + k).setAttribute("aria-current", "page"); else $("tab-" + k).removeAttribute("aria-current");
   });
 }
@@ -1659,7 +1839,7 @@ function sharesCard(r){
     (x[2] ? "<td>" + (x[2] > 0 ? "+" : "\u2212") + mil(Math.abs(x[2])) + "</td><td>" + (s.f ? pct1(100 * x[2] / s.f, 1) : '<span class="na">&ndash;</span>') + "</td><td>" + pct1(100 * x[2] / (full || now), 1) + "</td>" : '<td colspan="3">No change</td>') + "</tr>").join("") + "</tbody></table>";
   return h + '<p class="cap">Counts from Yahoo Finance and company filings, read ' + dLong(dn(s.now[0])) + (s.u ? ", in " + esc(s.u) : "") + ". A minus means buybacks were larger than new shares." +
     (full ? " FDV is the value at the fully diluted share count, so a share of FDV equals a share of that count." : " The last column uses shares outstanding, because no diluted count is stored for this company.") +
-    (ev.some(e => e.k === "unlock") ? " Unlocks are the most that can be sold on a date." : "") + "</p></div>";
+    (ev.some(e => e.k === "unlock") ? " Unlocks are the most that can be sold on a date." : "") + ' <a href="#unlocks">See every unlock by date</a></p></div>';
 }
 function listingsCard(r){
   if (!r.ls) return "";
@@ -1695,7 +1875,7 @@ function renderPane(r){
   if (r.desc) h += '<p class="p-desc">' + esc(r.desc) + "</p>";
   h += '<div class="tags"><span class="tag k">' + KINDLONG[r.k] + "</span>" + (r.cats || []).slice(0, 4).map(c => '<span class="tag">' + esc(c) + "</span>").join("") + "</div>";
   h += '<div class="stats">' + stat("Market cap", cap(r.m)) + stat("Price", price(r.p)) + pstat(state.day === null ? "Today" : "1 day", r.d1) +
-       pstat("7 days", r.d7, r.w7) + pstat("30 days", r.d30, r.w30) + pstat(XL.ytd, r.ytd === undefined ? null : r.ytd, "No value at the end of " + (yearOn(state.day) - 1)) + "</div>";
+       pstat("7 days", r.d7, r.w7) + pstat("30 days", r.d30, r.w30) + pstat(yearOn(state.day) + " so far", r.ytd === undefined ? null : r.ytd, "No value at the end of " + (yearOn(state.day) - 1)) + "</div>";
 
   if (r.h && r.h.length > 1){
     const last = r.h[r.h.length - 1], lab = last[0] + " · " + cap(last[1]);
@@ -1760,8 +1940,8 @@ function markSel(scroll){
 function route(){
   const h = location.hash.slice(1), r = BY[h];
   const wasOpen = !$("pane").hidden;
-  const ins = h === "insights", cm = h === "compare", ct = h === "cutline", off = ins || cm || ct;
-  $("ins").hidden = !ins; $("cmp").hidden = !cm; $("cut").hidden = !ct; $("hero").hidden = off; $("ctl").hidden = off; $("tbl").hidden = off;
+  const ins = h === "insights", cm = h === "compare", ct = h === "cutline", un = h === "unlocks", off = ins || cm || ct || un;
+  $("ins").hidden = !ins; $("cmp").hidden = !cm; $("cut").hidden = !ct; $("unl").hidden = !un; $("hero").hidden = off; $("ctl").hidden = off; $("tbl").hidden = off;
   $("tip").hidden = true; $("notes").hidden = cm; closeCal(); $("daybar").hidden = state.day === null || cm;
   if (cm){
     state.sel = null; $("pane").hidden = true; $("main").classList.remove("open");
@@ -1779,6 +1959,12 @@ function route(){
     state.sel = null; $("pane").hidden = true; $("main").classList.remove("open");
     if (!inited) setView("companies");
     tabs("cutline"); renderCut(); $("list").scrollTop = 0;
+    return;
+  }
+  if (un){
+    state.sel = null; $("pane").hidden = true; $("main").classList.remove("open");
+    if (!inited) setView("companies");
+    tabs("unlocks"); renderUnl(); $("list").scrollTop = 0;
     return;
   }
   if (r){
@@ -1824,11 +2010,12 @@ function toggleStar(t){
 }
 
 function start(saved){
+  const tip = $("tip");
   ["q","sort","dir","period","starOnly","grp","extra"].forEach(k => { if (saved && saved[k] !== undefined) state[k] = saved[k]; });
   $("q").addEventListener("input", e => {
     state.q = e.target.value;
     refresh();
-    if (!$("ins").hidden || !$("cmp").hidden || !$("cut").hidden) location.hash = state.view;
+    if (!$("ins").hidden || !$("cmp").hidden || !$("cut").hidden || !$("unl").hidden) location.hash = state.view;
   });
   $("q").addEventListener("keydown", e => {
     if (e.key !== "Enter") return;
@@ -1859,6 +2046,36 @@ function start(saved){
     const text = logCsv(), b = e.target, fallback = () => { $("logbox").hidden = false; $("logtext").value = text.join("\n"); $("logtext").focus(); $("logtext").select(); };
     try { navigator.clipboard.writeText(text.join("\n")).then(() => { b.textContent = "Copied " + (text.length - 1) + " rows"; setTimeout(() => { b.textContent = "Copy as CSV"; }, 2200); }, fallback); } catch (x) { fallback(); }
   });
+  const copyFrom = (b, text, said, fallback) => {
+    const was = b.textContent;
+    try { navigator.clipboard.writeText(text).then(() => { b.textContent = said; setTimeout(() => { b.textContent = was; }, 2200); }, fallback); } catch (x) { fallback(); }
+  };
+  $("unl").addEventListener("click", e => {
+    const m = e.target.closest("[data-um]");
+    if (m){
+      const el = $("um-" + m.dataset.um); if (!el) return;
+      const d = el.closest("details"); if (d) d.open = true;
+      tip.hidden = true; el.scrollIntoView({behavior:"smooth", block:"start"});
+      el.querySelectorAll("tr").forEach(tr => { tr.classList.remove("fl"); void tr.offsetWidth; tr.classList.add("fl"); });
+      return;
+    }
+    if (e.target.id === "feed-copy") copyFrom(e.target, FEED, "Copied", () => { $("feed-url").focus(); $("feed-url").select(); });
+    if (e.target.id === "unl-csv"){
+      const text = unlCsv();
+      copyFrom(e.target, text.join("\n"), "Copied " + (text.length - 1) + " rows", () => { $("unlbox").hidden = false; $("unltext").value = text.join("\n"); $("unltext").focus(); $("unltext").select(); });
+    }
+  });
+  const monthTip = (el, x, y) => {
+    const m = unlockMonths(state.day === null ? SNAP : state.day).find(k => k.k === +el.dataset.um); if (!m) return;
+    tip.innerHTML = "<b>" + mName(m.k) + "</b><span>" + (m.m ? usd3(m.m) + ", " + m.list.length + (m.list.length === 1 ? " unlock" : " unlocks") : "No unlock") + "</span>" + byName(m.by).map(c => "<span>" + esc(c[0]) + " " + usd3(c[1]) + "</span>").join("");
+    tip.dataset.t = ""; tip.hidden = false;
+    tip.style.left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, x + 14)) + "px";
+    tip.style.top = (y + 18 + tip.offsetHeight > window.innerHeight ? y - tip.offsetHeight - 12 : y + 18) + "px";
+  };
+  $("unl").addEventListener("pointermove", e => { const m = e.pointerType === "mouse" && e.target.closest("[data-um]"); if (m) monthTip(m, e.clientX, e.clientY); else tip.hidden = true; });
+  $("unl").addEventListener("pointerleave", () => { tip.hidden = true; });
+  $("unl").addEventListener("focusin", e => { const m = e.target.closest("[data-um]"); if (m && m.matches(":focus-visible")){ const b = m.getBoundingClientRect(); monthTip(m, b.left, b.top + 20); } });
+  $("unl").addEventListener("focusout", () => { tip.hidden = true; });
   $("h-more").addEventListener("click", () => { state.aggOpen = !state.aggOpen; renderAgg(); });
   $("clear").addEventListener("click", () => { state.q = ""; state.country = ""; state.sector = ""; state.kind = ""; state.starOnly = false; filtersUI(); refresh(); });
   $("period").addEventListener("click", e => {
@@ -1939,7 +2156,6 @@ function start(saved){
   window.addEventListener("resize", () => { if (cal) placeCal(); });
   $("list").addEventListener("scroll", () => { if (cal && !cal.right) placeCal(); }, {passive:true});
   $("grp").addEventListener("click", () => { state.grp = !state.grp; renderMap(true); });
-  const tip = $("tip");
   $("map").addEventListener("mousemove", e => {
     const a = e.target.closest ? e.target.closest(".tm") : null;
     if (!a){ tip.hidden = true; return; }

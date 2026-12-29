@@ -396,6 +396,9 @@ def test_share_file_is_complete():
         for e in c.get("ev", []):
             assert e["k"] in ("issue", "unlock", "buyback") and e["x"] and e["u"].startswith("https://"), t
             assert c["fd"]["n"] >= c["now"][1] * 0.95, t
+            assert not set(e) - set("kdwnxusevh") and dt.date.fromisoformat(e["d"]), t
+            # A day in the year 9999 stands for no day at all, and an estimated day says so in its label.
+            assert not (shares.day_known(e) and e["d"] > "2100") and (e.get("w") or not e.get("e")), (t, e["x"])
 
 
 def test_same_day_reading_from_another_source_corrects_the_close(tmp_path):
@@ -714,3 +717,64 @@ def test_close_run_writes_the_log(tmp_path):
     before = open(d / "log.json").read()
     go(d, px, size=2)   # a backup run for the same close
     assert open(d / "log.json").read() == before
+
+
+def read_feed(text):
+    """The events of a calendar file as dicts, with the rules of the format checked on the way."""
+    assert text.endswith("\r\n") and "\n" not in text.replace("\r\n", "")
+    assert max(len(line.encode()) for line in text.split("\r\n")) <= 75
+    lines, out = text.replace("\r\n ", "").split("\r\n")[:-1], []
+    assert lines[:2] == ["BEGIN:VCALENDAR", "VERSION:2.0"] and lines[-1] == "END:VCALENDAR"
+    for line in lines[1:-1]:
+        if line == "BEGIN:VEVENT":
+            out.append({})
+        elif out and line != "END:VEVENT":
+            k, v = line.split(":", 1)
+            assert k not in out[-1], line
+            out[-1][k] = v
+    return out
+
+
+def test_calendar_feed():
+    import unlocks
+    u = "https://example.com/" + "long-path-" * 12
+    C = {"ANT": {"ev": [{"k": "unlock", "d": "2027-02-18", "w": "About Feb 18, 2027", "e": 1, "n": 1699.6, "x": "Release, after results; all holders", "u": u},
+                        {"k": "unlock", "d": "2027-01-05", "n": 303, "x": "Second release", "u": u},
+                        {"k": "issue", "d": "2027-03-31", "w": "Q1 2027", "n": 5, "x": "A span has no day", "u": u},
+                        {"k": "issue", "d": "9999-01-01", "w": "If targets are met", "e": 1, "n": 5, "x": "Neither has a condition", "u": u},
+                        {"k": "issue", "d": "2027-04-01", "n": None, "x": "No number yet", "u": u}]},
+         "OR.PA": {"ev": [{"k": "buyback", "d": "2027-01-05", "n": 0.45, "x": "Offer closed", "u": u}]},
+         "GONE": {"ev": [{"k": "issue", "d": "2027-01-06", "n": 1, "x": "Not on the page", "u": u}]}}
+    text = unlocks.feed(C, {"ANT": "Anthropic", "OR.PA": "L\u2019Or\u00e9al, S.A."}, dt.date(2026, 12, 24))
+    a, b, c = read_feed(text)
+    assert [e["DTSTART;VALUE=DATE"] for e in (a, b, c)] == ["20270105", "20270105", "20270218"] and c["DTEND;VALUE=DATE"] == "20270219"
+    assert a["SUMMARY"] == "Anthropic: 303 million shares unlock" and b["SUMMARY"] == "L\u2019Or\u00e9al\\, S.A.: 0.45 million shares bought back"
+    assert c["SUMMARY"] == "Anthropic: 1.7 billion shares unlock (about Feb 18\\, 2027)" and c["DESCRIPTION"].startswith("Release\\, after results\\; all holders\\nThis day is an estimate")
+    assert (a["STATUS"], c["STATUS"]) == ("CONFIRMED", "TENTATIVE") and u in a["DESCRIPTION"] and a["DTSTAMP"] == "20261224T000000Z"
+    # An event that gets another day keeps its id, so a calendar moves it and shows no second one.
+    C["ANT"]["ev"][0] = {**C["ANT"]["ev"][0], "d": "2027-02-11", "w": None, "e": None}
+    assert c["UID"] in [e["UID"] for e in read_feed(unlocks.feed(C, {"ANT": "Anthropic"}, dt.date(2027, 2, 9)))]
+
+
+def test_calendar_of_the_stored_events():
+    import shares, unlocks
+    C = shares.load(os.path.join(ROOT, "data", "shares.json"))
+    ev = read_feed(unlocks.feed(C, {t: t for t in C}, dt.date(2026, 12, 24)))
+    assert len({e["UID"] for e in ev}) == len(ev) == sum(1 for c in C.values() for e in c.get("ev", []) if e.get("n") and shares.day_known(e)) > 80
+    # The page gets a mark on every event without a day, and the stored file stays as it is.
+    page = shares.page(C, set(C), dt.date(2025, 10, 31), "2026-12-24")
+    assert {e["w"] for c in page.values() for e in c.get("ev", []) if e.get("o")} >= {"Q1 2026", "By December 2027", "No fixed date"}
+    assert not any("o" in e for c in C.values() for e in c.get("ev", []))
+
+
+def test_every_run_writes_the_calendar(tmp_path):
+    px = {"AAPL": flat(100), "MSFT": flat(90)}
+    d = world(tmp_path, dict.fromkeys(px, 1000), px)
+    C = json.load(open(d / "shares.json"))
+    C["MSFT"].update(ev=[{"k": "unlock", "d": "2027-01-05", "n": 40, "x": "End of a lockup", "u": "https://example.com/a"}], fd={"n": 1000, "how": "a test"})
+    json.dump(C, open(d / "shares.json", "w"))
+    for flags in (("--intraday",), ()):
+        (d / "site" / "unlocks.ics").unlink(missing_ok=True)
+        go(d, px, now=dt.datetime(2026, 12, 22, 17 if flags else 22, tzinfo=dt.timezone.utc), flags=flags)
+        assert [e["SUMMARY"] for e in read_feed(open(d / "site" / "unlocks.ics", newline="").read())] == ["Microsoft: 40 million shares unlock"]
+    assert 'id="tab-unlocks"' in open(d / "site" / "index.html").read()
