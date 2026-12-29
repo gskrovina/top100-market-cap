@@ -489,6 +489,7 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 .reft th{font-weight:600;color:var(--ink)}
 .reft td:first-child{white-space:nowrap;color:var(--ink)}
 .reft td:last-child{white-space:nowrap}
+@media (max-width:640px){.reft td:first-child,.reft td:last-child{white-space:normal}}
 .reft tbody tr:hover td{background:none}
 .defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 28px}
 .defs dt{color:var(--ink);font-weight:600;font-size:13px}
@@ -608,7 +609,7 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
     <thead><tr><th>Source</th><th>Used for</th><th>Read on</th></tr></thead>
     <tbody>
       <tr><td><a href="https://companiesmarketcap.com/">companiesmarketcap.com</a></td><td>The list of companies to follow, their country and categories, and what each one was worth at the end of earlier years. The number of employees of six companies. The count and total value of all listed companies.</td><td>Dec 12 to 29, 2026</td></tr>
-      <tr><td>Company reports and <a href="https://www.sec.gov/search-filings">SEC filings</a></td><td>Sales, operating income and net income. Head office, chief executive and number of employees. The details of each company link to its newest report and to the pages behind its profile.</td><td>Reports of most US companies after each close, the others once a week. Profiles on Dec 29, 2026</td></tr>
+      <tr><td>Company reports and <a href="https://www.sec.gov/search-filings">SEC filings</a></td><td>Sales, operating income and net income, read after each close for most US companies and once a week for the others. Head office, chief executive and number of employees, read on Dec 29, 2026. The details of each company link to its newest report and to the pages behind its profile.</td><td>{{READ}}</td></tr>
       <tr><td><a href="https://finance.yahoo.com/">Yahoo Finance</a></td><td>Daily closes, dividends and exchange rates, read after each close. They give the price, the market cap, the 1-day, 7-day, 30-day and year-to-date changes, the 52-week range, the dividend yield and beta. Share counts, read once a week.</td><td>{{READ}}</td></tr>
       <tr><td>Company filings and exchange notices</td><td>The share issues and lockup releases. Each row of the <a href="#unlocks">Unlocks</a> tab links to its own source.</td><td>Dec 23 to 27, 2026</td></tr>
       <tr><td><a href="https://www.coingecko.com/en/coins/bitcoin/historical_data">CoinGecko</a></td><td>Bitcoin daily closes.</td><td>Dec 12, 2026</td></tr>
