@@ -64,12 +64,13 @@ button{font:inherit;color:inherit}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed="true"]{background:var(--mark);color:var(--on-mark)}
 .seg button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-.tabs{display:flex;gap:2px}
-.tabs a{position:relative;isolation:isolate;padding:9px 13px;font:600 14px/1.2 var(--body);color:var(--on-race);text-decoration:none;white-space:nowrap}
-.tabs a::before{content:"";position:absolute;inset:0 3px;z-index:-1;transform:skewX(-12deg)}
-.tabs a:hover::before{background:var(--race-3)}
+/* One tray holds the six views. The yellow pill (.glide) slides to the open one; place() below sets its spot. */
+.tabs{position:relative;isolation:isolate;display:flex;gap:2px;padding:4px;border:1px solid var(--race-3);border-radius:11px;background:var(--race-2)}
+.tabs a{position:relative;padding:8px 13px;border-radius:7px;font:600 14px/1.2 var(--body);color:var(--race-mut);text-decoration:none;white-space:nowrap;transition:color .2s}
+.tabs a:hover{color:var(--on-race)}
 .tabs a[aria-current="page"]{color:var(--on-mark)}
-.tabs a[aria-current="page"]::before{background:var(--mark)}
+.tabs .glide{position:absolute;z-index:-1;top:4px;bottom:4px;left:0;width:0;border-radius:7px;background:var(--mark)}
+.tabs .glide.on{transition:transform .32s cubic-bezier(.3,.8,.3,1),width .32s cubic-bezier(.3,.8,.3,1)}
 .top :focus-visible{outline-color:var(--mark)}
 .top .ib,.top .daybtn{background:none;border-color:var(--race-3);color:var(--on-race)}
 .top .ib:not(:disabled):hover,.top .daybtn:hover,.top .daybtn[aria-expanded="true"]{background:var(--race-3);border-color:var(--race-mut)}
@@ -92,7 +93,7 @@ kbd{font:500 11px/1 var(--num);border:1px solid var(--line);border-radius:4px;pa
 .daybtn .sh{display:none}
 @media (max-width:1560px){.daybtn .old{display:none}}
 @media (min-width:701px) and (max-width:1400px){.search{flex:1 1 170px;max-width:330px}}
-@media (min-width:701px) and (max-width:1560px){.tabs a{padding:9px 10px;font-size:13.5px}}
+@media (min-width:701px) and (max-width:1560px){.tabs a{padding:8px 10px;font-size:13.5px}}
 .daybtn.past{background:var(--mark);color:var(--on-mark);border-color:var(--ink)}
 .daybtn.past svg{color:inherit}
 .stamp .ib:disabled{color:var(--line);cursor:default;background:none;border-color:var(--line)}
@@ -120,6 +121,7 @@ kbd{font:500 11px/1 var(--num);border:1px solid var(--line);border-radius:4px;pa
 <header class="top">
   <h1 class="brand"><a href="#companies" aria-label="Top 100 by market cap"><svg viewBox="3.2 0 221.9 40" aria-hidden="true"><path class="t" d="M9.9 33.4H19.9L23.4 13.6H33.6L34.8 7.1H4.3L3.2 13.6H13.4ZM49.7 33.7Q58.2 33.7 63.2 30.2Q68.2 26.7 69.1 20.2Q69.9 13.7 66.4 10.2Q62.9 6.8 54.4 6.8Q45.9 6.8 40.9 10.2Q35.9 13.7 35 20.2Q34.1 26.7 37.6 30.2Q41.1 33.7 49.7 33.7ZM50.8 27.1Q47.6 27.1 46 25.8Q44.4 24.4 45 20.2Q45.6 15.9 47.8 14.6Q50 13.3 53.3 13.3Q56.5 13.3 58.1 14.6Q59.8 15.9 59.1 20.2Q58.5 24.4 56.3 25.8Q54.1 27.1 50.8 27.1ZM70 33.4H79.9L81 27.1H91.1Q97 27.1 100 23.8Q103.1 20.5 103.2 15.9Q103.3 12.5 101.7 9.8Q100 7.1 94.1 7.1H74.6ZM82.2 20.6 83.4 13.6H90.5Q92.3 13.6 92.9 14.3Q93.5 15 93.4 16.8Q93.2 18.9 92.1 19.7Q91 20.6 89.3 20.6Z"/><path class="p" d="M117.7 0H225.1L216.6 40H109.2Z"/><path class="n" d="M118.6 33.4H146.5L147.6 26.8H138.8L142.3 7H134.3L122.8 10.1L121.5 17.1L131.1 14.9L129 26.8H119.8ZM162.5 33.7Q169.7 33.7 173.6 31.4Q177.6 29.2 178.5 24.3L180 16.2Q181 11.3 177.9 9.1Q174.8 6.8 167.6 6.8Q160.4 6.8 156.4 9.1Q152.4 11.3 151.5 16.2L150 24.3Q149 29.2 152.1 31.4Q155.2 33.7 162.5 33.7ZM163.7 27.2Q161.3 27.2 160.4 26.4Q159.6 25.6 159.9 24.1L161.3 16.4Q161.6 14.8 162.8 14.1Q163.9 13.4 166.3 13.4Q168.6 13.4 169.5 14.1Q170.4 14.9 170.1 16.4L168.7 24.1Q168.4 25.6 167.2 26.4Q166 27.2 163.7 27.2ZM193.9 33.7Q201.1 33.7 205.1 31.4Q209 29.2 210 24.3L211.5 16.2Q212.4 11.3 209.3 9.1Q206.2 6.8 199 6.8Q191.8 6.8 187.8 9.1Q183.9 11.3 182.9 16.2L181.4 24.3Q180.5 29.2 183.6 31.4Q186.6 33.7 193.9 33.7ZM195.1 27.2Q192.7 27.2 191.9 26.4Q191 25.6 191.3 24.1L192.7 16.4Q193.1 14.8 194.2 14.1Q195.3 13.4 197.8 13.4Q200.1 13.4 201 14.1Q201.8 14.9 201.5 16.4L200.1 24.1Q199.8 25.6 198.6 26.4Q197.4 27.2 195.1 27.2Z"/></svg><span aria-hidden="true">by market cap</span></a></h1>
   <nav class="tabs" aria-label="View">
+    <span class="glide" id="glide" aria-hidden="true"></span>
     <a href="#companies" id="tab-companies" aria-current="page">Companies</a>
     <a href="#assets" id="tab-assets">Assets</a>
     <a href="#cutline" id="tab-cutline">Cut line</a>
@@ -280,7 +282,7 @@ svg .cur{stroke:var(--ink);stroke-width:1;opacity:.5}
 .cmpt th.l{width:168px}
 @media (max-width:640px){.cmpt th.l{width:124px}.cmpt td.l{white-space:normal}}
 .hctl{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
-@media (max-width:700px){.top{gap:8px 10px;padding:9px 14px}.brand{order:0}.stamp{order:1}#theme{order:1}.tabs{order:2;flex:1 1 100%;gap:0;margin:0 -8px}.tabs a{flex:1 1 auto;text-align:center;padding:9px 2px;font-size:clamp(10.5px,3.15vw,13.5px)}.tabs a::before{inset:0 1px}.tabs a b{min-width:14px;margin-left:3px;padding:0 3px;font-size:9.5px}.top .search{order:3}.hctl{margin-left:0}}
+@media (max-width:700px){.top{gap:8px 10px;padding:9px 14px}.brand{order:0}.stamp{order:1}#theme{order:1}.tabs{order:2;flex:1 1 100%;gap:0;margin:0 -4px;padding:3px}.tabs .glide{top:3px;bottom:3px}.tabs a{flex:1 1 auto;text-align:center;padding:9px 2px;font-size:clamp(10.5px,3.1vw,13.5px)}.tabs a b{min-width:14px;margin-left:3px;padding:0 3px;font-size:9.5px}.top .search{order:3}.hctl{margin-left:0}}
 @media (max-width:340px){.tabs a b{display:none}}
 .cmpt th{position:static;padding:8px 10px;text-align:right;vertical-align:bottom;font:600 13px/1.25 var(--body);color:var(--ink);background:none;white-space:normal;min-width:104px}
 .cmpt th i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}
@@ -746,6 +748,10 @@ const HUE = {Technology:225, Financials:155, Healthcare:335, "Consumer Discretio
 const state = {grp:false, view:"companies", day:null, sort:"rank", dir:1, q:"", country:"", sector:"", kind:"", starOnly:false, period:"d1", sel:null, aggOpen:false, extra:"trend"};
 let inited = false;
 const $ = id => document.getElementById(id);
+/* Puts the yellow pill under the open view. It slides on a change of view, and jumps when the menu itself changes size. */
+const place = slide => { const g = $("glide"), a = document.querySelector('.tabs a[aria-current="page"]'); if (!a) return;
+  g.classList.toggle("on", !!slide && g.offsetWidth > 0); g.style.width = a.offsetWidth + "px"; g.style.transform = "translateX(" + a.offsetLeft + "px)"; };
+(function(){ const l = [...document.querySelectorAll(".tabs a")]; let w = ""; const o = new ResizeObserver(() => { const k = l.map(a => a.offsetWidth).join(); if (k !== w) { w = k; place(false); } }); l.forEach(a => o.observe(a)); if (document.fonts) document.fonts.ready.then(() => place(false)); })();
 /* On a phone the ticker scrolls away with the page, so the list gets the whole screen. */
 (function(){ const m = matchMedia("(max-width:900px)"), f = () => { const t = $("tape"), l = $("list"); if (m.matches) l.prepend(t); else $("main").before(t); }; f(); m.addEventListener("change", f); })();
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
@@ -1856,6 +1862,7 @@ function tabs(cur){
   ["companies","assets","cutline","unlocks","insights","compare"].forEach(k => {
     if (k === c) $("tab-" + k).setAttribute("aria-current", "page"); else $("tab-" + k).removeAttribute("aria-current");
   });
+  place(true);
 }
 function refresh(){ renderTable(); renderMap(false); }
 function setView(v){
