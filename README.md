@@ -60,6 +60,12 @@ The Unlocks tab puts the share issues and lockup releases of `data/shares.json` 
 
 To add an event, write it into the `ev` list of the company in `data/shares.json`. The top of `scripts/shares.py` explains each field. A day that depends on an earnings report gets `"e": 1` and a label such as "About Feb 18, 2027". When the report is out, enter the true day and take the label and the mark away. Until then the event stays on top of the Unlocks list, and its shares count in the float from the estimated day on.
 
+## Design
+
+The look lives in the style block of `data/template.html`. Headlines use Anybody, all other text uses Archivo. Yellow marks the logo and whatever is selected. Green and red always mean up and down.
+
+Logos: `data/logos.json` holds one SVG per ticker under `svg`, and where it came from under `from`. To add or change one, put the SVG text or a `data:image/webp;base64,` address under the ticker. A name without a logo shows its first letter. `data/site/og.png` is the picture that a shared link shows.
+
 ## Stored data
 
 Past closes: `data/history.json` keeps every daily close since Oct 31, 2025 (see `scripts/history.py`). The page reads it for the date picker and for the dates in Compare. A close run fills any missing days by itself. A past market cap is that day's close times the share count on that day.

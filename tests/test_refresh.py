@@ -58,7 +58,7 @@ def test_all_sources_up(tmp_path):
     assert cov["close"] == "2026-12-22"
     assert cov["pct"] >= 99, rep
     html = open(d / "site" / "index.html").read()
-    assert "{{" not in html and "@@D@@" not in html
+    assert "{{" not in html and not re.search(r"@@[DHL]@@", html)
 
 
 def test_yahoo_down_falls_back(tmp_path):
@@ -970,3 +970,11 @@ def test_an_exchange_rate_that_is_missing_today_stays():
     assert R.put(rows, B, {}, day) == [] and rows[0]["pe"] == 400       # nobody answered: the rate of the last run
     B["A"]["cur"] = "AUD"
     assert R.put(rows, B, {}, day) == ["no reported figures: 1: A"]     # another currency needs its own rate
+
+
+def test_logos_are_plain_pictures():
+    L = json.load(open(os.path.join(ROOT, "data", "logos.json"), encoding="utf-8"))
+    assert set(L["svg"]) == set(L["from"]) and len(L["svg"]) >= 90
+    for t, v in L["svg"].items():
+        assert v.startswith("data:image/webp;base64,") or v.startswith("<svg") and "xmlns" in v[:600], t
+        assert not re.search(r"<script|<foreignObject|\son\w+=|href=\"https?:", v, re.I), t
