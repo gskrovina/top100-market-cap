@@ -1,37 +1,27 @@
-close 2026-12-28, read 2026-12-28T21:31+00:00
-updated 130 of 155
-sources: yahoo 130
+close 2026-12-28, read 2026-12-29T04:00+00:00
+updated 143 of 155
+sources: yahoo 142, coingecko 1
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
-not re-read this run but still current: 14: Gold, Silver, Saudi Aramco, Samsung, SK Hynix, ICBC, Agricultural Bank of China, CXMT, China Construction Bank, Platinum, PetroChina, Bank of China, Kweichow Moutai, China Mobile
+not re-read this run but still current: 6: Saudi Aramco, Roche, L'Oréal, Nestlé, Inditex, LVMH
 older close kept: 1: International Holding Company
 history: 154 names, 290 US sessions from 2025-10-31
-top 100 total $62.89 T, 1-day -0.34%
-followed: 144 companies. Number 100 is T-Mobile US at $181.4 B, the smallest followed is China Life Insurance at $128.4 B
+top 100 total $62.9 T, 1-day -0.34%
+followed: 144 companies. Number 100 is T-Mobile US at $181.4 B, the smallest followed is China Life Insurance at $128.0 B
 entered the top 100: none
 left the top 100: none
-source older than held: GOLD (yahoo 2026-12-24, held 2026-12-27)
-source older than held: SILVER (yahoo 2026-12-24, held 2026-12-27)
+gap filled: GOLD (yahoo had no close for 2026-12-27)
+gap filled: SILVER (yahoo had no close for 2026-12-27)
 source older than held: 2222.SR (yahoo 2026-12-27, held 2026-12-28)
-source older than held: 005930.KS (yahoo 2026-12-24, held 2026-12-28)
-source older than held: 000660.KS (yahoo 2026-12-24, held 2026-12-28)
-source older than held: 1398.HK (yahoo 2026-12-24, held 2026-12-28)
-source older than held: 601288.SS (yahoo 2026-12-25, held 2026-12-28)
-source older than held: 688825.SS (yahoo 2026-12-25, held 2026-12-28)
-source older than held: 601939.SS (yahoo 2026-12-25, held 2026-12-28)
-source older than held: PLAT (yahoo 2026-12-24, held 2026-12-27)
-source older than held: 0857.HK (yahoo 2026-12-24, held 2026-12-28)
-source older than held: 601988.SS (yahoo 2026-12-25, held 2026-12-28)
-source older than held: 600519.SS (yahoo 2026-12-25, held 2026-12-28)
-source older than held: 0941.HK (yahoo 2026-12-24, held 2026-12-28)
+source older than held: RO.SW (yahoo 2026-12-23, held 2026-12-28)
+gap filled: PLAT (yahoo had no close for 2026-12-27)
+source older than held: OR.PA (yahoo 2026-12-24, held 2026-12-28)
+source older than held: NESN.SW (yahoo 2026-12-23, held 2026-12-28)
+source older than held: ITX.MC (yahoo 2026-12-24, held 2026-12-28)
+source older than held: MC.PA (yahoo 2026-12-24, held 2026-12-28)
 no data: IHC.AE International Holding Company (tried yahoo none, yahoo2 none, yfinance none, nasdaq none, coingecko none, frankfurter none)
-source older than held: RELIANCE.NS (yahoo 2026-12-24, held 2026-12-28)
-source older than held: 600036.SS (yahoo 2026-12-25, held 2026-12-28)
-source older than held: 2454.TW (yahoo 2026-12-24, held 2026-12-28)
-source older than held: 601088.SS (yahoo 2026-12-25, held 2026-12-28)
-source older than held: 6501.T (yahoo 2026-12-25, held 2026-12-28)
-source older than held: 9984.T (yahoo 2026-12-25, held 2026-12-28)
-source older than held: 300750.SZ (yahoo 2026-12-25, held 2026-12-28)
-source older than held: 9983.T (yahoo 2026-12-25, held 2026-12-28)
-source older than held: 601318.SS (yahoo 2026-12-25, held 2026-12-28)
-source older than held: 601628.SS (yahoo 2026-12-25, held 2026-12-28)
+source older than held: AIR.PA (yahoo 2026-12-24, held 2026-12-28)
+source older than held: IBE.MC (yahoo 2026-12-24, held 2026-12-28)
+source older than held: SU.PA (yahoo 2026-12-24, held 2026-12-28)
+source older than held: ABBN.SW (yahoo 2026-12-23, held 2026-12-28)
+source older than held: SAF.PA (yahoo 2026-12-24, held 2026-12-28)
 share counts read: 1 of 1 due
