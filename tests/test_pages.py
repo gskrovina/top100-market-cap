@@ -142,6 +142,18 @@ def test_the_numbers_are_those_of_the_main_page(made):
             assert abs(sum(n * p for *_, n, p in r["ls"]) * 1e6 / r["m"] - 1) < 1e-3, r["t"]
 
 
+def test_the_changes_at_the_top_belong_to_the_share_price(made):
+    """They are in the currency of the listing, and the table of the years is in US dollars."""
+    site, co, said, pages = made
+    R = {r["page"]: r for r in co}
+    top = lambda a: re.search(r'<dl class="moves"><div><dt>Share price</dt><dd>(.*?)</dd></div><div><dt>Today</dt>', pages[a])[1]
+    assert top("nvidia") == PAGES.price(R["nvidia"]["p"]) and top("tsmc") == PAGES.price(R["tsmc"]["p"])
+    assert top("allianz") == PAGES.number(R["allianz"]["rnow"]) + " EUR" and top("samsung").endswith(" KRW")
+    note = {a: re.search(r"The number of shares[^<]*a part in it\.", pages[a])[0] for a in ("nvidia", "allianz", "tsmc", "saudi-aramco")}
+    assert note["nvidia"] == note["saudi-aramco"] == "The number of shares plays a part in it."   # the riyal is pegged to the dollar
+    assert note["allianz"] == note["tsmc"] == "The number of shares and the exchange rate play a part in it."   # most TSMC shares trade in Taipei
+
+
 def test_a_company_without_daily_closes_says_so(made):
     site, co, said, pages = made
     for r in co:
@@ -165,6 +177,13 @@ def test_the_dates_under_a_chart_never_touch():
 
 def test_small_share_counts_are_written_in_full():
     assert [PAGES.mil(v) for v in (15115.8, 1059.4, 147.2, 3.6, 0.0128, 0.0026, 0.0003)] == ["15.12 B", "1.059 B", "147 M", "3.6 M", "13 K", "2,600", "300"]
+
+
+def test_a_half_is_rounded_as_browsers_round_it():
+    assert [CARDS.fix(v, 1) for v in (34.25, 43.25, 34.24, -14.06, -0.04, 0.05)] == ["34.3", "43.3", "34.2", "\u221214.1", "0.0", "0.1"]
+    assert [CARDS.fix(v) for v in (1234.5, 2.5, 0.4)] == ["1,235", "3", "0"] and CARDS.fix(0.125, 2) == "0.13"
+    assert [PAGES.price(v) for v in (0.125, 999.99, 1000.5)] == ["$0.13", "$999.99", "$1,001"]
+    assert [PAGES.each(v) for v in (273874, 1254000)] == ["$274,000", "$1.25 M"] and PAGES.cap(-2.125e9) == "\u2212$2.13 B"
 
 
 def test_lists_for_visitors_and_search_engines(made):
@@ -212,6 +231,14 @@ def test_words_on_the_picture_fit():
         assert not missing, f"{r['n']}: data/fonts has no letter {missing}"
         lines, size = pen.fit(r["n"], CARDS.W - 250 - 380, 62, 38)
         assert len(lines) <= 2 and size > 22, r["n"]
+    # The line under the value gets smaller when it is long, and it ends at the right margin at the latest.
+    days = [(dt.date(2026, 1, 1) + dt.timedelta(days=i), 1e12) for i in range(9)]
+    for when, moves in (("Market cap, Dec 3, 2026 close", [(0.1, "today")]), ("Market cap, 12:45 PM ET, Dec 31, 2026", [(-10.4, "today"), (-1234.5, "in 2026")]), ("Market cap, Dec 3, 2026 close", [])):
+        row = re.findall(r'<text x="([\d.]+)" y="374.0" [^>]*?font-weight="(\d+)" font-size="([\d.]+)"[^>]*>(.*?)</text>',
+                         CARDS.svg(pen, "Apple", "AAPL", "1", "$4.000 trillion", when, moves, days, "Value since", None, "<svg></svg>"))
+        x, weight, size, words = row[-1]
+        assert float(x) + pen.width(words, float(size), f"Archivo-{weight}") <= CARDS.W - CARDS.EDGE + 1 and 24 < float(size) <= 29, when
+        assert ("Share price" in [w for *_, w in row]) == bool(moves)
 
 
 def test_the_picture_is_drawn_in_a_program_of_its_own(tmp_path):

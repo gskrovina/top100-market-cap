@@ -6,11 +6,18 @@ data/fonts holds the two fonts of the site as TTF files, and the width of each l
 """
 import base64, html, json, math, os, re, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
+from decimal import ROUND_HALF_UP, Decimal
 from functools import lru_cache
 
 W, H, EDGE = 1200, 630, 64
 INK, MUTED, UP, DOWN, MARK = "#ffffff", "#97a9bd", "#4ad295", "#ff8d76", "#ffd91a"
 esc = html.escape
+
+
+def fix(v, n=0):
+    """A number with n decimals. A half goes up, as in browsers, so that 34.25 is 34.3 here and on the main page."""
+    s = f"{Decimal(abs(v)).quantize(Decimal(1).scaleb(-n), ROUND_HALF_UP):,f}"
+    return ("\u2212" if v < 0 and s.strip("0.") else "") + s
 
 
 class Pen:
@@ -64,7 +71,7 @@ def line(days):
 
 
 def svg(pen, name, sub, place, value, when, moves, days, since, logo, brand):
-    """`moves` is [(change in percent, words)] and `days` is [(day, value)], with the words under the line in `since`.
+    """`moves` is [(change of the share price in percent, words)] and `days` is [(day, value)], with the words under the line in `since`.
     `logo` is SVG text or a data address. `brand` is the mark of the site as SVG."""
     x, out = EDGE, []
     if place:   # the number plate
@@ -83,13 +90,13 @@ def svg(pen, name, sub, place, value, when, moves, days, since, logo, brand):
         out.append(text(x - 2, y, size, l, INK, 900)); y += size * 1.04
     out.append(text(x, EDGE + 95 if len(lines) == 1 else y - size * 1.04 + 38, 27, sub, MUTED))
     out.append(text(EDGE - 5, 312, min(118, 118 * (W - 2 * EDGE) / pen.width(value, 118)), value, INK, 900))
-    x = EDGE
-    out.append(text(x, 374, 29, when, MUTED))
-    x += pen.width(when, 29, "Archivo-500") + 34
+    row = [(when, MUTED, 500, 1.3)] + ([("Share price", MUTED, 500, 0.35)] if moves else [])   # words, color, weight, gap after them
     for v, words in moves:
-        s = ("+" if v > 0 else "\u2212" if v < 0 else "") + f"{abs(v):.1f}%"
-        out.append(text(x, 374, 29, s, UP if v > 0 else DOWN if v < 0 else MUTED, 700)); x += pen.width(s, 29, "Archivo-700") + 9
-        out.append(text(x, 374, 29, words, MUTED)); x += pen.width(words, 29, "Archivo-500") + 28
+        row += [(("+" if v > 0 else "\u2212" if v < 0 else "") + fix(abs(v), 1) + "%", UP if v > 0 else DOWN if v < 0 else MUTED, 700, 0.3), (words, MUTED, 500, 0.8)]
+    long = sum(pen.width(s, 1, f"Archivo-{weight}") + gap for s, _, weight, gap in row) - row[-1][3]
+    x, size = EDGE, min(29, (W - 2 * EDGE) / long)
+    for s, fill, weight, gap in row:
+        out.append(text(x, 374, size, s, fill, weight)); x += pen.width(s, size, f"Archivo-{weight}") + gap * size
     if len(days) > 2:
         d, (px, py) = line(days)
         out.append(text(EDGE, 602, 21, since, MUTED))

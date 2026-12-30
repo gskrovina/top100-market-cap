@@ -856,17 +856,20 @@ function extraCell(r){
   if (k === "trend") return spark(r.h);
   const v = r[k], old = oldFig(r, k) ? DD : "";
   if (v === null || v === undefined) return '<span class="na">&ndash;</span>';
-  if (k === "pe" || k === "ps") return v.toFixed(1) + old;
+  if (k === "pe" || k === "ps") return dec(v, 1) + old;
   if (k === "dy") return v === 0 ? '<span class="na">none</span>' : v.toFixed(2) + "%";
-  if (k === "beta") return v.toFixed(2);
-  if (k === "om" || k === "nm") return v.toFixed(1) + "%" + old;
+  if (k === "beta") return dec(v, 2);
+  if (k === "om" || k === "nm") return dec(v, 1) + "%" + old;
   if (k === "rg" || k === "ng") return sg1(v) + old;
   if (k === "off" || k === "c5" || k === "c10") return sg1(v);
   if (k === "emp") return v.toLocaleString("en-US");
   if (k === "ytd") return chg(v);
+  if (k === "cpe") return each(v);
   return usd(v) + old;
 }
 function usd(v){ return cap(v).replace("-", "\u2212"); }
+function dec(v, n){ const s = Math.abs(v).toFixed(n); return (v < 0 && +s ? "\u2212" : "") + s.replace(/\B(?=(\d{3})+\.)/g, ","); }   // 2,902.1 and a real minus sign
+function each(v){ return v >= 1e6 ? cap(v) : "$" + Math.round(v / 1e3) + ",000"; }   // an amount for one employee
 function csv(){
   const cols = [["rank", r => r.rank], ["name", r => r.n], ["ticker", r => r.t], ["type", r => KINDLONG[r.k]], ["country", r => r.c], ["sector", r => r.sec], ["industry", r => r.ind],
     ["close_date", r => r.pd], ["market_cap_usd", r => r.m], ["price_usd", r => r.p], ["change_1d_pct", r => r.d1], ["change_7d_pct", r => r.d7], ["change_30d_pct", r => r.d30], ["founded", r => r.yl || r.y],
@@ -941,10 +944,10 @@ function fundamentals(full){
   if (wr.length) b += f("Revenue", cap(wsum(wr, r => r.rev)), wr.length);
   if (wg.length >= 20) b += f("Revenue growth, median name", big(median(wg.map(r => r.rg))), wg.length, "Last 12 months against the 12 before");
   if (wo.length >= 20) b += f("Operating income", cap(wsum(wo, r => r.op)), wo.length, "Before interest and tax, for the names that print it") +
-    f("Operating margin", over(wo, "op").toFixed(1) + "%", wo.length, "Combined operating income divided by the revenue of the same names");
+    f("Operating margin", dec(over(wo, "op"), 1) + "%", wo.length, "Combined operating income divided by the revenue of the same names");
   if (wn.length >= 20) b += f("Net income", cap(wsum(wn, r => r.ni)), wn.length, loss.length ? "Includes " + loss.length + (loss.length === 1 ? " loss-making name, " + esc(loss[0].n) + ", at " : " loss-making names. The largest loss is " + esc(loss[0].n) + " at ") + usd(loss[0].ni) : "");
-  if (wm.length >= 20) b += f("Net margin", over(wm, "ni").toFixed(1) + "%", wm.length, "Combined net income divided by combined revenue");
-  if (wp.length) b += f("Employees", (wsum(wp, r => r.emp) / 1e6).toFixed(1) + " million", wp.length) + f("Value per employee", cap(wsum(wp, r => r.m) / wsum(wp, r => r.emp)), wp.length);
+  if (wm.length >= 20) b += f("Net margin", dec(over(wm, "ni"), 1) + "%", wm.length, "Combined net income divided by combined revenue");
+  if (wp.length) b += f("Employees", (wsum(wp, r => r.emp) / 1e6).toFixed(1) + " million", wp.length) + f("Value per employee", each(wsum(wp, r => r.m) / wsum(wp, r => r.emp)), wp.length);
   const ends = has("to").map(r => r.to).sort(), old = has("ni").filter(r => oldFig(r, "ni")).length;
   const age = ends.length ? "The 12 months end between " + dLong(dn(ends[0])) + " and " + dLong(dn(ends[ends.length - 1])) + ", depending on the company." + (old ? " For " + old + (old === 1 ? " name" : " names") + " they ended more than " + OLD + " days before the snapshot." : "") : "";
   return {val:"<dl>" + v + "</dl>", biz:"<dl>" + b + "</dl>", age:age, pe:pe};
@@ -974,7 +977,7 @@ function sectorVal(full){
       (function(){ const pr = wn.filter(r => r.ni > 0), lost = wn.length - pr.length; return d(pr.length >= 2 ? (wsum(pr, r => r.m) / wsum(pr, r => r.ni)).toFixed(1) + (lost ? '<small>without ' + lost + "</small>" : "") : null).replace("<td", '<td class="hn"'); })() +
       d(wd.length >= 2 ? (wsum(wd, r => r.m * r.dy) / wsum(wd, r => r.m)).toFixed(2) + "%" : null) +
       d(wg.length >= 2 ? sg1(median(wg.map(r => r.rg))) : null) +
-      d(wo.length >= 2 && wo.length * 2 >= g.n ? (100 * wsum(wo, r => r.op) / wsum(wo, r => r.rev)).toFixed(1) + "%" + (wo.length < g.n ? "<small>" + wo.length + " of " + g.n + "</small>" : "") : null).replace("<td", '<td class="hn"') +
+      d(wo.length >= 2 && wo.length * 2 >= g.n ? dec(100 * wsum(wo, r => r.op) / wsum(wo, r => r.rev), 1) + "%" + (wo.length < g.n ? "<small>" + wo.length + " of " + g.n + "</small>" : "") : null).replace("<td", '<td class="hn"') +
       d(wh.length >= 2 ? sg1(median(wh.map(r => r.off))) : null) + "</tr>";
   };
   return '<table><thead><tr><th class="l">Sector</th><th class="hn">Names</th><th>P/E ratio</th><th class="hn">P/E, profitable names</th><th>Dividend yield</th><th>Revenue growth</th><th class="hn">Operating margin</th><th>From 52-week high</th></tr></thead><tbody>' + gs.map(one).join("") + one({k:"All " + full.length, n:full.length, list:full}).replace("<tr>", '<tr class="base">') + "</tbody></table>";
@@ -1512,15 +1515,16 @@ function cmpVal(c, k){
   if (k === "sh"){ const v = shareCount(r); return v === null ? '<span class="na">&ndash;</span>' : mil(v); }
   if (k === "y") return r.k === "etf" ? esc(String(r.y || "")) : year(r);
   if (na) return '<span class="na">&ndash;</span>';
-  if (k === "m" || k === "rev" || k === "op" || k === "ni" || k === "cpe") return usd(v) + (oldFig(r, k) ? DD : "");
+  if (k === "m" || k === "rev" || k === "op" || k === "ni") return usd(v) + (oldFig(r, k) ? DD : "");
+  if (k === "cpe") return each(v);
   if (k === "p") return price(v);
   if (k === "d1" || k === "d7" || k === "d30" || k === "ytd") return sgn(v);
   if (k === "c5" || k === "c10" || k === "off" || k === "rg" || k === "ng") return sg1(v) + (oldFig(r, k) ? DD : "");
-  if (k === "pe" || k === "ps") return v.toFixed(1) + (oldFig(r, k) ? DD : "");
-  if (k === "beta") return v.toFixed(2);
+  if (k === "pe" || k === "ps") return dec(v, 1) + (oldFig(r, k) ? DD : "");
+  if (k === "beta") return dec(v, 2);
   if (k === "dy") return v === 0 ? '<span class="na">none</span>' : v.toFixed(2) + "%";
   if (k === "to") return dLong(dn(v));
-  if (k === "om" || k === "nm") return v.toFixed(1) + "%" + (oldFig(r, k) ? DD : "");
+  if (k === "om" || k === "nm") return dec(v, 1) + "%" + (oldFig(r, k) ? DD : "");
   if (k === "emp") return v.toLocaleString("en-US");
   return esc(String(v));
 }
@@ -2018,23 +2022,23 @@ function renderPane(r){
   const mark = k => oldFig(r, k) ? DD : "", to12 = r.to ? "12 months to " + dLong(dn(r.to)) : "";
   const named = (i, label) => { const x = r.lines && r.lines[i]; return label + (x && x !== label ? "<small>" + esc(x) + "</small>" : ""); };   // with the name of the line in the report
   const against = "<small>" + (r.gm ? "first " + r.gm + " months of the year against the same months last year" : "against the 12 months before") + "</small>";
-  const val = fact("P/E ratio", r.pe != null ? r.pe.toFixed(1) + mark("pe") + (r.pe > 100 ? "<small>net income is small next to the value</small>" : "") : "", 1) +
+  const val = fact("P/E ratio", r.pe != null ? dec(r.pe, 1) + mark("pe") + (r.pe > 100 ? "<small>net income is small next to the value</small>" : "") : "", 1) +
               (r.ni < 0 ? fact("P/E ratio", "None<small>the last 12 months brought a loss</small>", 1) : "") +
-              fact("Price to sales", r.ps ? r.ps.toFixed(1) + mark("ps") : "", 1) +
+              fact("Price to sales", r.ps ? dec(r.ps, 1) + mark("ps") : "", 1) +
               fact("Dividend yield", r.dy != null ? (r.dy === 0 ? "No dividend" : r.dy.toFixed(2) + "%") : "", 1) +
               fact("Last ex-dividend day", r.xd ? dLong(dn(r.xd)) : "", 1) +
-              fact("Beta", r.beta != null ? r.beta.toFixed(2) : "", 1) +
+              fact("Beta", r.beta != null ? dec(r.beta, 2) : "", 1) +
               rangeFact(r);
   if (val) h += '<div class="card"><h3>Valuation</h3><dl>' + val + "</dl>" + ratioNote(r) + "</div>";
   const biz = fact(named(0, "Revenue"), r.rev != null ? cap(r.rev) + mark("rev") + inReport(r, r.rev) : "", 1) +
               fact("Revenue growth" + against, r.rg != null ? sg1(r.rg) + mark("rg") : "", 1) +
               fact(named(1, "Operating income"), r.op != null ? usd(r.op) + mark("op") + inReport(r, r.op) : "", 1) +
-              fact("Operating margin<small>operating income divided by revenue</small>", r.om != null ? r.om.toFixed(1) + "%" + mark("om") : "", 1) +
+              fact("Operating margin<small>operating income divided by revenue</small>", r.om != null ? dec(r.om, 1) + "%" + mark("om") : "", 1) +
               fact(named(2, "Net income"), r.ni != null ? usd(r.ni) + mark("ni") + inReport(r, r.ni) : "", 1) +
               fact("Net income growth" + against, r.ng != null ? sg1(r.ng) + mark("ng") : "", 1) +
-              fact("Net margin<small>net income divided by revenue</small>", r.nm != null ? r.nm.toFixed(1) + "%" + mark("nm") : "", 1) +
-              fact("Market cap per employee", r.emp ? cap(r.m / r.emp) : "", 1) +
-              fact("Revenue per employee", r.emp && r.rev != null ? cap(r.rev / r.emp) : "", 1);
+              fact("Net margin<small>net income divided by revenue</small>", r.nm != null ? dec(r.nm, 1) + "%" + mark("nm") : "", 1) +
+              fact("Market cap per employee", r.emp ? each(r.m / r.emp) : "", 1) +
+              fact("Revenue per employee", r.emp && r.rev != null ? each(r.rev / r.emp) : "", 1);
   if (biz) h += '<div class="card"><h3>Business' + (to12 ? " <small>" + to12 + "</small>" : "") + "</h3><dl>" + biz + "</dl>" + (to12 ? '<p class="cap">' + (r.why ? esc(r.why) + " " : "") + (r.src_u ? "From the company\u2019s own reports. " + outLink(r.src_u, "Newest report") + ". " : "") +
     (r.bc ? "In US dollars at today\u2019s rate, " + (r.bx < 0.05 ? "$1 for " + fnum(1 / r.bx) + " " + r.bc : "1 " + r.bc + " = $" + r.bx.toFixed(4)) + "." : "") + (oldFig(r, "ni") ? " \u00a7 A newer report should be out by now." : "") + "</p>" : "") + "</div>";
 

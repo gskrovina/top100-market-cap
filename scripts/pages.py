@@ -26,7 +26,7 @@ MON = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 EVENT = {"issue": "Issuance", "unlock": "Unlock", "buyback": "Buyback"}
 NUMBER = {1: "One", 2: "Two", 3: "Three"}
 TAKEN = {"assets", "companies", "compare", "cutline", "insights", "unlocks", "404", "index", "about", "method", "data"}
-esc = html.escape
+esc, fix = html.escape, CARDS.fix
 
 
 # Words and numbers, written as on the main page.
@@ -35,22 +35,22 @@ def short(d): return f"{MON[d.month - 1]} {d.day}"
 def long(d): return f"{short(d)}, {d.year}"
 def sign(v): return "+" if v > 0 else MINUS if v < 0 else ""
 def color(v, edge=0.004): return "up" if v > edge else "down" if v < -edge else ""
-def pct(v): return f"{sign(v)}{abs(v):.2f}%"
-def price(v): return f"${v:,.0f}" if v >= 1000 else f"${v:.2f}"
-def number(v): return f"{v:,.0f}" if v >= 1000 else f"{v:.2f}"
+def pct(v): return f"{sign(v)}{fix(abs(v), 2)}%"
+def number(v): return fix(v, 0 if v >= 1000 else 2)
+def price(v): return "$" + number(v)
 def join(a): return a[0] if len(a) < 2 else ", ".join(a[:-1]) + " and " + a[-1]
 def link(u, words): return f'<a href="{esc(u)}" rel="noopener">{words}</a>'
 
 
 def cap(v, big=" T", mid=" B", low=" M"):
     a = abs(v)
-    return (MINUS if v < 0 else "") + "$" + (f"{a / 1e12:.3f}{big}" if a >= 1e12 else f"{a / 1e9:.2f}{mid}" if a >= 1e9 else f"{a / 1e6:.2f}{low}")
+    return (MINUS if v < 0 else "") + "$" + (fix(a / 1e12, 3) + big if a >= 1e12 else fix(a / 1e9, 2) + mid if a >= 1e9 else fix(a / 1e6, 2) + low)
 
 
 def words(v): return cap(v, " trillion", " billion", " million")
 
 
-def each(v): return cap(v) if v >= 1e6 else f"${round(v, -3):,.0f}"
+def each(v): return cap(v) if v >= 1e6 else f"${fix(v / 1e3)},000"
 
 
 def tick(v):
@@ -60,18 +60,18 @@ def tick(v):
 
 def mil(v):
     """A count of shares in millions."""
-    return (f"{v / 1e6:.3f} T" if v >= 1e6 else f"{v / 1e3:.{1 if v >= 1e5 else 2 if v >= 1e4 else 3}f} B" if v >= 1e3
-            else f"{v:.{0 if v >= 100 else 1}f} M" if v >= 1 else f"{v * 1e3:.0f} K" if v >= 0.01 else f"{v * 1e6:,.0f}")
+    return (fix(v / 1e6, 3) + " T" if v >= 1e6 else fix(v / 1e3, 1 if v >= 1e5 else 2 if v >= 1e4 else 3) + " B" if v >= 1e3
+            else fix(v, 0 if v >= 100 else 1) + " M" if v >= 1 else fix(v * 1e3) + " K" if v >= 0.01 else fix(v * 1e6))
 
 
 def part(v, signed=False):
     a = abs(v)
-    return (sign(v) if signed else "") + (f"{a:,.0f}" if a >= 100 else f"{a:.1f}" if a >= 10 else f"{a:.2f}") + "%"
+    return (sign(v) if signed else "") + fix(a, 0 if a >= 100 else 1 if a >= 10 else 2) + "%"
 
 
 def growth(v):
     a = abs(v)
-    return f'<span class="{color(v, 0.04)}">{sign(v)}{f"{a:,.0f}" if a >= 100 else f"{a:.1f}"}%</span>'
+    return f'<span class="{color(v, 0.04)}">{sign(v)}{fix(a, 0 if a >= 100 else 1)}%</span>'
 
 
 def called(r):
@@ -194,7 +194,7 @@ def day_chart(r, days, start):
         f'<script type="application/json" id="d">{data}</script>', f' <small id="ro-d" data-d="{now}">{now}</small>')
 
 
-def year_chart(r, snap):
+def year_chart(r, snap, abroad):
     h = r.get("h") or []
     if len(h) < 2:
         return ""
@@ -208,25 +208,26 @@ def year_chart(r, snap):
     if then:
         x, years = r["m"] / at[then], (snap - dt.date(then, 12, 31)).days / 365.25
         rate = (x ** (1 / years) - 1) * 100
-        note += (f" The company is worth {x:.1f} times what it was at the end of {then}" if x >= 2 else
-                 f" The value is {abs(x - 1) * 100:.0f}% {'above' if x >= 1 else 'below'} the end of {then}") + \
-                f", {'a rise' if rate >= 0 else 'a fall'} of about {abs(rate):.{1 if abs(rate) < 10 else 0}f}% a year."
+        note += (f" The company is worth {fix(x, 1)} times what it was at the end of {then}" if x >= 2 else
+                 f" The value is {fix(abs(x - 1) * 100)}% {'above' if x >= 1 else 'below'} the end of {then}") + \
+                f", {'a rise' if rate >= 0 else 'a fall'} of about {fix(abs(rate), 1 if abs(rate) < 10 else 0)}% a year."
     rows = [[f"{y}{' so far' if (y, v) == tuple(last) else ''}", cap(v),
-             f'<span class="{color(100 * (v / h[i - 1][1] - 1))}">{part(100 * (v / h[i - 1][1] - 1), True)}</span>' if i and h[i - 1][1] and h[i - 1][0] == y - 1 else DASH]
+             growth(100 * (v / h[i - 1][1] - 1)) if i and h[i - 1][1] and h[i - 1][0] == y - 1 else DASH]
             for i, (y, v) in enumerate(h)][::-1]
     return section(3, "Value at the end of each year",
         f'<div class="plot bars"><div class="pl" role="img" aria-label="Market cap of {esc(r["n"])} at the end of each year. The table below holds the numbers.">{lines(ys)}{bars}</div></div><p class="cap">{note}</p>'
-        f'<details><summary>Show every year as a table</summary>{table(["Year", "Market cap", "Change"], rows)}</details>',
+        f'<details><summary>Show every year as a table</summary>{table(["Year", "Market cap", "Change"], rows)}'
+        f'<p class="cap">Each change is that of the market cap in US dollars. The number of shares {"and the exchange rate play" if abroad else "plays"} a part in it.</p></details>',
         f' <small id="ro-y" data-d="{say(*last)}">{say(*last)}</small>')
 
 
 def figures(r, snap):
     """The ratios, with one line on what stands behind them."""
     old = r.get("to") and (snap - day(r["to"])).days > OLD
-    ratio = lambda v: f"{v:.1f}" + (" \u00a7" if old else "")
+    ratio = lambda v: fix(v, 1) + (" \u00a7" if old else "")
     rng = ""
     if r.get("rp") is not None and r.get("rhi"):
-        off = f"{abs(r['off']):.1f}% below the high" if r["off"] < -0.05 else "at the high"
+        off = f"{fix(abs(r['off']), 1)}% below the high" if r["off"] < -0.05 else "at the high"
         same = abs(r["rnow"] / r["p"] - 1) < 0.02
         rng = fact("52-week range", f'<span class="rng"><i style="left:{r["rp"]:.1f}%"></i></span><small>{number(r["rlo"])} to {number(r["rhi"])}' +
                    ("" if same else f"<br>now {number(r['rnow'])}, in the listing currency") + "</small>", off)
@@ -235,9 +236,9 @@ def figures(r, snap):
     rows = [fact("Price", price(r["p"])),
             fact("P/E ratio", pe, "the last 12 months brought a loss" if pe == "None" else "net income is small next to the value" if (r.get("pe") or 0) > 100 else ""),
             fact("Price to sales", ratio(ps) if ps else ""),
-            fact("Dividend yield", "" if r.get("dy") is None else f"{r['dy']:.2f}%" if r["dy"] else "No dividend"),
+            fact("Dividend yield", "" if r.get("dy") is None else fix(r["dy"], 2) + "%" if r["dy"] else "No dividend"),
             fact("Last ex-dividend day", long(day(r["xd"])) if r.get("xd") else ""),
-            fact("Beta", f"{r['beta']:.2f}" if r.get("beta") is not None else ""), rng,
+            fact("Beta", fix(r["beta"], 2) if r.get("beta") is not None else ""), rng,
             fact("Next results", long(day(r["nx"])) if r.get("nx") else "")]
     note = []
     if ps or r.get("pe") is not None:
@@ -266,14 +267,14 @@ def books(r, b, snap):
         if v is None:
             continue
         m = 100 * v / rev if margin and (rev or 0) > 0 else None
-        more = ([f"{growth(r[g])} {what}"] if g and r.get(g) is not None else []) + ([f"{margin} {MINUS if m < 0 else ''}{abs(m):.1f}%"] if m is not None and -200 < m < 100 else [])
+        more = ([f"{growth(r[g])} {what}"] if g and r.get(g) is not None else []) + ([f"{margin} {fix(m, 1)}%"] if m is not None and -200 < m < 100 else [])
         name = names[i] if names[i] and names[i] != label else ""
         cells.append(f"<div><dt>{label}{f'<small>{esc(name)}</small>' if name else ''}</dt><dd><b>{cap(v)}</b>{own(v)}" + "".join(f"<small>{x}</small>" for x in more) + "</dd></div>")
     note = [esc(r["why"])] if r.get("why") else []
     note.append("The 12 months add up what the company printed: its last full year, plus the months of this year, minus the same months of last year."
                 if b["p"] and round((day(b["p"][-1][1]) - day(b["p"][-1][0])).days / 30.44) < 12 else "These are the figures of its last full year.")
     if r.get("bc"):
-        note.append("US dollars at today\u2019s rate, " + (f"$1 for {number(1 / r['bx'])} {r['bc']}." if r["bx"] < 0.05 else f"1 {r['bc']} = ${r['bx']:.4f}."))
+        note.append("US dollars at today\u2019s rate, " + (f"$1 for {number(1 / r['bx'])} {r['bc']}." if r["bx"] < 0.05 else f"1 {r['bc']} = ${fix(r['bx'], 4)}."))
     if r.get("emp"):
         note.append(f"Revenue for each employee is {each(rev / r['emp'])}." if rev else "")
     ops, rows = any(p[3] is not None for p in b["p"]), []
@@ -296,13 +297,13 @@ def worked(r, c, past):
         rows = [[f"<b>{esc(name)}</b><small>{esc(sym)}</small>", mil(n), price(p), cap(n * p * 1e6)] for sym, name, n, p in r["ls"]]
     else:
         kind = ("All shares", "") if per == 1 else ("US listed shares", f"each one stands for {per} ordinary shares") if per > 1 else \
-               ("Class B shares", f"each Class A share counts as {1 / per:,.0f} of them")
+               ("Class B shares", f"each Class A share counts as {fix(1 / per)} of them")
         rows = [[f"<b>{kind[0]}</b>" + (f"<small>{kind[1]}</small>" if kind[1] else ""), mil(c["now"][1] / per), price(r["p"]), cap(r["m"])]]
     if len(rows) > 1:
         rows.append(["<b>Together</b>", "", "", f"<b>{cap(r['m'])}</b>"])
     note, cur, rate = "Prices are in US dollars.", past.cur_of(r["t"]), r["p"] / r["rnow"] if r.get("rnow") else 1
     if cur != "USD":
-        note += f" The last price of {esc(r['t'])} was {number(r['rnow'])} {cur}, " + (f"at {number(1 / rate)} {cur} for $1." if rate < 0.05 else f"and 1 {cur} is ${rate:.4f}.")
+        note += f" The last price of {esc(r['t'])} was {number(r['rnow'])} {cur}, " + (f"at {number(1 / rate)} {cur} for $1." if rate < 0.05 else f"and 1 {cur} is ${fix(rate, 4)}.")
     if r.get("ls"):
         note += " These shares trade at different prices, so each kind counts at its own price."
     return section(5, "How the value is worked out", table(["Shares", "Count", "Price", "Value"], rows) +
@@ -358,10 +359,10 @@ def place(r, i, co, H, log, start):
     px = [v for _, v in sorted(HIST.decode(H["px"].get(r["t"], ""), start).items())][-61:]
     usual = 100 * sum(abs(b / a - 1) for a, b in zip(px, px[1:])) / (len(px) - 1) if len(px) > 20 else None
     body = "<dl>" + fact(f"Change that takes it {'off' if i < SIZE else 'onto'} the list", pct(gap), f"level with {esc(to['n'])}, number {SIZE + 1 if i < SIZE else SIZE}") + \
-        fact("Normal day", f"\u00b1{usual:.1f}%" if usual else "", "average daily price move, last 60 closes") + "</dl>"
+        fact("Normal day", f"\u00b1{fix(usual, 1)}%" if usual else "", "average daily price move, last 60 closes") + "</dl>"
     if ev:
         body += table(["At the close of", "Rank", "Value"], [[f"<b>{long(day(d))}</b><em>{'Came in' if came else 'Dropped out'}</em>",
-                      f"#{x[1]}" if len(x) > 1 and x[1] else DASH, f"${x[2]:.1f} B" if len(x) > 2 and x[2] else DASH] for d, came, x in ev])
+                      f"#{x[1]}" if len(x) > 1 and x[1] else DASH, f"${fix(x[2], 1)} B" if len(x) > 2 and x[2] else DASH] for d, came, x in ev])
     return section(7, "Place in the top 100", body + '<p class="cap"><a href="/#cutline">See every company near the cut line</a></p>')
 
 
@@ -403,10 +404,10 @@ def say(r, i, co):
     elif i < SIZE:
         out.append(f"{n} ranks {nth(i + 1)} among the public companies of the world.")
     else:
-        out.append(f"{n} is outside the top 100. It gets in with a rise of {100 * (co[SIZE - 1]['m'] / r['m'] - 1):.1f}%, if the value of {called(co[SIZE - 1])} at rank 100 stays where it is.")
+        out.append(f"{n} is outside the top 100. It gets in with a rise of {fix(100 * (co[SIZE - 1]['m'] / r['m'] - 1), 1)}%, if the value of {called(co[SIZE - 1])} at rank 100 stays where it is.")
         return " ".join(out)
     rise = 100 * (above["m"] / r["m"] - 1)
-    out.append(f"A rise of {rise:.{2 if rise < 1 else 1}f}% would take it past {called(above)}" + (f", while {called(below)} is {words(r['m'] - below['m'])} behind." if below else "."))
+    out.append(f"A rise of {fix(rise, 2 if rise < 1 else 1)}% would take it past {called(above)}" + (f", while {called(below)} is {words(r['m'] - below['m'])} behind." if below else "."))
     return " ".join(out)
 
 
@@ -465,8 +466,8 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None):
     pen = CARDS.Pen(os.path.join(folder, "fonts"))
     mark = mark.replace('class="t"', 'fill="#fff"').replace('class="p"', f'fill="{CARDS.MARK}"').replace('class="n"', 'fill="#04140c"')
     foot = ("<p>This page is made again after every US close, and every 15 minutes while the US market is open. Prices, dividends and exchange rates come from "
-            '<a href="https://finance.yahoo.com/">Yahoo Finance</a>. Sales and profit come from the reports of the companies. The value at the end of earlier years comes from '
-            '<a href="https://companiesmarketcap.com/">companiesmarketcap.com</a>.</p>'
+            '<a href="https://finance.yahoo.com/">Yahoo Finance</a>. Sales and profit come from the reports of the companies. The value at the end of each year before '
+            f'{past.start.year} comes from <a href="https://companiesmarketcap.com/">companiesmarketcap.com</a>.</p>'
             '<p><a href="/#companies">The main page</a> explains each figure and its limits. Nothing here is advice to buy or sell.</p>')
     for i, r in enumerate(co):
         t, url = r["t"], f"{HOME}{at[r['t']]}/"
@@ -481,12 +482,14 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None):
             rank = f", number {i + 1} in the world" if i < SIZE else ""
             title = f"{r['n']}{'' if '(' in r['n'] else f' ({t})'} market cap: {words(r['m'])}{rank}"
             desc = f"{r['n']} is worth {words(r['m'])}{',' if clock else ''} {when}. See the value day by day, sales and profit, share count, unlocks, and the source of each figure."
-            moves = "".join(f"<div><dt>{w}</dt><dd" + (f' class="{color(v)}">{pct(v)}' if v is not None else f' title="{esc(why or "No earlier price")}">{DASH}') + "</dd></div>" for w, v, why in
+            cur, abroad = past.cur_of(t), any(past.cur_of(s) not in ("USD", *past.pegs) for s in [t] + [x[0] for x in r.get("ls") or []])
+            now = price(r["p"]) if cur == "USD" or not r.get("rnow") else f"{number(r['rnow'])} {cur}"
+            moves = f"<div><dt>Share price</dt><dd>{now}</dd></div>" + "".join(f"<div><dt>{w}</dt><dd" + (f' class="{color(v)}">{pct(v)}' if v is not None else f' title="{esc(why or "No earlier price")}">{DASH}') + "</dd></div>" for w, v, why in
                             (("Today", r.get("d1"), ""), ("7 days", r.get("d7"), r.get("w7")), ("30 days", r.get("d30"), r.get("w30")), (f"{snap.year} so far", r.get("ytd"), "")))
             logo = f'<span class="tile"><img src="/{at[t]}/{pic[t]}" alt="" width="46" height="46"></span>' if t in pic else ""
             hero = (f'<div class="hero"><div class="wrap"><div><div class="who"><span class="plate"><span class="vh">Rank </span>{i + 1}</span>{logo}<div><h1>{esc(r["n"])}</h1><p>{esc(t)}{" on " + esc(r["ex"]) if r.get("ex") else ""}</p></div></div>'
                     f'<p class="worth"><b>{words(r["m"])}</b><span>market cap {when}</span></p><dl class="moves">{moves}</dl><p class="say">{say(r, i, co)}</p></div>{tower(r, i, co, tile, at)}</div></div>')
-            left = day_chart(r, days, past.start) + year_chart(r, snap) + books(r, B.get(t), snap) + shares(r, shown.get(t), snap)
+            left = day_chart(r, days, past.start) + year_chart(r, snap, abroad) + books(r, B.get(t), snap) + shares(r, shown.get(t), snap)
             right = figures(r, snap) + worked(r, C.get(t), past) + place(r, i, co, past.H, log, past.start) + profile(r) + peers(r, co, tile, at)
             body = f'{hero}\n<div class="wrap sheet"><div class="col">{left}</div>\n<div class="col">{right}<section style="--o:10"><a class="go" href="/#d-{address(t.replace(".", "-"))}">Open in the ranking</a></section></div></div>'
             page = fill(tpl, TITLE=esc(title), DESC=esc(desc), META=meta(title, desc, url, "@@CARD@@") + "\n" + known(r, url, snap, pic.get(t)), MAIN=body, FOOT=foot)
