@@ -106,7 +106,8 @@ def png(job):
     path, picture, fonts = job
     try:
         import resvg_py
-        open(path, "wb").write(bytes(resvg_py.svg_to_bytes(svg_string=picture, font_files=fonts, skip_system_fonts=True)))
+        data = bytes(resvg_py.svg_to_bytes(svg_string=picture, font_files=fonts, skip_system_fonts=True))
+        open(path, "wb").write(data)   # only now, because an empty file would count as a picture
     except Exception as e:
         return f"{type(e).__name__}: {e}"
 
