@@ -140,18 +140,29 @@ def lines(ys):
 
 
 def months(first, last):
-    """[(day, words, class)] under a chart: the quarters on a long one, the first and the last day on a short one."""
+    """[(day, words, class)] under a chart: the first days of months on a long one, the first and the last day on a short one.
+    A label that has no room on a phone gets the class hn, and one that has no room on a computer is left out."""
     span = (last - first).days
     if span < 100:
         return [(first, short(first), "a"), (last, short(last), "z")]
-    out, y, m = [(first, f"{MON[first.month - 1]} {first.year}", "a hn")], first.year, first.month
+    out, y, m = [(first, f"{MON[first.month - 1]} {first.year}", "a")], first.year, first.month
     while True:
         y, m = (y, m + 1) if m < 12 else (y + 1, 1)
         d = dt.date(y, m, 1)
         if d > last:
-            return out
-        if (m - 1) % (1 if span < 200 else 3) == 0 and 0.06 < (d - first).days / span:
+            break
+        if (m - 1) % (1 if span < 150 else 2 if span < 330 else 3) == 0:
             out.append((d, MON[m - 1] + (f" {y}" if m == 1 or len(out) == 1 else ""), "z" if (d - first).days / span > 0.97 else ""))
+    def room(width):
+        kept = {}   # labels with a year go first, and the start of the line goes last
+        for d, w, c in sorted(out, key=lambda o: (o[0] == first, " " not in o[1], o[0])):
+            x, wide = width * (d - first).days / span, 6.4 * len(w)
+            left = x if c == "a" else x - wide if c == "z" else x - wide / 2
+            if all(left + wide + 8 < a or left > b + 8 for a, b in kept.values()):
+                kept[d] = (left, left + wide)
+        return kept
+    wide, narrow = room(590), room(270)
+    return [(d, w, c + ("" if d in narrow else " hn")) for d, w, c in out if d in wide]
 
 
 def side(x): return "a" if x < 14 else "z" if x > 86 else ""

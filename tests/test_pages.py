@@ -149,6 +149,20 @@ def test_a_company_without_daily_closes_says_so(made):
         assert ('id="days"' in text) != ("The chart starts after five closes." in text or "No free source gives the daily closes" in text), r["t"]
 
 
+def test_the_dates_under_a_chart_never_touch():
+    for first in (dt.date(2025, 10, 31), dt.date(2026, 6, 12), dt.date(2026, 11, 19)):
+        for n in range(101, 1200, 7):
+            last = first + dt.timedelta(days=n)
+            for width, hidden in ((270, True), (590, False)):
+                end, at = -99, [x for x in PAGES.months(first, last) if not (hidden and "hn" in x[2])]
+                assert 2 <= len(at) <= 14 and " " in at[0][1], (first, last, at)
+                for d, w, c in at:
+                    x, wide = width * (d - first).days / n, 6.4 * len(w)
+                    left = x if c.startswith("a") else x - wide if c.startswith("z") else x - wide / 2
+                    assert left > end + 4, (first, last, width, w)
+                    end = left + wide
+
+
 def test_small_share_counts_are_written_in_full():
     assert [PAGES.mil(v) for v in (15115.8, 1059.4, 147.2, 3.6, 0.0128, 0.0026, 0.0003)] == ["15.12 B", "1.059 B", "147 M", "3.6 M", "13 K", "2,600", "300"]
 
