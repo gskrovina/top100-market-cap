@@ -22,7 +22,7 @@ Each name is read on its own from a chain of sources, and the first source with 
 
 ## How a value is worked out
 
-Market cap is the share count times the close times the exchange rate. Every run works it out again from those three figures (see `scripts/worth.py`), so one bad reading is gone with the next good one.
+Market cap is the share count times the close times the exchange rate. Every run works it out again from those three figures (see `scripts/worth.py`), so one bad reading is gone with the next good one. The value at the end of last year comes from the same three figures. Year-end values from before 2025 come from companiesmarketcap.com.
 
 `data/facts.json` holds the facts that a person checks and enters:
 

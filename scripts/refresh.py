@@ -199,9 +199,10 @@ def value_all(rows, C, F, closes, H, fx, log):
             r["v"] = round(m / 1e6 / (c["now"][1] / c.get("r", 1)), 6)   # an average share, in units of the main listing
 
 
-def set_years(rows, snap, closes, past, F, log):
-    """The change since the end of last year, and one bar per year. The last bar is the latest value."""
-    end = dt.date(snap.year - 1, 12, 31)
+def set_years(rows, snap, closes, past, log):
+    """The change since the end of last year, and one bar per year. The last bar is the latest value.
+    Last year's bar of a company is count x price as well, so that it agrees with the daily values."""
+    end, moved = dt.date(snap.year - 1, 12, 31), []
     for r in rows:
         t, ser, h = r["t"], closes.get(r["t"]), r.get("h")
         if ser:
@@ -209,17 +210,19 @@ def set_years(rows, snap, closes, past, F, log):
             r["ytd"] = round((ser[-1][1] / ref[1] - 1) * 100, 2) if ref and (end - ref[0]).days <= GAP_DAYS else None
         elif (r.get("pd") or "") <= end.isoformat():
             r["ytd"] = None
-        turn = not h or h[-1][0] < snap.year
-        v = past.value(t, end) if r["k"] == "co" and (turn or t in F["blocks"]) else None
+        v = past.at_close(t, end) if r["k"] == "co" else None
         if v:
             was = dict(map(tuple, h or [])).get(end.year)
             if was and abs(v / was - 1) > 0.02:
-                log.append(f"end of {end.year} {t}: ${v / 1e9:.1f} B from count and price, ${was / 1e9:.1f} B before")
+                moved.append((abs(v / was - 1), f"{t} ${v / 1e9:.1f} B, before ${was / 1e9:.1f} B"))
             h = r["h"] = [x for x in h or [] if x[0] < end.year] + [[end.year, round(v)]] + [x for x in h or [] if x[0] > end.year]
         if h and h[-1][0] < snap.year:
             h.append([snap.year, r["m"]])
         elif h:
             h[-1][1] = r["m"]
+    if moved:
+        moved.sort(reverse=True)
+        log.append(f"end of {end.year} from count and price: {len(moved)} value{'s' if len(moved) > 1 else ''} moved by more than 2%, the most {', '.join(x for _, x in moved[:3])}")
 
 
 def main(sources=None, now=None):
@@ -428,7 +431,7 @@ def main(sources=None, now=None):
         L = CUT.update(L, [d for d in (start + dt.timedelta(days=i) for i in us_days) if d <= snap], ranking(D["rows"], past, snap), SIZE)
         if L:
             CUT.save(L, log_path)
-    set_years(D["rows"], snap, closes, past, F, log)
+    set_years(D["rows"], snap, closes, past, log)
     if D.get("agg"):   # the total of all listed companies, read by hand
         D["agg"] = {"asof": LIST_READ, **{k: D["agg"][k] for k in ("asof", "all") if k in D["agg"]}}
     cur = {t: cur_of(t) for t in syms if cur_of(t) not in ("USD", *S.PEGGED)}
