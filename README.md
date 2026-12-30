@@ -3,6 +3,7 @@
 The 100 largest companies and the top assets by market cap, rebuilt every evening after the US close.
 
 - Page: https://top100marketcap.com/
+- A page for each company, for example: https://top100marketcap.com/nvidia/
 - Calendar of unlocks and share issues: https://top100marketcap.com/unlocks.ics
 - Widget feed: https://top100marketcap.com/widget-data.json
 - Backup copy of the same files (works even if Pages is down): https://raw.githubusercontent.com/gskrovina/top100-market-cap/main/data/site/
@@ -32,7 +33,7 @@ Market cap is the share count times the close times the exchange rate. Every run
 
 ## Which companies are followed
 
-The page shows the 100 largest of the companies in `data/data.json`, so a company enters or leaves the list by itself. The run report names the ones that did, and it gives the value at rank 100. To follow one more company, add its row and its share count to `data/watch.json`, its reports to `data/results.json` and its profile to `data/profiles.json`. A US company also gets a line in `data/sec.json`. The next close run copies the row and the count into `data/data.json` and `data/shares.json`, and from then on it reads the company like any other.
+The page shows the 100 largest of the companies in `data/data.json`, so a company enters or leaves the list by itself. The run report names the ones that did, and it gives the value at rank 100. To follow one more company, add its row and its share count to `data/watch.json`, its reports to `data/results.json` and its profile, with an address for its page, to `data/profiles.json`. A US company also gets a line in `data/sec.json`. The next close run copies the row and the count into `data/data.json` and `data/shares.json`, and from then on it reads the company like any other.
 
 ## Sales, profit and the ratios
 
@@ -90,11 +91,21 @@ The Unlocks tab puts the share issues and lockup releases of `data/shares.json` 
 
 To add an event, write it into the `ev` list of the company in `data/shares.json`. The top of `scripts/shares.py` explains each field. A day that depends on an earnings report gets `"e": 1` and a label such as "About Feb 18, 2027". When the report is out, enter the true day and take the label and the mark away. Until then the event stays on top of the Unlocks list, and its shares count in the float from the estimated day on.
 
+## A page for each company
+
+Every run also makes a page for each company that is followed, such as https://top100marketcap.com/nvidia/ (see `scripts/pages.py`). Its text and its charts are in the file itself, so a search engine can read them without running a script. `data/company.html` is the template. It takes its colors, its fonts and the logo of the site from `data/template.html`, so a change there reaches both.
+
+The address is `page` in `data/profiles.json`. Leave it as it is once the page is online, because other sites link to it. An address with a ticker, such as top100marketcap.com/NVDA, ends at `404.html`. That page looks the ticker up in `names.json` and opens the right address.
+
+`scripts/cards.py` draws the picture that a shared link shows. It needs the package in `scripts/cards.txt` and the fonts in `data/fonts`. If either one fails, the pages still go online and their links show `og.png`. To update the package, change its version and both hashes. PyPI shows the hash of each file.
+
+The folders of the pages stay out of the repository, because every run makes them again. `sitemap.xml` lists the pages for search engines.
+
 ## Design
 
 The look lives in the style block of `data/template.html`. Headlines use Anybody, all other text uses Archivo. Yellow marks the logo and whatever is selected. Green and red always mean up and down.
 
-Logos: `data/logos.json` holds one SVG per ticker under `svg`, and where it came from under `from`. To add or change one, put the SVG text or a `data:image/webp;base64,` address under the ticker. A name without a logo shows its first letter. `data/site/og.png` is the picture that a shared link shows.
+Logos: `data/logos.json` holds one SVG per ticker under `svg`, and where it came from under `from`. To add or change one, put the SVG text or a `data:image/webp;base64,` address under the ticker. A name without a logo shows its first letter. `data/site/og.png` is the picture for a link to the main page.
 
 ## Stored data
 
@@ -108,6 +119,6 @@ Checks:
 - When a source skips a session, the stored close fills the gap, so a 1-day move never covers two days.
 - A move is measured inside one source, so two providers' price levels never mix.
 - A move above 25% needs a second source to agree within 2%. An exchange rate that moves more than 3% needs one too. A jump that lasts for a second session is used without one. The price of a second listing, such as ICBC in Shanghai, always waits for that second session.
-- `data/site/coverage.json` records how many of the top 100 are current. The run fails, and GitHub emails you, when fewer than 95 are.
+- `data/site/coverage.json` records how many of the top 100 are current. A close run fails, and GitHub emails you, when fewer than 95 are or when the page of a company is missing.
 
 Tests: `python -m pytest tests` (offline, no network). A push to any branch other than `main` runs the tests and then a dry run against the live sources. A failed test stops that run. The dry run publishes nothing, so its annotations list the P/E ratio, the yield and the beta of every name. In a daily run a failed test only warns, because some tests read the stored data, which changes every day. `REFRESH_SKIP=yahoo,yahoo2` rehearses an outage.

@@ -31,12 +31,12 @@ def src(end, skip=(), jump=None):
     return fn
 
 
-def run(tmp, sources, now=NOW, data=None):
+def run(tmp, sources, now=NOW, data=None, extra=()):
     d = tmp / "d"
     if d.exists():
         shutil.rmtree(d)
     d.mkdir()
-    for f in ("template.html", "results.json", "profiles.json"):
+    for f in ("template.html", "results.json", "profiles.json", *extra):
         shutil.copy(os.path.join(ROOT, "data", f), d)
     D = json.load(open(data or os.path.join(ROOT, "data", "data.json")))
     if not data:  # fake prices start fresh: no stored close to chain from
@@ -58,7 +58,7 @@ def test_all_sources_up(tmp_path):
     assert cov["close"] == "2026-12-22"
     assert cov["pct"] >= 99, rep
     html = open(d / "site" / "index.html").read()
-    assert "{{" not in html and not re.search(r"@@[DHL]@@", html)
+    assert "{{" not in html and not re.search(r"@@[DHLP]@@", html)
 
 
 def test_yahoo_down_falls_back(tmp_path):

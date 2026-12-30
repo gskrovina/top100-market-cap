@@ -1,0 +1,510 @@
+"""A page and a picture for every company the site follows.
+
+refresh.py calls build() at the end of each run. It writes into data/site:
+  <address>/index.html   the page, from data/company.html
+  <address>/card.png     the picture that a shared link shows (scripts/cards.py)
+  <address>/logo.svg     the logo, or logo.webp
+  names.json             [name, address, ticker] of each company, for the search field and the 404 page
+  404.html               sends /NVDA to /nvidia/, and helps out at any other wrong address
+  sitemap.xml, robots.txt
+The folders stay out of the repository (.gitignore), because each run makes them again.
+
+The address of a page is "page" in data/profiles.json. Leave it as it is when a company changes its name,
+because other sites link to it. A company without one gets it from its name.
+"""
+import base64, datetime as dt, html, json, math, os, re, unicodedata
+
+import cards as CARDS
+import history as HIST
+
+HOME = "https://top100marketcap.com/"
+SIZE = 100
+SHOWN = 8          # events in a table before the rest folds away
+OLD = 240          # days after which a newer report should be out, as in template.html
+MINUS, DASH = "\u2212", "&ndash;"
+MON = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+EVENT = {"issue": "Issuance", "unlock": "Unlock", "buyback": "Buyback"}
+NUMBER = {1: "One", 2: "Two", 3: "Three"}
+TAKEN = {"assets", "companies", "compare", "cutline", "insights", "unlocks", "404", "index", "about", "method", "data"}
+esc = html.escape
+
+
+# Words and numbers, written as on the main page.
+def day(s): return dt.date.fromisoformat(s)
+def short(d): return f"{MON[d.month - 1]} {d.day}"
+def long(d): return f"{short(d)}, {d.year}"
+def sign(v): return "+" if v > 0 else MINUS if v < 0 else ""
+def color(v, edge=0.004): return "up" if v > edge else "down" if v < -edge else ""
+def pct(v): return f"{sign(v)}{abs(v):.2f}%"
+def price(v): return f"${v:,.0f}" if v >= 1000 else f"${v:.2f}"
+def number(v): return f"{v:,.0f}" if v >= 1000 else f"{v:.2f}"
+def join(a): return a[0] if len(a) < 2 else ", ".join(a[:-1]) + " and " + a[-1]
+def link(u, words): return f'<a href="{esc(u)}" rel="noopener">{words}</a>'
+
+
+def cap(v, big=" T", mid=" B", low=" M"):
+    a = abs(v)
+    return (MINUS if v < 0 else "") + "$" + (f"{a / 1e12:.3f}{big}" if a >= 1e12 else f"{a / 1e9:.2f}{mid}" if a >= 1e9 else f"{a / 1e6:.2f}{low}")
+
+
+def words(v): return cap(v, " trillion", " billion", " million")
+
+
+def each(v): return cap(v) if v >= 1e6 else f"${round(v, -3):,.0f}"
+
+
+def tick(v):
+    a, u = (v / 1e12, "T") if v >= 1e12 else (v / 1e9, "B")
+    return "$" + f"{a:.2f}".rstrip("0").rstrip(".") + u if v else "$0"
+
+
+def mil(v):
+    """A count of shares in millions."""
+    return (f"{v / 1e6:.3f} T" if v >= 1e6 else f"{v / 1e3:.{1 if v >= 1e5 else 2 if v >= 1e4 else 3}f} B" if v >= 1e3
+            else f"{v:.{0 if v >= 100 else 1}f} M" if v >= 1 else f"{v * 1e3:.0f} K" if v >= 0.01 else f"{v * 1e6:,.0f}")
+
+
+def part(v, signed=False):
+    a = abs(v)
+    return (sign(v) if signed else "") + (f"{a:,.0f}" if a >= 100 else f"{a:.1f}" if a >= 10 else f"{a:.2f}") + "%"
+
+
+def growth(v):
+    a = abs(v)
+    return f'<span class="{color(v, 0.04)}">{sign(v)}{f"{a:,.0f}" if a >= 100 else f"{a:.1f}"}%</span>'
+
+
+def called(r):
+    """Alphabet for Alphabet (Google), in a sentence."""
+    return esc(re.sub(r"\s*\(.*?\)", "", r["n"]))
+
+
+def nth(n): return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def address(name):
+    """at-and-t for AT&T, loreal for L'Oréal."""
+    s = unicodedata.normalize("NFKD", re.sub(r"\(.*?\)|['\u2019]", "", name)).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", s.lower().replace("&", " and ")).strip("-")
+
+
+def addresses(co):
+    """{ticker: address}. Two companies never share one."""
+    out, used = {}, set(TAKEN)
+    for r in sorted(co, key=lambda r: (not r.get("page"), r["t"])):
+        a = r.get("page") or address(r["n"]) or address(r["t"])
+        if a in used:
+            a += "-" + address(r["t"])
+        used.add(a)
+        out[r["t"]] = a
+    return out
+
+
+def listed(rows):
+    """The links to all pages for the end of the main page. Search engines find the pages through them."""
+    co = sorted((r for r in rows if r.get("page")), key=lambda r: r["n"].lower())
+    return f'<details class="all"><summary>Show all {len(co)} pages</summary><ul>' + "".join(f'<li><a href="{HOME}{r["page"]}/">{esc(r["n"])}</a></li>' for r in co) + "</ul></details>"
+
+
+def fact(label, value, note=""):
+    return f'<div class="f"><dt>{label}{f"<small>{note}</small>" if note else ""}</dt><dd>{value}</dd></div>' if value else ""
+
+
+def section(order, title, body, side=""):
+    return f'<section style="--o:{order}"><h2>{title}{side}</h2>{body}</section>' if body else ""
+
+
+def table(head, rows):
+    return ('<div class="roll"><table><thead><tr>' + "".join(f"<th>{h}</th>" for h in head) + "</tr></thead><tbody>" +
+            "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table></div>")
+
+
+def series(r, past):
+    """[(day, value in US dollars)] at each stored close. The last one is the value on the page."""
+    last, held = day(r["pd"]), sorted(HIST.decode(past.H["px"].get(r["t"], ""), past.start))
+    got = [(d, past.value(r["t"], d)) for d in held if d < last]
+    return [(d, v) for d, v in got if v] + [(last, r["m"])]
+
+
+def steps(lo, hi, n=4):
+    """Round numbers that cover lo to hi."""
+    raw = (hi - lo) / n or 1
+    p = 10 ** math.floor(math.log10(raw))
+    st = (1 if raw / p < 1.5 else 2 if raw / p < 3.5 else 5 if raw / p < 7.5 else 10) * p
+    a, b = math.floor(lo / st + 1e-9), math.ceil(hi / st - 1e-9)
+    return [i * st for i in range(a, b + 1)]
+
+
+def lines(ys):
+    return "".join(f'<i class="gl" style="top:{100 * (ys[-1] - y) / (ys[-1] - ys[0]):.2f}%"><span>{tick(y)}</span></i>' for y in ys)
+
+
+def months(first, last):
+    """[(day, words, class)] under a chart: the quarters on a long one, the first and the last day on a short one."""
+    span = (last - first).days
+    if span < 100:
+        return [(first, short(first), "a"), (last, short(last), "z")]
+    out, y, m = [(first, f"{MON[first.month - 1]} {first.year}", "a hn")], first.year, first.month
+    while True:
+        y, m = (y, m + 1) if m < 12 else (y + 1, 1)
+        d = dt.date(y, m, 1)
+        if d > last:
+            return out
+        if (m - 1) % (1 if span < 200 else 3) == 0 and 0.06 < (d - first).days / span:
+            out.append((d, MON[m - 1] + (f" {y}" if m == 1 or len(out) == 1 else ""), "z" if (d - first).days / span > 0.97 else ""))
+
+
+def side(x): return "a" if x < 14 else "z" if x > 86 else ""
+
+
+def day_chart(r, days, start):
+    if len(days) < 5:
+        return section(1, "Value day by day", '<p class="cap">' + ("The chart starts after five closes." if len(days) > 1 else
+                       f"No free source gives the daily closes of this company. The latest one here is that of {long(days[-1][0])}.") + "</p>")
+    first, last = days[0][0], days[-1][0]
+    span, vals = (last - first).days, [v for _, v in days]
+    ys = steps(min(vals), max(vals))
+    X = lambda d: 100 * (d - first).days / span
+    Y = lambda v: 100 * (ys[-1] - v) / (ys[-1] - ys[0])
+    top = max(days, key=lambda x: x[1])
+    path = "M" + "L".join(f"{X(d) * 10:.1f} {Y(v):.2f}" for d, v in days)
+    peak = "" if top[0] == last else (f'<b class="dot hi" style="left:{X(top[0]):.2f}%;top:{Y(top[1]):.2f}%"></b>'
+                                      f'<span class="tag {side(X(top[0]))}" style="left:{X(top[0]):.2f}%;top:{Y(top[1]):.2f}%">{cap(top[1])}</span>')
+    now = f"{long(last)}: {cap(days[-1][1])}"
+    data = json.dumps({"start": first.isoformat(), "v": [[(d - first).days, round(v / 1e6)] for d, v in days]}, separators=(",", ":"))
+    note = (f"The line starts on {long(first)}{', the first day of trading' if new(first, start) else ''}. " +
+            ("The latest value is the highest one so far." if top[0] == last else f"Its highest point is {words(top[1])}, on {long(top[0])}."))
+    return section(1, "Value day by day",
+        f'<div class="plot{" room" if Y(top[1]) < 9 and peak else ""}" id="days"><div class="pl">{lines(ys)}<svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" '
+        f'aria-label="Market cap of {esc(r["n"])} from {long(first)} to {long(last)}, between {cap(min(vals))} and {cap(max(vals))}"><path d="{path}"/></svg>'
+        f'<i class="at" hidden></i>{peak}<b class="dot" style="left:100%;top:{Y(days[-1][1]):.2f}%"></b>'
+        + "".join(f'<span class="xl {c}" style="left:{X(d):.2f}%">{w}</span>' for d, w, c in months(first, last)) +
+        f'</div></div><p class="cap">{note} Each point is a closing price times the number of shares on that day, in US dollars.</p>'
+        f'<script type="application/json" id="d">{data}</script>', f' <small id="ro-d" data-d="{now}">{now}</small>')
+
+
+def year_chart(r, snap):
+    h = r.get("h") or []
+    if len(h) < 2:
+        return ""
+    ys, last = steps(0, max(v for _, v in h)), h[-1]
+    say = lambda y, v: f"{y}: {cap(v)}"
+    bars = "".join(f'<span class="b{" now" if y == last[0] else ""}" data-r="{say(y, v)}"><i style="height:{100 * v / ys[-1]:.2f}%"></i>' +
+                   (f'<span class="xl{"" if y == last[0] or len(h) <= 8 or y % 10 == 0 else " hn"}">{y}</span>'
+                    if y == last[0] or len(h) <= 8 or (y % 5 == 0 and last[0] - y > 1) else "") + "</span>" for y, v in h)
+    at, then = dict(h), next((y for y in (snap.year - 10, snap.year - 5) if dict(h).get(y)), None)
+    note = f"Each bar is the value at the end of a year, from {h[0][0]} on. The yellow one is the latest value."
+    if then:
+        x, years = r["m"] / at[then], (snap - dt.date(then, 12, 31)).days / 365.25
+        rate = (x ** (1 / years) - 1) * 100
+        note += (f" The company is worth {x:.1f} times what it was at the end of {then}" if x >= 2 else
+                 f" The value is {abs(x - 1) * 100:.0f}% {'above' if x >= 1 else 'below'} the end of {then}") + \
+                f", {'a rise' if rate >= 0 else 'a fall'} of about {abs(rate):.{1 if abs(rate) < 10 else 0}f}% a year."
+    rows = [[f"{y}{' so far' if (y, v) == tuple(last) else ''}", cap(v),
+             f'<span class="{color(100 * (v / h[i - 1][1] - 1))}">{part(100 * (v / h[i - 1][1] - 1), True)}</span>' if i and h[i - 1][1] and h[i - 1][0] == y - 1 else DASH]
+            for i, (y, v) in enumerate(h)][::-1]
+    return section(3, "Value at the end of each year",
+        f'<div class="plot bars"><div class="pl" role="img" aria-label="Market cap of {esc(r["n"])} at the end of each year. The table below holds the numbers.">{lines(ys)}{bars}</div></div><p class="cap">{note}</p>'
+        f'<details><summary>Show every year as a table</summary>{table(["Year", "Market cap", "Change"], rows)}</details>',
+        f' <small id="ro-y" data-d="{say(*last)}">{say(*last)}</small>')
+
+
+def figures(r, snap):
+    """The ratios, with one line on what stands behind them."""
+    old = r.get("to") and (snap - day(r["to"])).days > OLD
+    ratio = lambda v: f"{v:.1f}" + (" \u00a7" if old else "")
+    rng = ""
+    if r.get("rp") is not None and r.get("rhi"):
+        off = f"{abs(r['off']):.1f}% below the high" if r["off"] < -0.05 else "at the high"
+        same = abs(r["rnow"] / r["p"] - 1) < 0.02
+        rng = fact("52-week range", f'<span class="rng"><i style="left:{r["rp"]:.1f}%"></i></span><small>{number(r["rlo"])} to {number(r["rhi"])}' +
+                   ("" if same else f"<br>now {number(r['rnow'])}, in the listing currency") + "</small>", off)
+    ps = r["m"] / r["rev"] if (r.get("rev") or 0) > 0 else None
+    pe = ratio(r["pe"]) if r.get("pe") is not None else "None" if (r.get("ni") or 0) < 0 else ""
+    rows = [fact("Price", price(r["p"])),
+            fact("P/E ratio", pe, "the last 12 months brought a loss" if pe == "None" else "net income is small next to the value" if (r.get("pe") or 0) > 100 else ""),
+            fact("Price to sales", ratio(ps) if ps else ""),
+            fact("Dividend yield", "" if r.get("dy") is None else f"{r['dy']:.2f}%" if r["dy"] else "No dividend"),
+            fact("Last ex-dividend day", long(day(r["xd"])) if r.get("xd") else ""),
+            fact("Beta", f"{r['beta']:.2f}" if r.get("beta") is not None else ""), rng,
+            fact("Next results", long(day(r["nx"])) if r.get("nx") else "")]
+    note = []
+    if ps or r.get("pe") is not None:
+        note.append(f"{'The P/E ratio and price to sales use' if ps and r.get('pe') is not None else 'Price to sales uses' if ps else 'The P/E ratio uses'} the 12 months to {long(day(r['to']))}.")
+    if r.get("dy"):
+        n = r.get("dn")
+        note.append("The yield counts " + (f"the {n} dividends" if (n or 0) > 1 else "the one dividend" if n else "all dividends") + " of the last year." +
+                    (f" The one of {long(day(r['dx'][0]))} makes up {r['dx'][1]}% of the sum." if r.get("dx") else ""))
+    if r.get("beta") is not None:
+        note.append("Beta compares its weekly moves of up to two years with those of the S&amp;P 500.")
+    if old:
+        note.append("\u00a7 A newer report should be out by now.")
+    return section(2, "Figures", "<dl>" + "".join(rows) + "</dl>" + (f'<p class="cap">{" ".join(note)}</p>' if note else ""))
+
+
+def books(r, b, snap):
+    """Sales and profit of the last 12 months, and the periods as the company printed them."""
+    if not r.get("to") or not b:
+        return ""
+    names, rev = r.get("lines") or [None] * 3, r.get("rev")
+    what = f"in the first {r['gm']} months, against the same months last year" if r.get("gm") else "against the 12 months before"
+    own = lambda v: f"<small>{r['bc']} {cap(v / r['bx']).replace('$', '')}</small>" if r.get("bc") else ""
+    cells = []
+    for i, (k, label, g, margin) in enumerate((("rev", "Revenue", "rg", ""), ("op", "Operating income", None, "Operating margin"), ("ni", "Net income", "ng", "Net margin"))):
+        v = r.get(k)
+        if v is None:
+            continue
+        m = 100 * v / rev if margin and (rev or 0) > 0 else None
+        more = ([f"{growth(r[g])} {what}"] if g and r.get(g) is not None else []) + ([f"{margin} {MINUS if m < 0 else ''}{abs(m):.1f}%"] if m is not None and -200 < m < 100 else [])
+        name = names[i] if names[i] and names[i] != label else ""
+        cells.append(f"<div><dt>{label}{f'<small>{esc(name)}</small>' if name else ''}</dt><dd><b>{cap(v)}</b>{own(v)}" + "".join(f"<small>{x}</small>" for x in more) + "</dd></div>")
+    note = [esc(r["why"])] if r.get("why") else []
+    note.append("The 12 months add up what the company printed: its last full year, plus the months of this year, minus the same months of last year."
+                if b["p"] and round((day(b["p"][-1][1]) - day(b["p"][-1][0])).days / 30.44) < 12 else "These are the figures of its last full year.")
+    if r.get("bc"):
+        note.append("US dollars at today\u2019s rate, " + (f"$1 for {number(1 / r['bx'])} {r['bc']}." if r["bx"] < 0.05 else f"1 {r['bc']} = ${r['bx']:.4f}."))
+    if r.get("emp"):
+        note.append(f"Revenue for each employee is {each(rev / r['emp'])}." if rev else "")
+    ops, rows = any(p[3] is not None for p in b["p"]), []
+    own = lambda v: DASH if v is None else cap(v * 1e6).replace("$", "")
+    for a, z, s, o, n, i in sorted(b["p"], key=lambda p: (p[1], p[0]), reverse=True):
+        m = round(((day(z) - day(a)).days + 1) / 30.44)
+        rows.append([("Year" if m >= 12 else f"{m} months") + f" to {long(day(z))}", own(s)] + ([own(o)] if ops else []) + [own(n), link(b["u"][i], "Report")])
+    cur = b["cur"]
+    return section(4, "Sales and profit", f'<dl class="trio">{"".join(cells)}</dl><p class="cap">{" ".join(x for x in note if x)}</p>' +
+                   table([f"As reported, in {cur}", "Revenue"] + (["Operating income"] if ops else []) + ["Net income", "Source"], rows),
+                   f" <small>12 months to {long(day(r['to']))}</small>")
+
+
+def worked(r, c, past):
+    """Count times price, for each kind of share."""
+    if not c:
+        return section(5, "How the value is worked out", '<p class="cap">No source gives a dated count of the shares of this company, so the value follows its price.</p>')
+    per = c.get("r", 1)
+    if r.get("ls"):
+        rows = [[f"<b>{esc(name)}</b><small>{esc(sym)}</small>", mil(n), price(p), cap(n * p * 1e6)] for sym, name, n, p in r["ls"]]
+    else:
+        kind = ("All shares", "") if per == 1 else ("US listed shares", f"each one stands for {per} ordinary shares") if per > 1 else \
+               ("Class B shares", f"each Class A share counts as {1 / per:,.0f} of them")
+        rows = [[f"<b>{kind[0]}</b>" + (f"<small>{kind[1]}</small>" if kind[1] else ""), mil(c["now"][1] / per), price(r["p"]), cap(r["m"])]]
+    if len(rows) > 1:
+        rows.append(["<b>Together</b>", "", "", f"<b>{cap(r['m'])}</b>"])
+    note, cur, rate = "Prices are in US dollars.", past.cur_of(r["t"]), r["p"] / r["rnow"] if r.get("rnow") else 1
+    if cur != "USD":
+        note += f" The last price of {esc(r['t'])} was {number(r['rnow'])} {cur}, " + (f"at {number(1 / rate)} {cur} for $1." if rate < 0.05 else f"and 1 {cur} is ${rate:.4f}.")
+    if r.get("ls"):
+        note += " These shares trade at different prices, so each kind counts at its own price."
+    return section(5, "How the value is worked out", table(["Shares", "Count", "Price", "Value"], rows) +
+                   f'<p class="cap">{note} The count was read on {long(day(c["now"][0]))}, from Yahoo Finance and company filings.</p>')
+
+
+def shares(r, s, snap):
+    """The float, the issues and unlocks, and how the count moved."""
+    if not s:
+        return ""
+    now, full, flo = s["now"][1], (s.get("fd") or {}).get("n"), s.get("f")
+    of = lambda v, b: part(100 * v / b) if v and b else DASH
+    body = "<dl>" + fact("Shares outstanding", mil(now), esc(s.get("u") or "")) + fact("Float, the part that trades freely", mil(flo) if flo else "No reliable figure", esc(s.get("fw") or "")) + \
+        (fact("Fully diluted, the basis of FDV", mil(full), esc(s["fd"]["how"])) if full else "") + "</dl>"
+    ev = sorted(s.get("ev") or [], key=lambda e: e["d"])
+    due = [e for e in ev if e.get("e") or day(e["d"]) > snap]
+    row = lambda e: [f"<b>{esc(e.get('w') or long(day(e['d'])))}</b><em class=\"{e['k']}\">{EVENT[e['k']]}</em><small>{esc(e['x'])} {link(e['u'], 'Source')}</small>",
+                     mil(e["n"]) if e.get("n") else "Not set", of(e.get("n"), flo), of(e.get("n"), full)]
+    for head, rows in (("Coming up", due), ("Done", [e for e in ev if e not in due][::-1])):
+        cols = [head, "Shares", "% of float", "% of FDV"]
+        if rows:
+            body += table(cols, [row(e) for e in rows[:SHOWN]])
+        if len(rows) > SHOWN:
+            body += f"<details><summary>Show {len(rows) - SHOWN} more</summary>{table(cols, [row(e) for e in rows[SHOWN:]])}</details>"
+    if not ev:
+        body += '<p class="cap">No large share issue or lockup release was found for this company since October 2025.</p>'
+    q = [x for x in s["q"] if x[0] < s["now"][0]] + [s["now"]]
+    moved, note = [(a[0], b[0], b[1] - a[1] if abs(b[1] / a[1] - 1) >= 5e-5 else 0) for a, b in zip(q, q[1:])][::-1], []
+    if any(n for _, _, n in moved):
+        body += table(["Net change in the count", "Shares", "% of float", "% of FDV" if full else "% of all"],
+                      [[f"<b>{short(day(a))} to {long(day(z))}</b>"] + ([sign(n) + mil(abs(n)), part(100 * n / flo, True) if flo else DASH, part(100 * n / (full or now), True)] if n else ["No change", "", ""])
+                       for a, z, n in moved])
+        if any(n < 0 for _, _, n in moved):
+            note.append("A minus means that buybacks were larger than new shares.")
+    elif moved:
+        note.append(f"The count has not changed since {long(day(q[0][0]))}.")
+    if full:
+        note.append("FDV is the value at the fully diluted count.")
+    if any(e["k"] == "unlock" for e in ev):
+        note.append("An unlock is the most that can be sold from that day on.")
+    return section(6, "Shares, issues and unlocks", body + f'<p class="cap">{" ".join(note)} <a href="/#unlocks">See the unlocks of every company by date</a></p>')
+
+
+def place(r, i, co, H, log, start):
+    """The distance to the cut line and the logged crossings, for a company near rank 100."""
+    if len(co) <= SIZE:
+        return ""
+    to = co[SIZE] if i < SIZE else co[SIZE - 1]
+    gap = 100 * (to["m"] / r["m"] - 1)
+    ev = [(d[0], k == 3, x) for d in (log or {}).get("days", []) for k in (3, 4) for x in d[k] if x[0] == r["t"]][::-1]
+    if not ev and abs(gap) > 10:
+        return ""
+    px = [v for _, v in sorted(HIST.decode(H["px"].get(r["t"], ""), start).items())][-61:]
+    usual = 100 * sum(abs(b / a - 1) for a, b in zip(px, px[1:])) / (len(px) - 1) if len(px) > 20 else None
+    body = "<dl>" + fact(f"Change that takes it {'off' if i < SIZE else 'onto'} the list", pct(gap), f"level with {esc(to['n'])}, number {SIZE + 1 if i < SIZE else SIZE}") + \
+        fact("Normal day", f"\u00b1{usual:.1f}%" if usual else "", "average daily price move, last 60 closes") + "</dl>"
+    if ev:
+        body += table(["At the close of", "Rank", "Value"], [[f"<b>{long(day(d))}</b><em>{'Came in' if came else 'Dropped out'}</em>",
+                      f"#{x[1]}" if len(x) > 1 and x[1] else DASH, f"${x[2]:.1f} B" if len(x) > 2 and x[2] else DASH] for d, came, x in ev])
+    return section(7, "Place in the top 100", body + '<p class="cap"><a href="/#cutline">See every company near the cut line</a></p>')
+
+
+def profile(r):
+    emp = r.get("empd") or ""
+    on = f"in {emp}" if len(emp) == 4 else ("" if (r.get("empn") or "").endswith(" to") else "on ") + long(day(emp)) if emp else ""
+    dl = fact("Website", link(f"https://{r['web']}", esc(r["web"])) if r.get("web") else "") + fact("Head office", esc(r.get("hq") or r.get("c") or "")) + \
+        fact("Founded", esc(str(r.get("yl") or r["y"])), esc(r.get("yn") or "")) + fact("First day of trading", long(day(r["on"])) if r.get("on") else "") + \
+        fact("Chief executive", esc(r.get("ceo") or "")) + fact("Employees", f"{r['emp']:,}" if r.get("emp") else "", esc(" ".join(x for x in (r.get("empn"), on) if x))) + \
+        fact("Market cap per employee", each(r["m"] / r["emp"]) if r.get("emp") else "") + fact("Sector", esc(r.get("sec") or "")) + fact("Industry", esc(r.get("ind") or ""))
+    by = {}
+    for k, w in (("hq", "head office"), ("ceo", "chief executive"), ("emp", "employees"), ("on", "first day of trading")):
+        if (r.get("u") or {}).get(k):
+            by.setdefault(r["u"][k], []).append(w)
+    note = ("Sources: " + ", ".join(link(u, join(w)) for u, w in by.items()) + ". " if by else "") + ("Sector and industry are labels of this site." if r.get("sec") else "")
+    return section(8, "Profile", f"<dl>{dl}</dl>" + (f'<p class="cap">{note}</p>' if note else ""))
+
+
+def peers(r, co, tile, at):
+    """Up to five members of the same industry, or else of the same sector, nearest in size."""
+    top, label = co[:SIZE], "Same industry"
+    same = [x for x in top if x is not r and r.get("ind") and x.get("ind") == r["ind"]]
+    if len(same) < 3:
+        same, label = [x for x in top if x is not r and r.get("sec") and x.get("sec") == r["sec"]], "Same sector"
+    same = sorted(sorted(same, key=lambda x: abs(math.log(x["m"] / r["m"])))[:5], key=lambda x: -x["m"])
+    return section(9, label, "".join(f'<a class="peer" href="/{at[x["t"]]}/">{tile(x)}<b>{esc(x["n"])}</b><span>{cap(x["m"])}</span></a>' for x in same),
+                   " <small>in the top 100</small>" if same else "")
+
+
+def say(r, i, co):
+    """Who the company is and where it stands, in two or three sentences."""
+    out = [esc(r["desc"])] if r.get("desc") else []
+    n, above, below = called(r), co[i - 1] if i else None, co[i + 1] if i + 1 < len(co) else None
+    if i == 0:
+        out.append("No public company in the world is worth more." + (f" {called(below)} comes next, {words(r['m'] - below['m'])} behind." if below else ""))
+        return " ".join(out)
+    if i <= 3:
+        out.append(f"{NUMBER[i]} public {'company is' if i == 1 else 'companies are'} worth more: {join([called(x) for x in co[:i]])}.")
+    elif i < SIZE:
+        out.append(f"{n} ranks {nth(i + 1)} among the public companies of the world.")
+    else:
+        out.append(f"{n} is outside the top 100. It gets in with a rise of {100 * (co[SIZE - 1]['m'] / r['m'] - 1):.1f}%, if the value of {called(co[SIZE - 1])} at rank 100 stays where it is.")
+        return " ".join(out)
+    rise = 100 * (above["m"] / r["m"] - 1)
+    out.append(f"A rise of {rise:.{2 if rise < 1 else 1}f}% would take it past {called(above)}" + (f", while {called(below)} is {words(r['m'] - below['m'])} behind." if below else "."))
+    return " ".join(out)
+
+
+def tower(r, i, co, tile, at):
+    lo = max(0, min(i - 2, len(co) - 5))
+    row = lambda j, x: (f'<a href="/{at[x["t"]]}/"' + (' class="on" aria-current="page"' if j == i else ' class="in"' if j == SIZE - 1 and lo + 5 > SIZE else "") +
+                        f'><i>{j + 1}</i>{tile(x)}<b>{esc(x["n"])}</b><span>{cap(x["m"]) if j == i else sign(x["m"] - r["m"]) + cap(abs(x["m"] - r["m"]))}</span></a>')
+    return '<nav class="tower" aria-label="Neighbors in the ranking"><p><span>Around it in the ranking</span><span>Distance</span></p>' + "".join(row(j, co[j]) for j in range(lo, min(len(co), lo + 5))) + "</nav>"
+
+
+def new(first, start):
+    """True when the stored closes of a company begin with its first day of trading."""
+    return (first - start).days > 20
+
+
+def meta(title, desc, url, picture):
+    tags = [("og:title", title), ("og:description", desc), ("og:type", "website"), ("og:url", url), ("og:image", picture), ("og:image:width", "1200"), ("og:image:height", "630")]
+    return f'<link rel="canonical" href="{url}">\n' + "\n".join(f'<meta property="{k}" content="{esc(v)}">' for k, v in tags) + '\n<meta name="twitter:card" content="summary_large_image">'
+
+
+def known(r, url, snap, logo):
+    """The same facts for search engines (schema.org)."""
+    who = {"@type": "Corporation", "name": r["n"], "tickerSymbol": r["t"], "foundingDate": str(r["y"]), "description": r.get("desc"),
+           "url": f"https://{r['web']}" if r.get("web") else None, "address": r.get("hq"), "logo": url + logo if logo else None,
+           "numberOfEmployees": {"@type": "QuantitativeValue", "value": r["emp"]} if r.get("emp") else None}
+    trail = [("Top 100 by market cap", HOME), (r["n"], url)]
+    g = [{"@type": "WebPage", "url": url, "name": f"{r['n']} market cap", "dateModified": snap.isoformat(), "about": {k: v for k, v in who.items() if v}},
+         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(trail)]}]
+    return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
+
+
+def fill(tpl, **parts):
+    return re.sub(r"\{\{([A-Z]+)\}\}", lambda m: parts[m[1]], tpl)
+
+
+def shell(folder):
+    """The page template with the icon, the fonts, the colors and the mark of template.html in place, and the mark alone."""
+    main = open(os.path.join(folder, "template.html"), encoding="utf-8").read()
+    tpl = open(os.path.join(folder, "company.html"), encoding="utf-8").read()
+    head = re.search(r'<link rel="icon".*?>', main)[0] + "\n" + "\n".join(re.findall(r'<link [^>]*https://fonts\.[^>]*>', main)) + "\n" + re.search(r"<style>.*?</style>", main, re.S)[0]
+    mark = re.search(r'<h1 class="brand">.*?(<svg.*?</svg>)', main, re.S)[1]
+    theme = '<script>try{const t=localStorage.getItem("mc100-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>'
+    return tpl.replace("{{HEAD}}", head + "\n" + theme).replace("{{MARK}}", mark), mark
+
+
+def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None):
+    """Write everything into `site`. Returns (number of pages, lines for the run report).
+
+    `shown` is the part of shares.json that the page gets (shares.page), `log` is data/log.json, and `clock`
+    is the time of a run while the market is open, such as "2:15 PM ET"."""
+    co = sorted((r for r in rows if r["k"] == "co"), key=lambda r: -r["m"])
+    at, (tpl, mark), notes, jobs, made = addresses(co), shell(folder), [], [], []
+    pic = {t: ("logo.svg" if l.startswith("<") else "logo." + re.match(r"data:image/(\w+)", l)[1]) for t, l in logos.items()}
+    tile = lambda r: (f'<span class="av"><img src="/{at[r["t"]]}/{pic[r["t"]]}" alt="" width="28" height="28" loading="lazy"></span>' if r["t"] in pic
+                      else f'<span class="av" aria-hidden="true">{esc(r["n"][0])}</span>')
+    pen = CARDS.Pen(os.path.join(folder, "fonts"))
+    mark = mark.replace('class="t"', 'fill="#fff"').replace('class="p"', f'fill="{CARDS.MARK}"').replace('class="n"', 'fill="#04140c"')
+    foot = ("<p>This page is made again after every US close, and every 15 minutes while the US market is open. Prices, dividends and exchange rates come from "
+            '<a href="https://finance.yahoo.com/">Yahoo Finance</a>. Sales and profit come from the reports of the companies. The value at the end of earlier years comes from '
+            '<a href="https://companiesmarketcap.com/">companiesmarketcap.com</a>.</p>'
+            '<p><a href="/#companies">The main page</a> explains each figure and its limits. Nothing here is advice to buy or sell.</p>')
+    for i, r in enumerate(co):
+        t, url = r["t"], f"{HOME}{at[r['t']]}/"
+        try:
+            here = os.path.join(site, at[t])
+            os.makedirs(here, exist_ok=True)
+            if t in pic:
+                raw = logos[t].encode() if logos[t].startswith("<") else base64.b64decode(logos[t].split(",", 1)[1])
+                open(os.path.join(here, pic[t]), "wb").write(raw)
+            days = series(r, past)
+            when = f"read at {clock} on {long(snap)}" if clock else f"at the close of {long(day(r['pd']))}"
+            rank = f", number {i + 1} in the world" if i < SIZE else ""
+            title = f"{r['n']}{'' if '(' in r['n'] else f' ({t})'} market cap: {words(r['m'])}{rank}"
+            desc = f"{r['n']} is worth {words(r['m'])}{',' if clock else ''} {when}. See the value day by day, sales and profit, share count, unlocks, and the source of each figure."
+            moves = "".join(f"<div><dt>{w}</dt><dd" + (f' class="{color(v)}">{pct(v)}' if v is not None else f' title="{esc(why or "No earlier price")}">{DASH}') + "</dd></div>" for w, v, why in
+                            (("Today", r.get("d1"), ""), ("7 days", r.get("d7"), r.get("w7")), ("30 days", r.get("d30"), r.get("w30")), (f"{snap.year} so far", r.get("ytd"), "")))
+            logo = f'<span class="tile"><img src="/{at[t]}/{pic[t]}" alt="" width="46" height="46"></span>' if t in pic else ""
+            hero = (f'<div class="hero"><div class="wrap"><div><div class="who"><span class="plate"><span class="vh">Rank </span>{i + 1}</span>{logo}<div><h1>{esc(r["n"])}</h1><p>{esc(t)}{" on " + esc(r["ex"]) if r.get("ex") else ""}</p></div></div>'
+                    f'<p class="worth"><b>{words(r["m"])}</b><span>market cap {when}</span></p><dl class="moves">{moves}</dl><p class="say">{say(r, i, co)}</p></div>{tower(r, i, co, tile, at)}</div></div>')
+            left = day_chart(r, days, past.start) + year_chart(r, snap) + books(r, B.get(t), snap) + shares(r, shown.get(t), snap)
+            right = figures(r, snap) + worked(r, C.get(t), past) + place(r, i, co, past.H, log, past.start) + profile(r) + peers(r, co, tile, at)
+            body = f'{hero}\n<div class="wrap sheet"><div class="col">{left}</div>\n<div class="col">{right}<section style="--o:10"><a class="go" href="/#d-{address(t.replace(".", "-"))}">Open in the ranking</a></section></div></div>'
+            page = fill(tpl, TITLE=esc(title), DESC=esc(desc), META=meta(title, desc, url, "@@CARD@@") + "\n" + known(r, url, snap, pic.get(t)), MAIN=body, FOOT=foot)
+            line, under = (days, f"Value since {long(days[0][0])}{', its first day of trading' if new(days[0][0], past.start) else ''}") if len(days) > 4 else \
+                ([(dt.date(y, 12, 31), v) for y, v in (r.get("h") or [])[:-1]] + days[-1:], f"Value since the end of {(r.get('h') or [[0]])[0][0]}")
+            picture = CARDS.svg(pen, r["n"], f"{t} on {r['ex']}" if r.get("ex") else t, str(i + 1) if i < SIZE else "", words(r["m"]),
+                                f"Market cap, {clock}, {long(snap)}" if clock else f"Market cap, {long(day(r['pd']))} close",
+                                [(v, w) for v, w in ((r.get("d1"), "today"), (r.get("ytd"), f"in {snap.year}")) if v is not None], line, under, logos.get(t), mark)
+            jobs.append((os.path.join(here, "card.png"), picture))
+            made.append((here, url, page, r))
+        except Exception as e:   # one bad row must not cost the other pages
+            notes.append(f"company pages: {r['n']} failed: {type(e).__name__}: {e}")
+    for path, _ in jobs:
+        if os.path.exists(path):
+            os.remove(path)
+    trouble = CARDS.draw(pen, jobs) if jobs else ""
+    drawn = 0
+    for here, url, page, _ in made:
+        got = os.path.exists(os.path.join(here, "card.png"))
+        drawn += got
+        open(os.path.join(here, "index.html"), "w", encoding="utf-8").write(page.replace("@@CARD@@", f"{url}card.png?{snap.isoformat()}" if got else HOME + "og.png"))
+    if drawn < len(made):
+        notes.append(f"company pages: {len(made) - drawn} without a picture ({trouble or 'no reason given'}), so their links show og.png")
+    lost = ('<div class="wrap gone" id="lost"><h1>There is no page at this address</h1><p>Look for a company by name or ticker in the field at the top, '
+            'or <a href="/">open the ranking</a>.</p></div>')
+    open(os.path.join(site, "404.html"), "w", encoding="utf-8").write(
+        fill(tpl, TITLE="No page at this address", DESC="Top 100 by market cap", META='<meta name="robots" content="noindex">', MAIN=lost, FOOT=foot))
+    json.dump([[r["n"], at[r["t"]], r["t"]] for *_, r in made], open(os.path.join(site, "names.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    open(os.path.join(site, "sitemap.xml"), "w", encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        "".join(f"<url><loc>{u}</loc><lastmod>{snap.isoformat()}</lastmod></url>\n" for u in [HOME] + [url for _, url, *_ in made]) + "</urlset>\n")
+    open(os.path.join(site, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {HOME}sitemap.xml\n")
+    return len(made), [f"company pages: {len(made)} of {len(co)}, pictures {drawn}"] + notes

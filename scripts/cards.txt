@@ -1,0 +1,4 @@
+# Draws the pictures of shared links, see scripts/cards.py. A hash names the exact file, so no other file can take its place.
+resvg_py==0.5.0 \
+    --hash=sha256:84f2378ecc7a8e38b03429efaefc816daec1b1970114909a6f973393b297c91b \
+    --hash=sha256:1e66216f78c84a27d34ce75f4535d8e26565771be4f1848ddc71e8a7ce78973a

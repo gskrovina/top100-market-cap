@@ -6,6 +6,7 @@
 <title>Top 100 by market cap</title>
 <meta name="description" content="The 100 largest companies in the world by market cap, ranked again after every US close. See who moves up, who is close to getting in, and which shares unlock next.">
 <meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://top100marketcap.com/">
 <meta property="og:title" content="Top 100 by market cap">
 <meta property="og:description" content="The 100 largest companies in the world, ranked again after every US close.">
 <meta property="og:type" content="website">
@@ -484,6 +485,11 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 .notes kbd{margin:0 1px}
 .notes>.reft,.notes>.defs,.notes>ul{grid-column:1/-1}
 .notes ul{margin:0;padding-left:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:6px 28px}
+.notes .wide,.notes .all{grid-column:1/-1}
+.all summary{cursor:pointer;font-weight:600;min-height:28px}
+.all ul{padding:4px 0 6px;list-style:none;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 20px}
+.all a{display:block;padding:3px 0;text-decoration-color:var(--line)}
+.all a:hover{color:var(--ink);text-decoration-color:var(--mark)}
 .reft{overflow-x:auto}
 .reft td,.reft th{text-align:left;white-space:normal;font:400 13px/1.45 var(--body);padding:8px 14px 8px 0;vertical-align:top;position:static;background:none;border-radius:0}
 .reft th{font-weight:600;color:var(--ink)}
@@ -604,6 +610,9 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
   <p>The Extra column menu swaps the last number column. Choosing a column also sorts the list by it. Copy as CSV copies the rows you see, with every column. The Cut line tab shows who is close to entering or leaving the top 100, and it logs every entry and exit. The Unlocks tab puts lockup releases and share issues in date order, and a calendar app can follow them. The Insights tab adds up the 100 companies. The Compare tab puts up to 6 columns side by side, and each column has its own date. A small arrow under a rank shows places gained or lost over the chosen period, among all the names followed here. A search also finds the followed names below rank 100.</p>
   <p>Select the date at the top right to see the page at any earlier US close. In the calendar, the color of a day is the total change of the 100 companies on that day. In Compare, each column has its own calendar, so you can put a company next to its own past or next to another company on another date.</p>
   <p>This page is rebuilt every evening after the US market close from Yahoo Finance daily closes. Prices are the close on {{SNAPFULL}}, read on {{READ}}. Gold, silver, platinum and Bitcoin are the price when read.{{STALELIST}} <span id="n-missing"></span></p>
+  <h2>A page for each company</h2>
+  <p class="wide">Each company has a page of its own. Open it from the details of the company, or type the ticker after the address of this site, as in top100marketcap.com/NVDA. When you share such a page, the link shows a picture with the latest value.</p>
+  @@P@@
   <h2>Sources</h2>
   <div class="reft"><table>
     <thead><tr><th>Source</th><th>Used for</th><th>Read on</th></tr></thead>
@@ -681,6 +690,7 @@ a.ib:hover,button.ib:hover{border-color:var(--ink);background:color-mix(in srgb,
 .p-head .av{width:60px;height:60px;border-radius:8px;font-size:26px}
 .p-head h2{font:800 expanded 25px/1.08 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
 .p-head .tk{font:500 12.5px/1 var(--num);color:var(--muted);margin-top:6px;display:block}
+.p-head .cgo{display:inline-block;margin:11px 0 0}
 .p-desc{margin:0;color:var(--muted);font-size:14.5px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{font:500 11.5px/1 var(--body);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 9px}
@@ -805,7 +815,7 @@ function shareAt(t, n){
   return x[x.length-1][1];
 }
 function shareCount(r){ const s = HX.sh && HX.sh[r.t]; return s ? s.now[1] * shareAt(r.t, dn(r.pd || D.meta.snap)) : null; }
-function mil(v){ return v >= 1e6 ? (v / 1e6).toFixed(3) + " T" : v >= 1e3 ? (v / 1e3).toFixed(v >= 1e5 ? 1 : v >= 1e4 ? 2 : 3) + " B" : v >= 1 ? v.toFixed(v >= 100 ? 0 : 1) + " M" : (v * 1e3).toFixed(0) + " K"; }
+function mil(v){ return v >= 1e6 ? (v / 1e6).toFixed(3) + " T" : v >= 1e3 ? (v / 1e3).toFixed(v >= 1e5 ? 1 : v >= 1e4 ? 2 : 3) + " B" : v >= 1 ? v.toFixed(v >= 100 ? 0 : 1) + " M" : v >= 0.01 ? (v * 1e3).toFixed(0) + " K" : Math.round(v * 1e6).toLocaleString("en-US"); }
 function pct1(v, sign){ const a = Math.abs(v), s = a >= 100 ? Math.round(a).toLocaleString("en-US") : a >= 10 ? a.toFixed(1) : a.toFixed(2); return (sign ? (v > 0 ? "+" : v < 0 ? "\u2212" : "") : "") + s + "%"; }
 // A company with two listings: the value of an average share on day n against the main listing's price, next to the same ratio now.
 function mixAt(b, n){ const x = b.v ? atOB(series("mx", b.t), n) : null; return x ? x[1] * b.p / b.v : 1; }
@@ -1990,7 +2000,7 @@ function renderPane(r){
     '<button type="button" class="ib tx" data-cmp="' + esc(r.t) + '" aria-pressed="' + inC + '" title="' + (inC ? "Remove from Compare" : "Add to Compare" + (state.day === null ? "" : " at " + dLong(state.day))) + '">' + CMPICON + (inC ? "In Compare" : "Compare") + "</button>" +
     (cmp.length && inC ? '<a class="cgo" href="#compare">Compare ' + (cmp.length > 1 ? cmp.length + " " : "") + "\u2192</a>" : "") +
     "</div>";
-  h += '<div class="p-head">' + av(r) + "<div><h2>" + esc(r.n) + '</h2><span class="tk">' + esc(r.t) + (r.ex ? " · " + esc(r.ex) : "") + '</span><span class="where">' + (rc >= 0 ? "#" + (rc + 1) + " company · " : "") + "#" + (ra + 1) + " asset" + (rc >= TOP ? " · outside the top 100" : "") + (state.day === null ? "" : " \u00b7 " + dLong(state.day)) + "</span></div></div>";
+  h += '<div class="p-head">' + av(r) + "<div><h2>" + esc(r.n) + '</h2><span class="tk">' + esc(r.t) + (r.ex ? " · " + esc(r.ex) : "") + '</span><span class="where">' + (rc >= 0 ? "#" + (rc + 1) + " company · " : "") + "#" + (ra + 1) + " asset" + (rc >= TOP ? " · outside the top 100" : "") + (state.day === null ? "" : " \u00b7 " + dLong(state.day)) + "</span>" + (r.page ? '<a class="cgo" href="https://top100marketcap.com/' + r.page + '/">Open the full page</a>' : "") + "</div></div>";
   if (state.day !== null && dn(r.pd) !== state.day) h += '<p class="cap" style="margin:0;font-size:12px;color:var(--muted)">' + (dn(r.pd) < state.day ? "No close on this day. The figures use the close of " : "No free source gives this company\u2019s daily closes. The figures use the close of ") + dLong(dn(r.pd)) + ".</p>";
   if (r.desc) h += '<p class="p-desc">' + esc(r.desc) + "</p>";
   h += '<div class="tags"><span class="tag k">' + KINDLONG[r.k] + "</span>" + (r.cats || []).slice(0, 4).map(c => '<span class="tag">' + esc(c) + "</span>").join("") + "</div>";

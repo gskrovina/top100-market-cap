@@ -1,0 +1,127 @@
+"""The picture that a shared link shows: 1200 x 630, one for each company.
+
+svg() writes the picture as SVG text, and draw() turns many of them into PNG files with resvg_py, which the
+workflow installs from scripts/cards.txt. A company whose picture is missing gets og.png on its page.
+data/fonts holds the two fonts of the site as TTF files, and the width of each letter in widths.json.
+"""
+import base64, html, json, math, os, re, subprocess, sys
+from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
+
+W, H, EDGE = 1200, 630, 64
+INK, MUTED, UP, DOWN, MARK = "#ffffff", "#97a9bd", "#4ad295", "#ff8d76", "#ffd91a"
+esc = html.escape
+
+
+class Pen:
+    """Fonts and letter widths."""
+
+    def __init__(self, folder):
+        self.files = [os.path.join(folder, f) for f in sorted(os.listdir(folder)) if f.endswith(".ttf")]
+        self.wide = json.load(open(os.path.join(folder, "widths.json"), encoding="utf-8"))
+
+    def width(self, text, size, font="Anybody-900-italic"):
+        w = self.wide[font]
+        return size * sum(w.get(c, 0.7) for c in text)
+
+    def fit(self, text, room, big, small, font="Anybody-900-italic"):
+        """([lines], size): the largest size at which the text fits on one line, or else on two."""
+        size = min(big, big * room / max(1, self.width(text, big, font)))
+        words = text.split()
+        if size >= small or len(words) < 2:
+            return [text], size
+        two = min(([" ".join(words[:i]), " ".join(words[i:])] for i in range(1, len(words))),
+                  key=lambda x: max(self.width(l, big, font) for l in x))
+        return two, min(small, small * room / max(self.width(l, small, font) for l in two))
+
+
+def text(x, y, size, s, fill=INK, weight=500, end=False):
+    head = weight == 900
+    return (f'<text x="{x:.1f}" y="{y:.1f}" font-family="{"Anybody" if head else "Archivo"}" font-weight="{weight}"'
+            f'{" font-style=" + chr(34) + "italic" + chr(34) if head else ""} font-size="{size:.1f}" fill="{fill}"'
+            f'{" text-anchor=" + chr(34) + "end" + chr(34) if end else ""}>{esc(s)}</text>')
+
+
+@lru_cache(None)
+def dots():
+    """The lit wall behind the top right corner. Dots of a plain color draw three times faster than a pattern under a mask."""
+    out = []
+    for x in range(7, W, 15):
+        for y in range(7, 420, 15):
+            a = 0.6 * (1 - math.hypot((x - 1030) / 640, y / 400))
+            if a > 0.05:
+                out.append(f'<circle cx="{x}.5" cy="{y}.5" r="2.2" fill="#{0:02x}{round(214 * a):02x}{round(138 * a):02x}"/>')
+    return "".join(out)
+
+
+def line(days):
+    """The value at each close as a path across the lower part of the picture, and the place of its last point."""
+    lo, hi = min(v for _, v in days), max(v for _, v in days)
+    first, span = days[0][0], max(1, (days[-1][0] - days[0][0]).days)
+    top, low, right = 432, 556, W - EDGE - 6
+    at = [(right * (d - first).days / span, low - (low - top) * (v - lo) / ((hi - lo) or 1)) for d, v in days]
+    return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in at), at[-1]
+
+
+def svg(pen, name, sub, place, value, when, moves, days, since, logo, brand):
+    """`moves` is [(change in percent, words)] and `days` is [(day, value)], with the words under the line in `since`.
+    `logo` is SVG text or a data address. `brand` is the mark of the site as SVG."""
+    x, out = EDGE, []
+    if place:   # the number plate
+        w = max(96, pen.width(place, 74) + 44)
+        out.append(f'<path d="M{x + 18} {EDGE}H{x + w + 18:.0f}L{x + w:.0f} {EDGE + 96}H{x}Z" fill="{MARK}"/>')
+        out.append(text(x + 9 + (w - pen.width(place, 74)) / 2 - 4, EDGE + 75, 74, place, "#04140c", 900))
+        x += w + 44
+    if logo:
+        src = "data:image/svg+xml;base64," + base64.b64encode(logo.encode()).decode() if logo.startswith("<") else logo
+        out.append(f'<rect x="{x:.0f}" y="{EDGE}" width="96" height="96" rx="14" fill="#fff"/>'
+                   f'<image x="{x + 12:.0f}" y="{EDGE + 12}" width="72" height="72" href="{esc(src)}"/>')
+        x += 96 + 28
+    lines, size = pen.fit(name, W - 250 - x, 62, 38)
+    y = EDGE + (54 if len(lines) == 1 else 34)
+    for l in lines:
+        out.append(text(x - 2, y, size, l, INK, 900)); y += size * 1.04
+    out.append(text(x, EDGE + 95 if len(lines) == 1 else y - size * 1.04 + 38, 27, sub, MUTED))
+    out.append(text(EDGE - 5, 312, min(118, 118 * (W - 2 * EDGE) / pen.width(value, 118)), value, INK, 900))
+    x = EDGE
+    out.append(text(x, 374, 29, when, MUTED))
+    x += pen.width(when, 29, "Archivo-500") + 34
+    for v, words in moves:
+        s = ("+" if v > 0 else "\u2212" if v < 0 else "") + f"{abs(v):.1f}%"
+        out.append(text(x, 374, 29, s, UP if v > 0 else DOWN if v < 0 else MUTED, 700)); x += pen.width(s, 29, "Archivo-700") + 9
+        out.append(text(x, 374, 29, words, MUTED)); x += pen.width(words, 29, "Archivo-500") + 28
+    if len(days) > 2:
+        d, (px, py) = line(days)
+        out.append(text(EDGE, 602, 21, since, MUTED))
+        out.append(f'<path d="{d}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>'
+                   f'<circle cx="{px:.1f}" cy="{py:.1f}" r="11" fill="{MARK}" stroke="#000" stroke-width="4"/>')
+    mark = re.sub(r"^<svg[^>]*>|</svg>$", "", brand)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">'
+            f'<rect width="{W}" height="{H}" fill="#000"/>' + dots() +
+            f'<g transform="translate({W - EDGE - 178} {EDGE + 4}) scale(.8) translate(-3.2 0)">{mark}</g>' + "".join(out) + "</svg>")
+
+
+def png(job):
+    """Write one file. Returns what went wrong, or None."""
+    path, picture, fonts = job
+    try:
+        import resvg_py
+        open(path, "wb").write(bytes(resvg_py.svg_to_bytes(svg_string=picture, font_files=fonts, skip_system_fonts=True)))
+    except Exception as e:
+        return f"{type(e).__name__}: {e}"
+
+
+def draw(pen, jobs, wait=240):
+    """Draw [(path, SVG text)] in a program of its own, so that a crash or a hang there cannot stop the refresh.
+    Returns the first reason why pictures are missing, or an empty string."""
+    try:
+        done = subprocess.run([sys.executable, os.path.abspath(__file__)], input=json.dumps([(p, s, pen.files) for p, s in jobs]),
+                              capture_output=True, text=True, encoding="utf-8", timeout=wait)
+        return done.stdout.strip() or (f"stopped with code {done.returncode}" if done.returncode else "")
+    except (OSError, subprocess.SubprocessError) as e:
+        return f"{type(e).__name__}"
+
+
+if __name__ == "__main__":
+    with ProcessPoolExecutor() as pool:   # one picture takes 0.1 seconds, and each core draws its own
+        print(next((x for x in pool.map(png, json.load(sys.stdin), chunksize=4) if x), ""))

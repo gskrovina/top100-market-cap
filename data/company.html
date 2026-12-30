@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta name="theme-color" content="#000000">
+{{META}}
+{{HEAD}}
+<style>
+/* The colors, the fonts and the mark above come from template.html. This page scrolls as a whole. */
+html,body{height:auto}
+body{display:block;overflow:visible;background:var(--surface);font-size:15px}
+a{text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:3px}
+img{display:block}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wrap{max-width:1180px;margin-inline:auto;padding-inline:20px}
+
+.bar{background:#000;color:#fff}
+.bar .wrap{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;padding-block:10px}
+.brand{font:600 12.5px/1 var(--body);text-decoration:none;color:#fff}
+.brand svg{display:block;height:27px;width:auto;margin-bottom:5px}
+.brand .t{fill:#fff}.brand .p{fill:var(--mark)}.brand .n{fill:var(--on-mark)}
+.views{display:flex;gap:2px;margin-left:auto;padding:4px;border:1px solid var(--race-3);border-radius:11px;background:var(--race-2)}
+.views a{padding:8px 11px;border-radius:7px;font:600 14px/1.2 var(--body);color:var(--race-mut);text-decoration:none;white-space:nowrap}
+.views a:hover{color:#fff;background:var(--race-3)}
+.find{display:flex;align-items:center;gap:8px;width:220px;min-width:0;padding:0 10px;border:1px solid var(--race-3);border-radius:6px;background:var(--race-2)}
+.find:focus-within{outline:2px solid var(--mark);outline-offset:1px}
+.find svg{flex:none;color:var(--race-mut)}
+.find input{all:unset;flex:1;min-width:0;padding:8px 0;font:400 14px/1.2 var(--body);color:#fff}
+.find input::placeholder{color:var(--race-mut)}
+.bar :focus-visible,.hero :focus-visible{outline-color:var(--mark)}
+
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#000;color:#fff}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,var(--led) 1.3px,transparent 1.7px) 0 0/9px 9px;-webkit-mask:radial-gradient(60% 75% at 78% 0,rgba(0,0,0,.6),transparent);mask:radial-gradient(60% 75% at 78% 0,rgba(0,0,0,.6),transparent)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px 48px;align-items:center;padding-block:26px 32px}
+.who{display:flex;align-items:center;gap:16px}
+.plate{position:relative;isolation:isolate;flex:none;min-width:58px;padding:0 12px;text-align:center;font:italic 900 expanded 34px/60px var(--display);color:var(--on-mark)}
+.plate::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--mark);transform:skewX(-11deg)}
+.tile{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:10px;background:#fff}
+.tile img{width:76%;height:76%;object-fit:contain}
+h1{margin:0;font:italic 900 expanded clamp(25px,3.6vw,42px)/1.02 var(--display);letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+.who p{margin:5px 0 0;font-size:14px;line-height:1.35;color:var(--race-mut)}
+.worth{margin:20px 0 0}
+.worth b{display:block;font:italic 900 expanded clamp(33px,6.3vw,70px)/1 var(--display);letter-spacing:-.03em;white-space:nowrap}
+.worth span{display:block;margin-top:8px;font-size:15px;color:var(--race-mut)}
+.moves{display:flex;flex-wrap:wrap;gap:12px 34px;margin:18px 0 0}
+.moves dt{font-size:13px;color:var(--race-mut)}
+.moves dd{margin:0;text-align:left;font:600 20px/1.3 var(--num)}
+.hero .up{color:#4ad295}.hero .down{color:#ff8d76}
+.say{max-width:62ch;margin:18px 0 0;font-size:16px;line-height:1.5}
+.tower{align-self:center;border-radius:8px;overflow:hidden;background:#00301f;box-shadow:0 0 0 1px #0b6b48,0 0 46px -4px rgba(0,214,138,.42)}
+.tower p{display:flex;justify-content:space-between;margin:0;padding:10px 14px;font-size:12.5px;line-height:1.2;color:var(--race-mut);border-bottom:1px solid #004a31}
+.tower a{display:grid;grid-template-columns:36px 28px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 14px 11px 10px;color:#fff;text-decoration:none;border-bottom:1px solid #004a31}
+.tower a:last-child{border-bottom:0}
+.tower a:hover{background:#075238}
+.tower a:focus-visible{outline-offset:-3px}
+.tower i{position:relative;isolation:isolate;text-align:center;font:italic 900 expanded 15px/24px var(--display)}
+.tower .on{background:#075238}
+.tower .on i{color:var(--on-mark)}
+.tower .on i::before{content:"";position:absolute;inset:0 -1px;z-index:-1;background:var(--mark);transform:skewX(-11deg)}
+.tower .in{border-bottom:2px dashed var(--mark)}
+.tower b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.tower span{font-size:13px;color:var(--race-mut);white-space:nowrap}
+.tower .on span{color:#fff}
+.tower a .av{color:#06170e;font-size:13px}
+.av{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:6px;overflow:hidden;background:#fff;color:#06170e;font:800 expanded 13px/1 var(--display)}
+.av img{width:76%;height:76%;object-fit:contain}
+.sheet .av{box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent)}
+
+.sheet{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:0 56px;align-items:start;padding-block:38px 20px}
+.col{display:flex;flex-direction:column;gap:40px;min-width:0}
+section{min-width:0}
+h2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;margin:0 0 12px;font:800 expanded 19px/1.2 var(--display);letter-spacing:-.01em;text-wrap:balance}
+h2 small{font:500 13px/1.3 var(--num);letter-spacing:0;color:var(--muted)}
+.cap{max-width:78ch;margin:10px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
+dl{margin:0}
+.f{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
+.f:last-child{border-bottom:0}
+.f dt{flex:1 1 0;min-width:0;font-size:14px;color:var(--muted)}
+.f dd{max-width:64%;margin:0;text-align:right;overflow-wrap:anywhere}
+small{font-size:12.5px;line-height:1.35;color:var(--muted)}
+.f small,.trio small,td small{display:block;margin-top:2px}
+
+.plot{position:relative;margin:0 0 0 52px;padding-bottom:26px}
+.pl{position:relative;height:280px}
+.pl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pl path{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.gl{position:absolute;left:0;right:0;height:1px;background:var(--line)}
+.gl span{position:absolute;right:100%;margin-right:8px;transform:translateY(-50%);font:400 12px/1 var(--num);color:var(--muted);white-space:nowrap}
+.xl{position:absolute;top:100%;margin-top:9px;transform:translateX(-50%);font:400 12px/1 var(--num);color:var(--muted);white-space:nowrap}
+.xl.a{transform:none}.xl.z{transform:translateX(-100%)}
+.dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--mark);border:1.5px solid var(--ink)}
+.dot.hi{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:var(--surface)}
+.tag{position:absolute;transform:translate(-50%,-100%);margin-top:-7px;padding:2px 3px;background:var(--surface);font:500 12.5px/1 var(--num);white-space:nowrap}
+.room{margin-top:26px}
+.tag.a{transform:translateY(-100%)}.tag.z{transform:translate(-100%,-100%)}
+.at{position:absolute;top:0;bottom:0;width:1px;background:var(--ink);opacity:.45}
+#days .pl{touch-action:pan-y;cursor:crosshair}
+.bars .pl{display:flex;height:210px}
+.bars .b{position:relative;flex:1;display:flex;align-items:flex-end;justify-content:center}
+.bars .b i{display:block;width:min(74%,24px);min-height:1px;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--ink) 30%,var(--surface))}
+.bars .b:hover i{background:var(--ink)}
+.bars .now i{background:var(--mark);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.bars .xl{left:50%}
+
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px}
+.trio>div{border-top:3px solid var(--ink);padding-top:10px}
+.trio dt{font-size:14px;color:var(--muted)}
+.trio dd{margin:0;text-align:left}
+.trio b{display:block;font:600 24px/1.25 var(--num);letter-spacing:-.02em}
+.roll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+th{padding:0 0 6px 12px;text-align:right;vertical-align:bottom;font:600 12.5px/1.3 var(--body);color:var(--muted);border-bottom:1px solid var(--ink)}
+td{padding:8px 0 8px 12px;text-align:right;vertical-align:top;white-space:nowrap;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{padding-left:0;text-align:left;white-space:normal}
+td b{font-weight:600}
+td em{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid var(--line);border-radius:99px;font-style:normal;font-size:12px;color:var(--muted)}
+td em.unlock{border-color:currentColor}
+summary{padding:12px 0 2px;cursor:pointer;font-weight:600;font-size:14px}
+.rng{position:relative;display:block;width:130px;height:4px;margin:8px 0 6px auto;border-radius:2px;background:var(--line)}
+.rng i{position:absolute;top:-4px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.peer{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.peer:last-of-type{border-bottom:0}
+.peer:hover b{text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:3px}
+.peer b{flex:1;min-width:0;font-weight:600}
+.peer span:last-child{font-size:13.5px;color:var(--muted)}
+.go{display:inline-block;margin-top:14px;padding:10px 14px;border-radius:8px;background:var(--mark);color:var(--on-mark);font-weight:600;text-decoration:none}
+.go:hover{background:var(--ink);color:var(--surface)}
+footer{margin-top:26px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--muted)}
+footer .wrap{padding-block:18px 40px}
+footer p{max-width:92ch;margin:0 0 8px}
+.gone{min-height:52vh;padding-block:48px}
+.gone h1{color:var(--ink)}
+
+@media (max-width:1040px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.tower{width:100%}.sheet{grid-template-columns:minmax(0,1fr);gap:40px}.col{display:contents}.sheet section{order:var(--o)}}
+@media (max-width:760px){.bar .wrap{padding-block:9px}.views{order:3;flex:1 1 100%;gap:0;margin:0 -4px;padding:3px}.views a{flex:1 1 auto;padding:9px 2px;text-align:center;font-size:clamp(10.5px,3.1vw,13.5px)}.find{flex:1 1 140px;width:auto;margin-left:auto}}
+@media (max-width:640px){.wrap{padding-inline:16px}.who{gap:12px}.plate{min-width:46px;padding:0 9px;font-size:26px;line-height:48px}.tile{width:48px;height:48px}.moves{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+  .pl{height:220px}.plot{margin-left:46px}.trio{grid-template-columns:minmax(0,1fr);gap:16px}.trio>div{border-top-width:2px}.hn{display:none}table{font-size:13px}td,th{padding-left:8px}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="/" aria-label="Top 100 by market cap">{{MARK}}<span aria-hidden="true">by market cap</span></a>
+  <nav class="views" aria-label="Views of the ranking"><a href="/#companies">Companies</a><a href="/#assets">Assets</a><a href="/#cutline">Cut line</a><a href="/#unlocks">Unlocks</a><a href="/#insights">Insights</a><a href="/#compare">Compare</a></nav>
+  <form class="find" id="find"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input type="search" list="names" placeholder="Find a company" aria-label="Find a company by name or ticker" autocomplete="off"><datalist id="names"></datalist></form>
+</div></header>
+<main>
+{{MAIN}}
+</main>
+<footer><div class="wrap">
+{{FOOT}}
+</div></footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id), find = $("find"), field = find.querySelector("input"), plain = s => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+  // The readout beside a chart's heading follows the pointer and goes back to the latest value.
+  const read = (id, t) => { const e = $(id); if (e) e.textContent = t || e.dataset.d; };
+  document.querySelectorAll(".bars .b").forEach(b => { b.addEventListener("pointerenter", () => read("ro-y", b.dataset.r)); b.addEventListener("pointerleave", () => read("ro-y")); });
+  const plot = $("days");
+  if (plot){
+    const d = JSON.parse($("d").textContent), box = plot.querySelector(".pl"), at = plot.querySelector(".at"), M = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "), last = d.v[d.v.length - 1][0] || 1;
+    const day = n => { const x = new Date(Date.parse(d.start) + n * 864e5); return M[x.getUTCMonth()] + " " + x.getUTCDate() + ", " + x.getUTCFullYear(); };
+    const cap = v => v >= 1e6 ? "$" + (v / 1e6).toFixed(3) + " T" : "$" + (v / 1e3).toFixed(2) + " B";
+    box.addEventListener("pointermove", e => {
+      const r = box.getBoundingClientRect(), n = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * last;
+      const p = d.v.reduce((a, b) => Math.abs(b[0] - n) < Math.abs(a[0] - n) ? b : a);
+      at.hidden = false; at.style.left = 100 * p[0] / last + "%"; read("ro-d", day(p[0]) + ": " + cap(p[1]));
+    });
+    box.addEventListener("pointerleave", () => { at.hidden = true; read("ro-d"); });
+  }
+  // names.json holds [name, address, ticker] of every company.
+  let names = null;
+  const load = () => names = names || fetch("/names.json").then(r => r.json()).then(l => { l.forEach(x => { const o = document.createElement("option"); o.value = x[0]; o.label = x[2]; $("names").append(o); }); return l; });
+  const go = (s, some) => load().then(l => { const q = plain(s), x = q && (l.find(x => plain(x[0]) === q || plain(x[2]) === q || plain(x[1]) === q || plain(x[2].split(".")[0]) === q) || (some && (l.find(x => plain(x[0]).startsWith(q)) || (q.length > 3 && l.find(x => plain(x[0]).includes(q)))))); if (x && !(some && $("lost") && plain(location.pathname) === plain(x[1]))) location.href = "/" + x[1] + "/"; return !!x; });
+  field.addEventListener("focus", load, {once:true});
+  field.addEventListener("change", () => go(field.value));
+  field.addEventListener("input", () => field.setCustomValidity(""));
+  find.addEventListener("submit", e => { e.preventDefault(); if (field.value) go(field.value, true).then(ok => { if (!ok){ field.setCustomValidity("No company here has this name or ticker."); field.reportValidity(); } }); });
+  if ($("lost")) go(decodeURIComponent(location.pathname), true);
+})();
+</script>
+</body>
+</html>

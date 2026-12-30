@@ -1,2 +1,4 @@
 __pycache__/
 .pytest_cache/
+# The pages of the companies. Every run makes them again (scripts/pages.py).
+data/site/*/

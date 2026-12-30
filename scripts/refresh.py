@@ -40,6 +40,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cutline as CUT
 import filings as FILINGS
 import history as HIST
+import pages as PAGES
 import profiles as PROFILES
 import ratios as RATIOS
 import results as RESULTS
@@ -436,7 +437,12 @@ def main(sources=None, now=None):
                  "mx": {t: HIST.encode(past.mix(t), start) for t in F["blocks"] if t in syms and t in C},
                  "s": us_days, "log": L or None,
                  "sh": SHARES.page(C, set(syms), start, snap.isoformat(), F["float"])}
-    html = tpl.replace("@@D@@", json.dumps(D, separators=(",", ":"), ensure_ascii=False))
+    at = PAGES.addresses([r for r in D["rows"] if r["k"] == "co"])
+    for r in D["rows"]:
+        if r["t"] in at:
+            r["page"] = at[r["t"]]
+    html = tpl.replace("@@P@@", PAGES.listed(D["rows"]))
+    html = html.replace("@@D@@", json.dumps(D, separators=(",", ":"), ensure_ascii=False))
     html = html.replace("@@H@@", json.dumps(page_hist, separators=(",", ":")))
     logos = os.path.join(DIR, "logos.json")   # one picture per ticker; a name without one shows its first letter
     marks = json.load(open(logos, encoding="utf-8"))["svg"] if os.path.exists(logos) else {}
@@ -483,6 +489,12 @@ def main(sources=None, now=None):
     cov["followed"] = len(all_co)
     cov["entered"] = [r["n"] for r in co if r["t"] not in members]
     cov["left"] = [names_of[t] for t in members if t not in {r["t"] for r in co}]
+    if os.path.exists(os.path.join(DIR, "company.html")):
+        try:
+            cov["pages"], said = PAGES.build(DIR, SITE, D["rows"], past, C, B, page_hist["sh"], L, marks, snap, clock if INTRADAY else None)
+        except Exception as e:   # the main page is done, so it goes online without them, and the coverage check of the workflow reports it
+            cov["pages"], said = 0, [f"company pages: none, {type(e).__name__}: {e}"]
+        log += said
     json.dump(cov, open(os.path.join(SITE, "coverage.json"), "w"), indent=1)
     rep = [f"close {snap}, read {now.isoformat(timespec='minutes')}", f"updated {len(done)} of {len(D['rows'])}", "sources: " + ", ".join(f"{k} {v}" for k, v in used.most_common()),
            f"coverage: {cov['fresh']} of {cov['total']} top-100 companies current ({cov['pct']}%, target {COVERAGE_TARGET}%)",
