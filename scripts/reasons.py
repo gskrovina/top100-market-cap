@@ -82,6 +82,25 @@ def starts(first, last, snap):
     return kept
 
 
+def company(r, past, home, snap):
+    """The splits of one company, or None when it has fewer than two closes."""
+    t, last = r["t"], dt.date.fromisoformat(r["pd"])
+    held = [d for d in sorted(HIST.decode(past.H["px"].get(t, ""), past.start)) if d <= last]
+    if len(held) < 2:
+        return None
+    size = {}
+    for sym, n, _, _ in past.parts(t, last):
+        c = currency(t, sym, past, home)
+        size[c] = size.get(c, 0) + n * (past.usd(sym, last) or 0)
+    one = {"cur": sorted((c for c in size if c != "USD" and c not in past.pegs), key=lambda c: -size[c]), "from": {}}
+    for k, d in starts(held[0], last, snap):
+        a = max(x for x in held if x <= d)
+        s = split(past, t, a, last, home, r["m"]) if (d - a).days <= GAP_DAYS else None
+        if s:
+            one[k], one["from"][k] = s, a
+    return one
+
+
 def work(rows, past, home, snap, log=None):
     """{ticker: {"cur": currencies, largest block first, "from": {period: first close}, period: split()}} for every company with stored closes."""
     out, none = {}, []
@@ -89,23 +108,13 @@ def work(rows, past, home, snap, log=None):
         t = r["t"]
         if r["k"] != "co" or t not in past.C or not r.get("pd"):
             continue
-        last = dt.date.fromisoformat(r["pd"])
-        held = [d for d in sorted(HIST.decode(past.H["px"].get(t, ""), past.start)) if d <= last]
-        if len(held) < 2:
-            continue
-        size = {}
-        for sym, n, _, _ in past.parts(t, last):
-            c = currency(t, sym, past, home)
-            size[c] = size.get(c, 0) + n * (past.usd(sym, last) or 0)
-        one = {"cur": sorted((c for c in size if c != "USD" and c not in past.pegs), key=lambda c: -size[c]), "from": {}}
-        for k, d in starts(held[0], last, snap):
-            a = max(x for x in held if x <= d)
-            s = split(past, t, a, last, home, r["m"]) if (d - a).days <= GAP_DAYS else None
-            if s:
-                one[k], one["from"][k] = s, a
-        if one["from"]:
+        try:
+            one = company(r, past, home, snap)
+        except (ArithmeticError, ValueError):     # a close or a count of zero costs this company its reasons, and the run goes on
+            one = {"from": {}}
+        if one and one["from"]:
             out[t] = one
-        else:
+        elif one:
             none.append(t)
     if none and log is not None:
         log.append("no reasons for the change of " + ", ".join(none) + ": its parts do not give the value on the page, or a price is missing")

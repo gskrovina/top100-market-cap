@@ -73,6 +73,10 @@ def test_no_parts_without_a_price_or_away_from_the_value_on_the_page():
     assert WHY.split(past, "X", A, B, {}, 155e9) is None
     log = []
     assert WHY.work([{"t": "X", "k": "co", "pd": B.isoformat(), "m": 155e9}], past, {}, B, log) == {} and "no reasons for the change of X" in log[0]
+    # A close of zero costs one company its reasons. The others keep theirs.
+    past, log = small({"X": (100, 0), "Z": (100, 110)}, {}, {"X": (1000, 1000, {}), "Z": (1000, 1000, {})}), []
+    assert list(WHY.work([{"t": t, "k": "co", "pd": B.isoformat(), "m": m} for t, m in (("X", 1e11), ("Z", 1.1e11))], past, {}, B, log)) == ["Z"]
+    assert log == ["no reasons for the change of X: its parts do not give the value on the page, or a price is missing"]
 
 
 def test_periods():
