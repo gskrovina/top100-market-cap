@@ -31,12 +31,12 @@ def src(end, skip=(), jump=None):
     return fn
 
 
-def run(tmp, sources, now=NOW, data=None):
+def run(tmp, sources, now=NOW, data=None, extra=()):
     d = tmp / "d"
     if d.exists():
         shutil.rmtree(d)
     d.mkdir()
-    for f in ("template.html", "results.json", "profiles.json"):
+    for f in ("template.html", "results.json", "profiles.json", *extra):
         shutil.copy(os.path.join(ROOT, "data", f), d)
     D = json.load(open(data or os.path.join(ROOT, "data", "data.json")))
     if not data:  # fake prices start fresh: no stored close to chain from
@@ -58,7 +58,7 @@ def test_all_sources_up(tmp_path):
     assert cov["close"] == "2026-12-22"
     assert cov["pct"] >= 99, rep
     html = open(d / "site" / "index.html").read()
-    assert "{{" not in html and not re.search(r"@@[DHL]@@", html)
+    assert "{{" not in html and not re.search(r"@@[DHLP]@@", html)
 
 
 def test_yahoo_down_falls_back(tmp_path):
@@ -571,7 +571,7 @@ def test_companies_enter_and_leave(tmp_path):
 
 
 def test_new_year(tmp_path):
-    # The first close of 2027: last year's bar is the Dec 31 value and a bar for 2027 starts.
+    # The first close of 2027: last year's bar is the Dec 31 value and a bar for 2027 starts. A company's bar for last year is always count x price.
     d31, d4 = dt.date(2026, 12, 31), dt.date(2027, 1, 4)
     ser = lambda a, b, c: [(x, a) for x, _ in flat(1, end=dt.date(2026, 12, 30))] + [(d31, b), (d4, c)]
     px = {"AAPL": ser(100, 110, 121), "GC=F": ser(4000, 4100, 4200)}
@@ -584,9 +584,10 @@ def test_new_year(tmp_path):
     at = lambda day: dt.datetime(day.year, day.month, day.day, 23, tzinfo=dt.timezone.utc)
     rows, cov, rep = go(d, {t: [x for x in s if x[0] <= d31] for t, s in px.items()}, now=at(d31))
     assert rows["AAPL"]["h"][-1] == [2026, 1.1e11] and rows["AAPL"]["ytd"] == 10
+    assert "end of 2025 from count and price: 1 value moved by more than 2%, the most AAPL $100.0 B, before $95.0 B" in rep
     rows, cov, rep = go(d, px, now=at(d4))
     assert cov["close"] == "2027-01-04"
-    assert rows["AAPL"]["h"] == [[2024, 9e10], [2025, 9.5e10], [2026, 1.1e11], [2027, 1.21e11]]
+    assert rows["AAPL"]["h"] == [[2024, 9e10], [2025, 1e11], [2026, 1.1e11], [2027, 1.21e11]]   # 2025: 1,000 million shares at $100, in place of the stored 95 billion
     assert rows["AAPL"]["ytd"] == 10 and rows["AAPL"]["d1"] == 10
     assert [y for y, _ in rows["GOLD"]["h"]] == [2025, 2026, 2027] and rows["GOLD"]["h"][1][1] == round(28e12 * 1.025)
     # The same close read twice adds nothing.

@@ -59,6 +59,8 @@ jobs:
       - name: Install
         run: |
           for i in 1 2 3; do pip install -q "yfinance>=0.2.54,<0.3" pandas pytest && break; sleep 20; done
+          # The pictures of shared links. A run without the package still makes every page.
+          pip install -q --only-binary :all: --require-hashes -r scripts/cards.txt || echo "::warning::no package for the pictures of shared links"
       - name: Offline tests
         # The tests check the code on a push to a branch, before it reaches main. Some of them read
         # the stored data, which changes every day, so in a daily run a failed test only warns.
@@ -122,7 +124,7 @@ jobs:
         if: ${{ steps.deploy.outcome == 'failure' }}
         uses: actions/deploy-pages@v4
       - name: Coverage check
-        # Fails the run (and GitHub emails the repo owner) when too few names are current.
+        # Fails the run (and GitHub emails the repo owner) when too few names are current or a company page is missing.
         # Close runs only, so a bad morning does not send 26 emails.
         if: ${{ inputs.mode != 'intraday' }}
         run: |
@@ -131,5 +133,6 @@ jobs:
           c = json.load(open("data/site/coverage.json"))
           print(f"{c['fresh']} of {c['total']} current ({c['pct']}%), target {c['target']}%")
           if c["stale"]: print("older close:", ", ".join(c["stale"]))
-          sys.exit(0 if c["pct"] >= c["target"] else 1)
+          print(f"{c['pages']} of {c['followed']} company pages")
+          sys.exit(0 if c["pct"] >= c["target"] and c["pages"] == c["followed"] else 1)
           PY
