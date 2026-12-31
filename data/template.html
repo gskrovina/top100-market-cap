@@ -839,8 +839,11 @@ function rowAt(b, n){
   const a = series("px", b.t), hit = atOB(a, n), o = {past:1, d1:null, d7:null, d30:null, ytd:null};
   FIXED.forEach(k => { if (b[k] !== undefined) o[k] = b[k]; });
   if (!hit || !b.pl){
-    // No daily source for this name: its one stored close counts for every day of the log, and from its own date on.
-    if (hit || !b.pd || n < Math.min(dn(b.pd), LOG ? L0 : Infinity) || HX.px[b.t]) return null;
+    // No daily source for this name: a value that a person entered stands until the next one, and the latest from its own date on.
+    if (hit || !b.pd || HX.px[b.t]) return null;
+    const old = n < dn(b.pd) ? (HX.val && HX.val[b.t] || []).filter(e => dn(e[0]) <= n).pop() : null;
+    if (old) return prep(Object.assign(o, {m:old[1], p:b.p * old[1] / b.m, pd:old[0]}));
+    if (n < Math.min(dn(b.pd), LOG ? L0 : Infinity)) return null;
     return prep(Object.assign(o, {m:b.m, p:b.p, pd:b.pd}));
   }
   const fx = fxRatio(b, hit[0]); if (fx === null) return null;

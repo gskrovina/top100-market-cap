@@ -264,11 +264,14 @@ def test_the_list_for_the_weekly_check(tmp_path, capsys):
     assert [x.split(" (")[0] for x in lists[2]] == ["Loss Co", "Dear Co"]
     assert lists[3] == ["Soon Co: Shares of the founders. Estimated for 2026-04-05"]
     assert lists[4] == ["Old Co: 384.5 million shares, entered for 2025-12-20, https://example.com/shares"]
+    # Nobody sends the closes of the first one, so a person renews its value every two weeks.
+    old = lambda pd: list(todo.todo([{**rows[1], "pd": pd}], B, {}, C, [], dt.date(2026, 3, 30), F={"values": {"OUT": []}}).values())[5]
+    assert old("2026-03-16") == [] and old("2026-03-15") == ["Out Co (OUT): the value here is that of 2026-03-15"]
     # A sentence for these 12 months is there already.
     B["LOSS"]["why"], B["DEAR"]["why"] = ["2025-12-31", "It paid a fine."], ["2025-09-30", "An older one."]
     assert [x.split(" (")[0] for x in list(todo.todo(rows, B, {"US": NAMES}, C, [], dt.date(2026, 3, 30)).values())[2]] == ["Dear Co"]
     # With the stored data, and with a report of the run that names a company.
-    for f in ("data.json", "results.json", "shares.json", "sec.json", "filings.json", "scan.json", "log.json"):
+    for f in ("data.json", "results.json", "shares.json", "sec.json", "filings.json", "scan.json", "log.json", "facts.json"):
         shutil.copy(os.path.join(ROOT, "data", f), tmp_path / f)
     os.mkdir(tmp_path / "site")
     (tmp_path / "site" / "report.txt").write_text("Top 100\n  a person has to enter these reports: 1: Odd Co (to 2026-03-31, no figure for the sales)\n")

@@ -30,6 +30,7 @@ Market cap is the share count times the close times the exchange rate. Every run
 
 - `blocks` splits the share count of a company with two listings that trade at different prices, such as ICBC in Shanghai and in Hong Kong. Each block counts at its own price. The entry with `null` takes the rest of the count. Update the fixed number when the company sells new shares in that market.
 - `bars` holds year-end values in billions of dollars that replace wrong ones, for ICBC and TSMC. They were worked out by hand from the closes, the exchange rates and the listed shares of those years.
+- `values` holds what a company was worth on a day, in billions of dollars, with the document that says so. International Holding Company needs it, because no free source sends its closes. A value stands until the next one. To renew it, add a line with the day of the close, the dollar value and the page you read it on.
 - `home` names the currency of the home exchange, for a company that is followed through its US shares. The next section uses it. `USD` stands for a company that trades mostly in the United States.
 - `float` gives the day a float was read, when that was not Dec 23, 2026. Lockups that end after that day are added to the float.
 - `fix` corrects a single stored figure once. A newer reading of that figure stays.
@@ -92,6 +93,7 @@ The other 61 companies need a person. Most of them report outside the United Sta
 - net incomes that need a sentence, which are losses and P/E ratios above 100 after a fall in profit
 - unlock days that were estimates and are now less than two weeks away
 - share counts that a person entered more than 92 days ago
+- the value of International Holding Company, once it is more than two weeks old
 - companies that nobody follows yet and that came close to rank 100
 - companies that came into the top 100 this year or dropped out, as long as `data/years.json` has no sentence about them
 
@@ -102,7 +104,7 @@ Work through it in this order:
 3. Put the day of the next results into `next` when the company has announced it. Take out a day that has passed.
 4. Write the sentences for `why` from what the report says.
 5. Compare each estimated unlock day with the company's own report, then correct it in `data/shares.json`.
-6. Look up the newest count of each company on the list of share counts. Put it and its day into `now`, and the source into `own`.
+6. Look up the newest count of each company on the list of share counts. Put it and its day into `now`, and the source into `own`. For a company without daily closes, add its newest value to `values` in `data/facts.json`.
 7. Add the companies that came close, as "Which companies are followed" describes.
 8. Find out why each company on the last list moved, and write one sentence with its source into `data/years.json`.
 9. Run `python -m pytest -q tests`, push a branch and read the figures of these companies in the run report.

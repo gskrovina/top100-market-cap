@@ -160,10 +160,13 @@ def top(rows):
 
 def ranking(rows, past, snap):
     """A function from a day to [(ticker, value), ...], largest first. The latest close takes the values on
-    the page. An earlier day takes the closes and share counts of that day, like the date picker does."""
+    the page. An earlier day takes the closes and share counts of that day, like the date picker does.
+    A company without closes takes the last value that a person entered up to that day ("values" in facts.json)."""
     def value(r, day):
-        if day == snap and (r.get("pd") or "") <= snap.isoformat() or not past.H["px"].get(r["t"]):
+        if day == snap and (r.get("pd") or "") <= snap.isoformat():
             return r["m"]
+        if not past.H["px"].get(r["t"]):
+            return day.isoformat() < (r.get("pd") or "") and WORTH.typed(past.F, r["t"], day) or r["m"]
         return past.at_close(r["t"], day)
     return lambda day: sorted(((r["t"], v) for r in rows if r["k"] == "co" and (v := value(r, day))), key=lambda x: (-x[1], x[0]))
 
@@ -293,6 +296,7 @@ def main(sources=None, now=None):
         name, ser, tried = S.fetch(sym, srcs, now, want=held)
         if not name:
             log.append(f"no data: {t} {r['n']} (tried " + ", ".join(f"{a} {b or 'none'}" for a, b in tried) + ")")
+            WORTH.renew(r, F, log)
             continue
         last_day, close = ser[-1]
         if held and last_day < held and r.get("pl"):   # without "pl" the held date was typed by hand
@@ -476,7 +480,8 @@ def main(sources=None, now=None):
                  "px": {t: v for t, v in H["px"].items() if t in syms}, "cur": cur,
                  "mx": {t: HIST.encode(past.mix(t), start) for t in F["blocks"] if t in syms and t in C},
                  "s": us_days, "log": L or None,
-                 "sh": SHARES.page(C, set(syms), start, snap.isoformat(), F["float"]), "why": WHY.page(why)}
+                 "sh": SHARES.page(C, set(syms), start, snap.isoformat(), F["float"]), "why": WHY.page(why),
+                 "val": {t: [[d, round(v * 1e9)] for d, v, *_ in xs] for t, xs in F["values"].items() if t in syms}}
     at = PAGES.addresses([r for r in D["rows"] if r["k"] == "co"])
     for r in D["rows"]:
         if r["t"] in at:

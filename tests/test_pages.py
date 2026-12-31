@@ -11,6 +11,7 @@ import cards as CARDS
 import cutline as CUT
 import history as HIST
 import pages as PAGES
+import parts as PARTS
 import reasons as WHY
 import refresh
 import results as RESULTS
@@ -177,6 +178,25 @@ def test_a_company_without_daily_closes_says_so(made):
     for r in co:
         text = pages[PAGES.addresses(co)[r["t"]]]
         assert ('id="days"' in text) != ("The chart starts after five closes." in text or "No free source gives the daily closes" in text), r["t"]
+    # What a person entered for earlier days stands there with its source, the newest value first.
+    for t, xs in read("facts.json")["values"].items():
+        text = pages[PAGES.addresses(co)[t]]
+        seen = [text.index(f"<td>{PARTS.long(PARTS.day(d))}</td><td>{PARTS.cap(v * 1e9)}</td><td>{PARTS.link(u, name)}</td>") for d, v, u, name in reversed(xs)]
+        assert seen == sorted(seen) and "stands until the next one" in text, t
+
+
+def test_a_new_company_has_a_page_before_its_first_price(tmp_path, monkeypatch):
+    """A row from watch.json has no price in the listing currency until a source sends one."""
+    monkeypatch.setattr(CARDS, "draw", fake_draw)
+    w = stored()
+    new = next(r for r in w["rows"] if r["t"] == "SIE.DE")
+    for k in ("rnow", "rlo", "rhi", "rng", "rp", "off", "pl"):
+        new.pop(k, None)
+    w["past"].H["px"].pop("SIE.DE")
+    n, said = PAGES.build(DATA, str(tmp_path), **w)
+    text = (tmp_path / "siemens" / "index.html").read_text(encoding="utf-8")
+    assert n == sum(r["k"] == "co" for r in w["rows"]), said
+    assert "Prices are in US dollars." in text and "The last price of SIE.DE" not in text
 
 
 def test_the_dates_under_a_chart_never_touch():

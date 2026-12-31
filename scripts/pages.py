@@ -64,10 +64,13 @@ def series(r, past):
     return [(d, v) for d, v in got if v] + [(last, r["m"])]
 
 
-def day_chart(r, days, start):
+def day_chart(r, days, start, typed=()):
     if len(days) < 5:
+        rows = [(long(day(d)), cap(v * 1e9), link(u, esc(name))) for d, v, u, name in reversed(typed) if d < r["pd"]]
         return section(1, "Value day by day", '<p class="cap">' + ("The chart starts after five closes." if len(days) > 1 else
-                       f"No free source gives the daily closes of this company. The latest one here is that of {long(days[-1][0])}.") + "</p>")
+                       f"No free source gives the daily closes of this company. The latest one here is that of {long(days[-1][0])}.") +
+                       (" Each earlier value comes from a published document and stands until the next one." if rows else "") + "</p>" +
+                       (table(("Date", "Market cap", "Source"), rows) if rows else ""))
     first, last, top = days[0][0], days[-1][0], max(days, key=lambda x: x[1])
     note = (f"The line starts on {long(first)}{', the first day of trading' if new(first, start) else ''}. " +
             ("The latest value is the highest one so far." if top[0] == last else f"Its highest point is {words(top[1])}, on {long(top[0])}."))
@@ -258,7 +261,7 @@ def worked(r, c, past):
     if len(rows) > 1:
         rows.append(["<b>Together</b>", "", "", f"<b>{cap(r['m'])}</b>"])
     note, cur, rate = "Prices are in US dollars.", past.cur_of(r["t"]), r["p"] / r["rnow"] if r.get("rnow") else 1
-    if cur != "USD":
+    if cur != "USD" and r.get("rnow"):
         note += f" The last price of {esc(r['t'])} was {number(r['rnow'])} {cur}, " + (f"at {number(1 / rate)} {cur} for $1." if rate < 0.05 else f"and 1 {cur} is ${fix(rate, 4)}.")
     if r.get("ls"):
         note += " These shares trade at different prices, so each kind counts at its own price."
@@ -463,7 +466,7 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
             logo = f'<span class="tile"><img src="/{at[t]}/{pic[t]}" alt="" width="46" height="46"></span>' if t in pic else ""
             hero = (f'<div class="hero"><div class="wrap"><div><div class="who"><span class="plate"><span class="vh">Rank </span>{i + 1}</span>{logo}<div><h1>{esc(r["n"])}</h1><p>{esc(t)}{" on " + esc(r["ex"]) if r.get("ex") else ""}</p></div></div>'
                     f'<p class="worth"><b>{words(r["m"])}</b><span>market cap {when}</span></p><dl class="moves">{moves}</dl><p class="say">{say(r, i, co)}</p></div>{tower(r, i, co, tile, at)}</div></div>')
-            left = day_chart(r, days, past.start) + reasons(r, (why or {}).get(t), past, C.get(t), snap) + year_chart(r, snap, abroad) + books(r, B.get(t), snap) + shares(r, shown.get(t), snap)
+            left = day_chart(r, days, past.start, past.F["values"].get(t, ())) + reasons(r, (why or {}).get(t), past, C.get(t), snap) + year_chart(r, snap, abroad) + books(r, B.get(t), snap) + shares(r, shown.get(t), snap)
             right = figures(r, snap) + worked(r, C.get(t), past) + place(r, i, co, past.H, log, past.start, ranks.get(t, []), sessions) + profile(r) + peers(r, co, tile, at)
             body = f'{hero}\n<div class="wrap sheet"><div class="col">{left}</div>\n<div class="col">{right}<section style="--o:10"><a class="go" href="/#d-{address(t.replace(".", "-"))}">Open in the ranking</a></section></div></div>'
             page = fill(tpl, TITLE=esc(title), DESC=esc(desc), META=meta(title, desc, url, "@@CARD@@") + "\n" + known(r, url, snap, pic.get(t)), STYLE="", MAIN=body, FOOT=foot)

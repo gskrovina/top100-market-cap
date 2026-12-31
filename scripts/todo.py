@@ -3,8 +3,8 @@
 
 Usage: python scripts/todo.py data [YYYY-MM-DD]
 Prints the reports to enter, the results days to look up, the net incomes that need a sentence, the unlock
-days to confirm, the share counts to look up again, the companies to follow, and the companies whose move into or
-out of the top 100 needs a sentence. It writes nothing. The day is today when it is left out.
+days to confirm, the share counts and the values to look up again, the companies to follow, and the companies whose
+move into or out of the top 100 needs a sentence. It writes nothing. The day is today when it is left out.
 """
 import datetime as dt, json, os, sys
 
@@ -14,6 +14,7 @@ import filings as FILINGS
 import results as R
 import scan as SCAN
 import shares as SHARES
+import worth as WORTH
 
 AHEAD = 14      # days to look ahead for unlocks and the end of a quarter, and to wait for a report after that end
 HIGH = 100      # a P/E above this one makes a reader wonder
@@ -36,9 +37,9 @@ def moved(L, notes, today):
     return out
 
 
-def todo(rows, B, S, C, refused, today, W=None, L=None, notes=None):
+def todo(rows, B, S, C, refused, today, W=None, L=None, notes=None, F=None):
     """{heading: [line, ...]}. `refused` holds the lines of the run report on reports that the SEC reader left out,
-    W is data/scan.json, L is data/log.json, and `notes` are the sentences of data/years.json."""
+    W is data/scan.json, L is data/log.json, `notes` are the sentences of data/years.json, and F is data/facts.json."""
     rank = {r["t"]: i for i, r in enumerate(sorted((r for r in rows if r["k"] == "co"), key=lambda r: -r["m"]), 1)}
     name = {r["t"]: r["n"] for r in rows}
     enter, look, why, unlock, count = [], [], [], [], []
@@ -64,9 +65,11 @@ def todo(rows, B, S, C, refused, today, W=None, L=None, notes=None):
         day, n = c.get("now", ["9999-12-31", 0])
         if c.get("own") and (today - R.day(day)).days > SHARES.OWN_DAYS - 2 * AHEAD:
             count.append(f"{name.get(t, t)}: {n:,.1f} million shares, entered for {day}, {c['own']['u']}")
+    old = [f"{r['n']} ({r['t']}): the value here is that of {r['pd']}" for r in rows if r["t"] in (F or {}).get("values", {}) and (today - R.day(r["pd"])).days > AHEAD]
     return {"Reports to enter in data/results.json": enter + refused, "Results days to look up (next in data/results.json)": look,
             "Net incomes that a sentence can explain (why in data/results.json)": why, "Unlock days to confirm (data/shares.json)": unlock,
             "Share counts to look up again (own in data/shares.json)": count,
+            "Values to look up again (values in data/facts.json)": old,
             "Companies to follow (data/watch.json)": [f"{W['names'].get(t, t)} ({t}): {p:.0f}% of the value at rank 100 on {W['read']}" for t, p in (W or {}).get("near", [])],
             "Moves that need a sentence (data/years.json)": [f"{name.get(t, t)} ({t}) {what} the top 100 in {y}" for y, t, what in (moved(L, notes or {}, today) if L else [])]}
 
@@ -79,7 +82,7 @@ def main(d, today):
     mark = "a person has to enter these reports: "
     refused = [line.strip().split(": ", 2)[2] for line in open(path) if line.strip().startswith(mark)] if os.path.exists(path) else []
     for head, lines in todo(read("data.json")["rows"], B, FILINGS.load(os.path.join(d, "sec.json")), read("shares.json"), refused, today,
-                            SCAN.load(os.path.join(d, "scan.json")), read("log.json"), DAYS.load(d)).items():
+                            SCAN.load(os.path.join(d, "scan.json")), read("log.json"), DAYS.load(d), WORTH.load(os.path.join(d, "facts.json"))).items():
         print(f"{head}: {len(lines) or 'none'}")
         for line in lines:
             print("  " + line)

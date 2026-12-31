@@ -802,6 +802,51 @@ def test_the_log_before_its_first_day_online_is_worked_out_again():
     assert said[0] == f"log: {30 - CUT.SAID} earlier rows are new or changed" and len(said) == CUT.SAID + 1 and said[-1].startswith("2025-12-30")
 
 
+def test_values_that_a_person_entered(tmp_path):
+    import refresh, worth
+    typed = [["2025-12-31", 100, "https://example.com/a", "Report A"], ["2026-06-30", 92, "https://example.com/b", "Report B"]]
+    F = {"values": {"MSFT": typed}}
+    assert [worth.typed(F, "MSFT", dt.date.fromisoformat(d)) for d in ("2025-12-30", "2025-12-31", "2026-06-29", "2026-12-01")] == [None, 1e11, 1e11, 92e9]
+    assert worth.typed(F, "AAPL", dt.date(2026, 12, 1)) is None
+    # Nobody sends the closes of Microsoft here. Its row holds the value of December 11.
+    px = {"AAPL": flat(95), "NVDA": flat(85)}
+    d = world(tmp_path, {"AAPL": 1000, "NVDA": 1000, "MSFT": 1000}, {**px, "MSFT": flat(80)}, F)
+
+    def row(**new):
+        D = json.load(open(d / "data.json"))
+        r = next(r for r in D["rows"] if r["t"] == "MSFT")
+        r.pop("pl", None)
+        r.update(new)
+        json.dump(D, open(d / "data.json", "w"))
+    row(m=80e9, p=80.0, pd="2026-12-11", rnow=300.0, rlo=300.0, rhi=400.0, ytd=-20.0)
+    rows, cov, rep = go(d, px, size=2)
+    assert rows["MSFT"]["m"] == 80e9 and rows["MSFT"]["pd"] == "2026-12-11"
+    # It comes in with the $100 B of December 31, 2025, stays second with $92 B and leaves with the $80 B of December 11.
+    L = json.load(open(d / "log.json"))
+    assert L["first"] == ["AAPL", "NVDA"] and [[x[0], *x[3], *x[4]] for x in L["days"] if x[3] or x[4]] == [
+        ["2025-12-31", ["MSFT", 1, 100.0], ["NVDA", 3, 85.0]], ["2026-12-11", ["NVDA", 2, 85.0], ["MSFT", 3, 80.0]]]
+    page = open(d / "site" / "index.html").read()
+    assert '"val":{"MSFT":[["2025-12-31",100000000000],["2026-06-30",92000000000]]}' in page
+    # A newer value goes onto the page, with the price and the place in the 52 weeks that belong to it.
+    typed.append(["2026-12-18", 88, "https://example.com/c", "Report C"])
+    json.dump(F, open(d / "facts.json", "w"))
+    rows, cov, rep = go(d, px, size=2)
+    r = rows["MSFT"]
+    assert (r["m"], r["p"], r["pd"], r["ytd"], r["rnow"], r["rng"], r["rp"], r["off"]) == (88e9, 88.0, "2026-12-18", -12.0, 330.0, "300.00 to 400.00", 30.0, -17.5)
+    assert "value MSFT: $88.0 B entered for 2026-12-18" in rep
+    assert go(d, px, size=2)[0]["MSFT"] == r
+
+
+def test_stored_values_have_a_source():
+    import worth
+    data = lambda f: json.load(open(os.path.join(ROOT, "data", f)))
+    F, rows, H = worth.load(os.path.join(ROOT, "data", "facts.json")), {r["t"]: r for r in data("data.json")["rows"]}, data("history.json")
+    for t, xs in F["values"].items():
+        days = [dt.date.fromisoformat(x[0]) for x in xs]
+        assert days == sorted(set(days)) and days[0] <= dt.date(2025, 12, 1) and not H["px"].get(t), t
+        assert all(len(x) == 4 and 50 < x[1] < 5000 and x[2].startswith("https://") and x[3] for x in xs) and 0.5 < rows[t]["m"] / 1e9 / xs[-1][1] < 2, t
+
+
 def test_close_run_writes_the_log(tmp_path):
     px = {"AAPL": flat(100), "MSFT": flat(90, 80), "NVDA": flat(85)}
     d = world(tmp_path, dict.fromkeys(px, 1000), px)
