@@ -368,6 +368,63 @@ def test_share_counts_follow_changes_and_splits():
     assert c["q"] == {"2025-12-31": 109.0, "2026-09-30": 102.0}
 
 
+def test_shares_in_a_trust_of_the_company_are_added():
+    import copy, shares
+    today = dt.date(2026, 11, 2)
+    base = {"q": {"2026-03-31": 943.5, "2026-06-30": 941.5}, "now": ["2026-10-20", 941.4], "tr": 50.0}
+    # The source leaves the trust out, or starts to count it one day.
+    for now, q in ((890.7, 891.2), (940.7, 941.2)):
+        c = copy.deepcopy(base)
+        assert shares.apply(c, now, {"2026-03-31": 893.5, "2026-06-30": 891.5, "2026-09-30": q}, today) == (True, "")
+        assert c["now"][1] == 940.7 and c["q"]["2026-09-30"] == 941.2 and c["q"]["2026-06-30"] == 941.5
+    # After a split the trust holds more shares too.
+    shares.split(c, 10)
+    assert c["tr"] == 500 and shares.apply(c, 8905.0, {}, today)[0] and c["now"][1] == 9405.0
+
+
+def test_a_count_that_a_person_entered_stands_against_an_old_one():
+    import copy, shares
+    today = dt.date(2027, 1, 28)
+    base = {"q": {"2026-06-30": 384.1, "2026-09-30": 381.4}, "now": ["2026-12-18", 377.2], "own": {"was": 385.4, "x": "From the company.", "u": "https://example.com"}}
+    # Yahoo still gives the old count, also for the new quarter, or one that is only a little younger.
+    for n in (385.4, 384.1):
+        c = copy.deepcopy(base)
+        assert shares.apply(c, n, {"2026-12-31": 385.4}, today) == (True, "") and c == base
+    # The new count takes over, and an old one does too after 120 days.
+    for n, day in ((376.9, today), (385.4, dt.date(2027, 4, 18))):
+        c = copy.deepcopy(base)
+        assert shares.apply(c, n, {"2026-12-31": 376.8}, day)[0] and c["now"] == [day.isoformat(), n] and "own" not in c and c["q"]["2026-12-31"] == 376.8
+    c = copy.deepcopy(base)
+    shares.split(c, 4)
+    assert c["own"]["was"] == 1541.6
+    assert shares.page({"AAA": base}, {"AAA"}, dt.date(2025, 10, 31), "2026-12-31")["AAA"]["own"] == ["From the company.", "https://example.com"]
+
+
+def test_counts_of_new_reports_go_ahead_of_yahoo():
+    import copy, shares
+    C = {"AAA": {"q": {"2026-06-30": 353.9, "2026-09-30": 353.278}, "now": ["2026-10-22", 346.6]}}
+    old = {"AAA": [("2026-06-27", 353.9), ("2026-09-26", 346.9)]}
+    # Yahoo gave the count of the report before for the new quarter. The balance sheet has the right one.
+    assert shares.reported(C, old) == ["share counts from new reports: 1: AAA"] and C["AAA"]["q"] == {"2026-06-30": 353.9, "2026-09-30": 346.9}
+    assert shares.reported(C, old) == []       # the next day brings nothing new
+    # Yahoo's count of the same quarter comes later and changes nothing, also under another day.
+    for d in ("2026-09-30", "2026-10-31"):
+        assert shares.apply(C["AAA"], 346.6, {d: 353.278}, dt.date(2026, 10, 29))[0] and max(C["AAA"]["q"]) == "2026-09-30" and C["AAA"]["q"]["2026-09-30"] == 346.9
+    # A line that did not fit last time counts other shares, a large step needs a second look, and a report can be without a count.
+    now = copy.deepcopy(C)
+    assert shares.reported(C, {"AAA": [("2026-09-26", 700.0), ("2026-12-26", 690.0)]}) == []
+    assert shares.reported(C, {"AAA": [("2026-09-26", 347.0), ("2026-12-26", 390.0)]}) == ["shares AAA: the report to 2026-12-26 counts 390 M, the latest count is 346.6 M, left out"]
+    assert shares.reported(C, {"AAA": [("2026-09-26", None), ("2026-12-26", 345.0)], "BBB": [("2026-09-26", 5.0), ("2026-12-26", 5.0)]}) == [] and C == now
+
+
+def test_the_day_of_a_count():
+    import shares
+    key = lambda d, *q: shares.key({"q": dict.fromkeys(q, 1.0)}, d)
+    assert [key(d) for d in ("2026-09-26", "2026-10-03", "2026-11-01", "2026-12-31", "2027-02-28")] == ["2026-09-30", "2026-09-30", "2026-10-31", "2026-12-31", "2027-02-28"]
+    assert key("2026-09-05", "2026-06-30", "2026-09-30") == "2026-09-30"        # a quarter of 12 weeks, stored under another month end
+    assert key("2026-12-26", "2026-06-30", "2026-09-30") == "2026-12-31"
+
+
 def test_split_ratios():
     import shares
     assert [shares.split_of(k) for k in (0.25, 0.1, 10, 2 / 3)] == [4, 10, 0.1, 1.5]
@@ -494,6 +551,13 @@ def test_two_listings_count_at_their_own_price(tmp_path):
     assert rows["1398.HK"]["m"] == round((270000 * 9 * 0.15 + 86000 * 8 * 0.125) * 1e6)
     assert [x[2] for x in rows["1398.HK"]["ls"]] == [270000, 86000]
     assert rows["TSM"]["m"] == round((1000 * 400 + 20000 * 2000 * 0.03) * 1e6) and rows["TSM"]["p"] == 400
+    # When the source of the second listing lags a session, its newer stored close stays.
+    px["601398.SS"] = flat(9, 9.5)
+    newer = go(d, px)[0]["1398.HK"]["m"]
+    px["601398.SS"] = flat(9, end=MONDAY)
+    assert go(d, px)[0]["1398.HK"]["m"] == newer == round((270000 * 9.5 * 0.15 + 86000 * 8 * 0.125) * 1e6)
+    px["601398.SS"] = flat(9)
+    assert go(d, px)[0]["1398.HK"]["m"] == rows["1398.HK"]["m"]
     # A wild close for the second listing waits for a second session. Its last stored close is used.
     day = dt.date(2026, 12, 23)
     px["601398.SS"] = flat(9, 90, end=day)

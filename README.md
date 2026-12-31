@@ -28,8 +28,19 @@ Market cap is the share count times the close times the exchange rate. Every run
 
 - `blocks` splits the share count of a company with two listings that trade at different prices, such as ICBC in Shanghai and in Hong Kong. Each block counts at its own price. The entry with `null` takes the rest of the count. Update the fixed number when the company sells new shares in that market.
 - `bars` holds year-end values in billions of dollars that replace wrong ones, for ICBC and TSMC. They were worked out by hand from the closes, the exchange rates and the listed shares of those years.
+- `home` names the currency of the home exchange, for a company that is followed through its US shares. The next section uses it. `USD` stands for a company that trades mostly in the United States.
 - `float` gives the day a float was read, when that was not Dec 23, 2026. Lockups that end after that day are added to the float.
 - `fix` corrects a single stored figure once. A newer reading of that figure stays.
+
+## Why a value changed
+
+A value moves with the share price, the number of shares and the exchange rate. `scripts/reasons.py` gives each of the three its part of the change in dollars, over 7 days, over 30 days, since the end of last year and over 12 months. A company that was listed later gets the time since its first close. The parts show on the page of the company, in its details on the main page, and in the Insights tab for all 100 companies together.
+
+Each of the three multiplies the value by a factor, and the logarithms of the factors add up to the logarithm of the whole change. A part has the same share of the dollars as its factor has of that logarithm. That is why the parts add up and their order makes no difference. Amounts are whole steps of $10 million, and the largest part takes up what the rounding leaves over.
+
+The US shares of a company from abroad follow the shares at home. Their price is worked out in the currency of the home exchange, so a weaker euro shows for SAP as it does for Siemens. When you follow a new company of this kind, add its currency to `home` in `data/facts.json`. A test fails when one is missing.
+
+The part of the share count is only as good as the stored counts. A count that is wrong for one quarter end moves dollars between the price and the count. `data/shares.json` holds them, and "Stored data" below says where they come from. To correct one, look it up on the balance sheet of the report.
 
 ## Which companies are followed
 
@@ -67,6 +78,7 @@ The other 61 companies need a person. Most of them report outside the United Sta
 - companies whose next results day is not known yet
 - net incomes that need a sentence, which are losses and P/E ratios above 100 after a fall in profit
 - unlock days that were estimates and are now less than two weeks away
+- share counts that a person entered more than 92 days ago
 
 Work through it in this order:
 
@@ -75,7 +87,8 @@ Work through it in this order:
 3. Put the day of the next results into `next` when the company has announced it. Take out a day that has passed.
 4. Write the sentences for `why` from what the report says.
 5. Compare each estimated unlock day with the company's own report, then correct it in `data/shares.json`.
-6. Run `python -m pytest -q tests`, push a branch and read the figures of these companies in the run report.
+6. Look up the newest count of each company on the last list. Put it and its day into `now`, and the source into `own`.
+7. Run `python -m pytest -q tests`, push a branch and read the figures of these companies in the run report.
 
 ## The cut line and its log
 
@@ -112,6 +125,12 @@ Logos: `data/logos.json` holds one SVG per ticker under `svg`, and where it came
 Past closes: `data/history.json` keeps every daily close since Oct 31, 2025 (see `scripts/history.py`). The page reads it for the date picker and for the dates in Compare. A close run fills any missing days by itself. A past market cap is that day's close times the share count on that day.
 
 Share counts: `data/shares.json` holds quarter-end counts, the latest count, the float, the fully diluted count and the list of issues and unlocks for each company (see `scripts/shares.py`). The close run reads the counts again once a week. A new count more than 3% away from the stored one is used only when the latest quarter-end report confirms it, and the run report says so. A share split shows up in the closes first: when a source divides its earlier closes by 4, the stored counts are multiplied by 4 in the same run. Issues and unlocks are added by hand, each with a source link.
+
+Yahoo now and then gives a new quarter the count of the report before. So when the close run reads a new US report at the SEC, it also takes the number of shares on the last day of that report from the balance sheet, and this count replaces Yahoo's. The same line has to agree with the stored count one report earlier. Companies with several share classes fail that check and keep Yahoo's count.
+
+`tr` holds the shares that a trust of the company keeps for its staff, such as 50 million at Eli Lilly and 86 million at Tencent. The company counts them in its reports and announcements. Yahoo leaves them out, and the run adds them to each reading.
+
+`own` marks a count that a person has entered because Yahoo's was old. It names the count it replaces, says where the new one comes from and links to the source, and both pages show that next to the count. The run keeps such a count while Yahoo's reading is closer to the old number, for at most 120 days.
 
 Checks:
 

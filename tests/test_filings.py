@@ -194,6 +194,28 @@ def test_what_the_run_report_says():
     assert log == ["new reports from the SEC: 1: AAA (to 2026-03-31)", "a person has to enter these reports: 1: BBB (odd file, KeyError 'recent')"]
 
 
+def balance(file, *rows):
+    """Adds counts of shares to a data file: (name, last day, value, day it was filed)."""
+    for name, end, n, filed in rows:
+        file["facts"]["us-gaap"].setdefault(name, {"units": {"shares": []}})["units"]["shares"].append({"end": end, "val": n, "filed": filed, "accn": filed, "form": "10-Q"})
+    return file
+
+
+def test_the_number_of_shares_on_the_last_day():
+    out, issued, own = "CommonStockSharesOutstanding", "CommonStockSharesIssued", "TreasuryStockCommonShares"
+    file = balance(facts(ALL), (out, "2025-12-31", 10_100_000, "2026-02-10"), (out, "2025-12-31", 10_050_000, "2026-04-25"), (out, "2026-03-31", 10_000_000, "2026-04-25"), (out, "2026-03-31", 9_987_654, "2026-04-25"))
+    assert F.count([file], "2025-12-31") == 10.05 and F.count([file], "2026-03-31") == 9.987654       # the last printing, and the figure in full
+    assert F.count([file], "2026-06-30") is None and F.count([facts(ALL)], "2026-03-31") is None
+    file = balance(facts(ALL), (issued, "2026-03-31", 12_000_000, "2026-04-25"), (own, "2026-03-31", 2_000_000, "2026-04-25"), (issued, "2025-12-31", 12_000_000, "2026-02-10"))
+    assert F.count([file], "2026-03-31") == 10 and F.count([file], "2025-12-31") is None
+    # The reader hands over the count of the report before and of the new one, also when a person has to enter the figures.
+    for reports, note in ((ALL, "new reports from the SEC"), (ALL[:4] + [changed(Q126, ("2026-01-01", "2026-03-31"), (None, 28, 14))], "a person has to enter")):
+        full = balance(facts(reports), (out, "2025-12-31", 10_100_000, "2026-02-10"), (out, "2026-03-31", 10_000_000, "2026-04-25"))
+        counts, B = {}, {"AAA": {"cur": "USD", **made(ALL[:4], "2025-12-31")}}
+        log = F.refresh({}, B, {"AAA": NAMES}, {}, dt.date(2026, 4, 26), lambda p: listing(reports) if p.startswith("submissions/") else full, counts)
+        assert log[0].startswith(note) and counts == {"AAA": [("2025-12-31", 10.1), ("2026-03-31", 10.0)]}
+
+
 def test_news_is_no_report():
     news = listing([Q126, ("0000000077-26-000009", "6-K", "2026-05-12", "2026-05-12", {}), ("0000000077-26-000008", "8-K", "2026-06-30", "2026-06-01", {})])
     assert F.newest(news, dt.date(2025, 12, 31)) == ("2026-03-31", "2026-04-25")
@@ -232,7 +254,8 @@ def test_the_list_for_the_weekly_check(tmp_path, capsys):
         return {"cur": "EUR", "u": [f"https://example.com/{end}"], "p": [["2024-01-01", "2024-12-31", 400, 80, 60, 0], ["2025-01-01", end, 480, 96, ni, 0]], **more}
     B = {"US": company("2025-12-31"), "OUT": company("2025-12-31", next="2026-03-25"), "SOON": company("2025-12-31"), "OLD": company("2025-12-31"), "KNOWN": company("2025-12-31", next="2026-04-20"),
          "LOSS": company("2025-12-31", -5, next="2026-04-20"), "DEAR": company("2025-12-31", 1, next="2026-04-20")}
-    C = {"SOON": {"ev": [{"k": "unlock", "d": "2026-04-05", "e": 1, "x": "Shares of the founders."}, {"k": "unlock", "d": "2026-09-05", "e": 1, "x": "Far away."}, {"k": "unlock", "d": "2026-04-06", "x": "A fixed day."}]}}
+    C = {"SOON": {"ev": [{"k": "unlock", "d": "2026-04-05", "e": 1, "x": "Shares of the founders."}, {"k": "unlock", "d": "2026-09-05", "e": 1, "x": "Far away."}, {"k": "unlock", "d": "2026-04-06", "x": "A fixed day."}]},
+         "OLD": {"now": ["2025-12-20", 384.5], "own": {"was": 390, "x": "Its site.", "u": "https://example.com/shares"}}, "OUT": {"now": ["2026-01-10", 50], "own": {"was": 51, "x": "", "u": ""}}}
     del B["SOON"]["p"][1], B["OLD"]["p"][1]       # one year each: the newest report is a year old
     B["SOON"]["p"][0][:2] = ["2025-01-01", "2025-12-31"]
     lists = list(todo.todo(rows, B, {"US": NAMES}, C, ["Odd Co (to 2026-03-31, no figure for the sales)"], dt.date(2026, 3, 30)).values())
@@ -240,6 +263,7 @@ def test_the_list_for_the_weekly_check(tmp_path, capsys):
     assert [x.split(" (")[0] for x in lists[1]] == ["Soon Co"]
     assert [x.split(" (")[0] for x in lists[2]] == ["Loss Co", "Dear Co"]
     assert lists[3] == ["Soon Co: Shares of the founders. Estimated for 2026-04-05"]
+    assert lists[4] == ["Old Co: 384.5 million shares, entered for 2025-12-20, https://example.com/shares"]
     # A sentence for these 12 months is there already.
     B["LOSS"]["why"], B["DEAR"]["why"] = ["2025-12-31", "It paid a fine."], ["2025-09-30", "An older one."]
     assert [x.split(" (")[0] for x in list(todo.todo(rows, B, {"US": NAMES}, C, [], dt.date(2026, 3, 30)).values())[2]] == ["Dear Co"]

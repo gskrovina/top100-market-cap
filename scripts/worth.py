@@ -13,6 +13,9 @@ null stands for the rest of the count in shares.json.
 "dividends": {"TM": "7203.T"} names the listing to read the dividends from, for a name whose own listing
 has none or wrong ones on Yahoo.
 
+"home": {"SAP": "EUR"} names the currency of the home exchange, for a company that is followed through its
+US shares (see reasons.py).
+
 Two more parts of facts.json correct stored figures:
   "bars": {"1398.HK": {"2019": 294.6}}   year-end values in billions of dollars
   "fix":  [{"t": ticker, "k": field, "old": wrong figure, "new": right figure, "why": "..."}]
@@ -26,7 +29,7 @@ DAY = dt.timedelta(days=1)
 
 
 def load(path):
-    return {"blocks": {}, "bars": {}, "float": {}, "dividends": {}, "fix": [], **(json.load(open(path)) if os.path.exists(path) else {})}
+    return {"blocks": {}, "bars": {}, "float": {}, "dividends": {}, "home": {}, "fix": [], **(json.load(open(path)) if os.path.exists(path) else {})}
 
 
 def fix(rows, F):
