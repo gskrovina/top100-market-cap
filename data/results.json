@@ -1782,5 +1782,258 @@
   "u": [
     "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/1030/2025103001295.pdf",
     "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0325/2026032500813.pdf",
-    "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1030/2026103000966.pdf"]}
+    "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1030/2026103000966.pdf"]},
+"RMS.PA": {
+  "cur": "EUR",
+  "names": ["Revenue", "Operating income", "Net income attributable to owners of the parent"],
+  "p": [
+    ["2024-01-01", "2024-06-30", 7504, 3148, 2368, 0],
+    ["2024-01-01", "2024-12-31", 15170, 6150, 4603, 1],
+    ["2025-01-01", "2025-06-30", 8034, 3327, 2246, 2],
+    ["2025-01-01", "2025-12-31", 16002, 6569, 4524, 1],
+    ["2026-01-01", "2026-06-30", 8163, 3351, 2238, 2]],
+  "u": [
+    "https://assets-finance.hermes.com/s3fs-public/node/pdf_file/2025-10/1759392400/hermes_20250730_rfs_en.pdf?VersionId=VzAaikzoZ5Fcf9wDmp2yHR1Lkj.CVW_O",
+    "https://assets-finance.hermes.com/s3fs-public/node/pdf_file/2026-02/1770842738/hermes_20260212_pr_2025fullyearresults_va.pdf",
+    "https://assets-finance.hermes.com/s3fs-public/node/pdf_file/2026-09/1789652378/hermes_20260729_rfs_en_eaccessible.pdf"]},
+"SNDK": {
+  "cur": "USD",
+  "p": [
+    ["2024-06-29", "2024-09-27", 1883, 291, 211, 0],
+    ["2024-06-29", "2025-06-27", 7355, -1377, -1641, 1],
+    ["2025-06-28", "2025-10-03", 2308, 176, 112, 2],
+    ["2025-06-28", "2026-07-03", 20248, 12389, 11433, 1],
+    ["2026-07-04", "2026-10-02", 11031, 8780, 8101, 2]],
+  "u": [
+    "https://www.sec.gov/Archives/edgar/data/2023554/000162828025050698/sndk-20251003.htm",
+    "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+    "https://www.sec.gov/Archives/edgar/data/2023554/000162828026068601/sndk-20261002.htm"]},
+"CRM": {
+  "cur": "USD",
+  "p": [
+    ["2024-02-01", "2024-10-31", 27902, 5385, 4489, 0],
+    ["2024-02-01", "2025-01-31", 37895, 7205, 6197, 1],
+    ["2025-02-01", "2025-10-31", 30324, 6462, 5514, 2],
+    ["2025-02-01", "2026-01-31", 41525, 8331, 7457, 1],
+    ["2026-02-01", "2026-10-31", 34108, 7335, 7667, 2]],
+  "u": [
+    "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000238/crm-20251031.htm",
+    "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm",
+    "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/crm-20261031.htm"]},
+"BA": {
+  "cur": "USD",
+  "p": [
+    ["2024-01-01", "2024-09-30", 51275, -6937, -7952, 0],
+    ["2024-01-01", "2024-12-31", 66517, -10707, -11817, 1],
+    ["2025-01-01", "2025-09-30", 65515, -4496, -5985, 2],
+    ["2025-01-01", "2025-12-31", 89463, 4281, 2235, 1],
+    ["2026-01-01", "2026-09-30", 70965, 958, -564, 2]],
+  "u": [
+    "https://www.sec.gov/Archives/edgar/data/12927/000162828025047023/ba-20250930.htm",
+    "https://www.sec.gov/Archives/edgar/data/12927/000162828026004357/ba-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/12927/000162828026067508/ba-20260930.htm"]},
+"285A.T": {
+  "cur": "JPY",
+  "names": ["Revenue", "Operating profit", "Profit attributable to owners of parent"],
+  "next": "2027-01-29",
+  "p": [
+    ["2024-04-01", "2024-09-30", 909408, 291891, 175980, 0],
+    ["2024-04-01", "2025-03-31", 1706460, 451748, 272315, 1],
+    ["2025-04-01", "2025-09-30", 791145, 130820, 58946, 2],
+    ["2025-04-01", "2026-03-31", 2337628, 870369, 554490, 1],
+    ["2026-04-01", "2026-09-30", 4247152, 3264727, 2197871, 2]],
+  "u": [
+    "https://www.kioxia-holdings.com/content/dam/kioxia-hd/en-jp/ir/library/securities/asset/Semi-Annual-Securities-Report-FY2025-EN.pdf",
+    "https://www.kioxia-holdings.com/content/dam/kioxia-hd/en-jp/ir/library/securities/asset/Annual-Securities-Report-FY2025-EN.pdf",
+    "https://www.kioxia-holdings.com/content/dam/kioxia-hd/en-jp/ir/library/securities/asset/Semi-Annual-Securities-Report-FY2026-EN.pdf"]},
+"WDC": {
+  "cur": "USD",
+  "p": [
+    ["2024-06-29", "2024-09-27", 2212, 334, 493, 0],
+    ["2024-06-29", "2025-06-27", 9520, 2334, 1889, 1],
+    ["2025-06-28", "2025-10-03", 2818, 792, 1182, 2],
+    ["2025-06-28", "2026-07-03", 12919, 4453, 9424, 1],
+    ["2026-07-04", "2026-10-02", 4381, 2046, 1779, 2]],
+  "u": [
+    "https://www.sec.gov/Archives/edgar/data/106040/000162828025047613/wdc-20251003.htm",
+    "https://www.sec.gov/Archives/edgar/data/106040/000162828026057139/wdc-20260703.htm",
+    "https://www.sec.gov/Archives/edgar/data/106040/000162828026066933/wdc-20261002.htm"]},
+"INTU": {
+  "cur": "USD",
+  "p": [
+    ["2024-08-01", "2024-10-31", 3283, 271, 197, 0],
+    ["2024-08-01", "2025-07-31", 18831, 4923, 3869, 1],
+    ["2025-08-01", "2025-10-31", 3885, 534, 446, 2],
+    ["2025-08-01", "2026-07-31", 21448, 5884, 4566, 1],
+    ["2026-08-01", "2026-10-31", 4354, 868, 695, 2]],
+  "u": [
+    "https://www.sec.gov/Archives/edgar/data/896878/000089687825000048/intu-20251031.htm",
+    "https://www.sec.gov/Archives/edgar/data/896878/000089687826000037/intu-20260731.htm",
+    "https://www.sec.gov/Archives/edgar/data/896878/000089687826000045/intu-20261031.htm"]},
+"300308.SZ": {
+  "cur": "CNY",
+  "names": ["Total operating revenue", "Operating profit", "Net profit attributable to owners of the parent"],
+  "p": [
+    ["2024-01-01", "2024-09-30", 17312.6, 4410.4, 3752.7, 0],
+    ["2024-01-01", "2024-12-31", 23862.2, 6049.9, 5171.5, 1],
+    ["2025-01-01", "2025-09-30", 25004.8, 8838.7, 7131.9, 2],
+    ["2025-01-01", "2025-12-31", 38239.9, 13596.9, 10797.3, 1],
+    ["2026-01-01", "2026-09-30", 69547.1, 27843.5, 22237.9, 2]],
+  "u": [
+    "https://static.cninfo.com.cn/finalpage/2025-10-31/1224773075.PDF",
+    "https://static.cninfo.com.cn/finalpage/2026-03-31/1225056459.PDF",
+    "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1029/2026102901788_c.pdf"]},
+"0883.HK": {
+  "cur": "CNY",
+  "names": ["Total revenue", "Operating profit", "Net profit attributable to equity shareholders of the Company"],
+  "p": [
+    ["2024-01-01", "2024-09-30", 326024, 154399, 116659, 0],
+    ["2024-01-01", "2024-12-31", 420506, 189964, 137936, 1],
+    ["2025-01-01", "2025-09-30", 312503, 139415, 101971, 2],
+    ["2025-01-01", "2025-12-31", 398220, 169113, 122082, 1],
+    ["2026-01-01", "2026-09-30", 355574, 160180, 119118, 2]],
+  "u": [
+    "https://www.cnoocltd.com/english/investorrelations/reports/quarterlyreport/202510/P020251030572390661345.pdf",
+    "https://www.cnoocltd.com/tzzgx/dqbg/nb/material/c00883-2025AnnualResults-A.pdf",
+    "https://www.cnoocltd.com/english/investorrelations/reports/quarterlyreport/202611/P020261101529802769585.pdf"]},
+"8035.T": {
+  "cur": "JPY",
+  "names": ["Net sales", "Operating income", "Net income attributable to owners of parent"],
+  "p": [
+    ["2024-04-01", "2024-09-30", 1121626, 313904, 243903, 0],
+    ["2024-04-01", "2025-03-31", 2431568, 697319, 544133, 1],
+    ["2025-04-01", "2025-09-30", 1179668, 303153, 241626, 0],
+    ["2025-04-01", "2026-03-31", 2443533, 624936, 574454, 1],
+    ["2026-04-01", "2026-09-30", 1667455, 506776, 376929, 2]],
+  "u": [
+    "https://www.tel.com/ir/library/report/n0n82r00000000hl-att/fy26q2tanshin-e.pdf",
+    "https://www.tel.com/ir/library/report/pjuomj00000000tf-att/fy26q4tanshin-e.pdf",
+    "https://www.tel.com/ir/library/report/i61j9u00000000gf-att/fy27q2tanshin-e.pdf"]},
+"UBER": {
+  "cur": "USD",
+  "p": [
+    ["2024-01-01", "2024-09-30", 32019, 2029, 2973, 0],
+    ["2024-01-01", "2024-12-31", 43978, 2799, 9856, 1],
+    ["2025-01-01", "2025-09-30", 37651, 3791, 9757, 2],
+    ["2025-01-01", "2025-12-31", 52017, 5565, 10053, 1],
+    ["2026-01-01", "2026-09-30", 42160, 5260, 3169, 2]],
+  "u": [
+    "https://www.sec.gov/Archives/edgar/data/1543151/000154315125000033/uber-20250930.htm",
+    "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000015/uber-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000041/uber-20260930.htm"]},
+"ENR.DE": {
+  "cur": "EUR",
+  "names": ["Revenue", "Operating income", "Net income attributable to shareholders of Siemens Energy AG"],
+  "p": [
+    ["2023-10-01", "2024-06-30", 24724, 2303, 1477, 0],
+    ["2024-10-01", "2025-06-30", 28649, 1866, 1247, 1],
+    ["2024-10-01", "2025-09-30", 39077, 2149, 1414, 2],
+    ["2025-10-01", "2026-06-30", 31416, 3539, 2525, 1],
+    ["2025-10-01", "2026-09-30", 44243, 5211, 3783, 2]],
+  "u": [
+    "https://assets.siemens-energy.com/dam/a181bfed-4213-4a9e-8d6a-b331004a9a73/2025-08-06_ER_E_final-pdf_Original%20file.pdf",
+    "https://assets.siemens-energy.com/dam/d0147174-31a9-4a78-b062-b49d00428fc4/earnings-release-q3-fy2026-en-pdf_Original%20file.pdf",
+    "https://assets.siemens-energy.com/dam/23e549e5-fb37-4db4-99d3-b4ff00539ccb/ER_Q4_26_EN_final-pdf_Original%20file.pdf"]},
+"NOW": {
+  "cur": "USD",
+  "p": [
+    ["2024-01-01", "2024-09-30", 8027, 990, 1041, 0],
+    ["2024-01-01", "2024-12-31", 10984, 1364, 1425, 1],
+    ["2025-01-01", "2025-09-30", 9710, 1381, 1347, 2],
+    ["2025-01-01", "2025-12-31", 13278, 1824, 1748, 1],
+    ["2026-01-01", "2026-09-30", 11863, 1050, 1044, 2]],
+  "u": [
+    "https://www.sec.gov/Archives/edgar/data/1373715/000137371525000309/now-20250930.htm",
+    "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000007/now-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000096/now-20260930.htm"]},
+"6857.T": {
+  "cur": "JPY",
+  "names": ["Net sales", "Operating income", "Net income attributable to owners of the parent"],
+  "p": [
+    ["2024-04-01", "2024-09-30", 329206, 94859, 69343, 0],
+    ["2024-04-01", "2025-03-31", 779707, 228161, 161177, 1],
+    ["2025-04-01", "2025-09-30", 526733, 232435, 169813, 2],
+    ["2025-04-01", "2026-03-31", 1128610, 499120, 375353, 1],
+    ["2026-04-01", "2026-09-30", 845200, 456809, 368083, 2]],
+  "u": [
+    "https://www.advantest.com/document/en/investors/ir-library/result/E_FR_FY2025_2Q.pdf",
+    "https://www.advantest.com/news/2026/a81o6o0000000hgw-att/E_FR_FY2025_FN.pdf",
+    "https://www.advantest.com/en/news/2026/mpd9kn0000000gii-att/E_FR_FY2026_2Q.pdf"]},
+"HDFCBANK.NS": {
+  "cur": "INR",
+  "names": ["Interest earned less interest expended, plus other income", "", "Consolidated net profit after minority interest"],
+  "p": [
+    ["2024-04-01", "2024-09-30", 1484595.2, null, 343007.6, 0],
+    ["2024-04-01", "2025-03-31", 2870217.3, null, 707922.5, 1],
+    ["2025-04-01", "2025-09-30", 1571662.3, null, 358685.8, 2],
+    ["2025-04-01", "2026-03-31", 3099715.8, null, 760259.7, 1],
+    ["2026-04-01", "2026-09-30", 1641759.9, null, 399447.4, 2]],
+  "u": [
+    "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/about-us/financial-results/2025-2026/quarter-2/financial-results-for-the-quarter-and-half-year-ended-september-30-2025.pdf",
+    "https://www.sec.gov/Archives/edgar/data/1144967/000119312526162748/d133399dex99.htm",
+    "https://www.sec.gov/Archives/edgar/data/1144967/000119312526424680/d166042dex99.htm"]},
+"ACN": {
+  "cur": "USD",
+  "next": "2027-03-18",
+  "p": [
+    ["2024-09-01", "2024-11-30", 17689.545, 2948.477, 2278.894, 0],
+    ["2024-09-01", "2025-08-31", 69672.977, 10225.664, 7678.433, 1],
+    ["2025-09-01", "2025-11-30", 18742.125, 2873.698, 2211.561, 2],
+    ["2025-09-01", "2026-08-31", 74183.445, 11405.96, 8367.056, 1],
+    ["2026-09-01", "2026-11-30", 19436.395, 3337.548, 2439.118, 2]],
+  "u": [
+    "https://www.sec.gov/Archives/edgar/data/1467373/000146737325000222/acn-20251130.htm",
+    "https://www.sec.gov/Archives/edgar/data/1467373/000146737326000049/acn-20260831.htm",
+    "https://www.sec.gov/Archives/edgar/data/1467373/000146737326000057/acn-20261130.htm"]},
+"BKNG": {
+  "cur": "USD",
+  "names": [null, null, "Net income for common shares"],
+  "p": [
+    ["2024-01-01", "2024-09-30", 18268, 5826, 4814, 0],
+    ["2024-01-01", "2024-12-31", 23739, 7555, 5882, 1],
+    ["2025-01-01", "2025-09-30", 20568, 6795, 3976, 2],
+    ["2025-01-01", "2025-12-31", 26917, 8825, 5404, 1],
+    ["2026-01-01", "2026-09-30", 21777, 7189, 5750, 2]],
+  "u": [
+    "https://www.sec.gov/Archives/edgar/data/1075531/000107553125000051/bkng-20250930.htm",
+    "https://www.sec.gov/Archives/edgar/data/1075531/000107553126000009/bkng-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/1075531/000107553126000045/bkng-20260930.htm"]},
+"GLW": {
+  "cur": "USD",
+  "p": [
+    ["2024-01-01", "2024-09-30", 9617, 742, 196, 0],
+    ["2024-01-01", "2024-12-31", 13118, 1135, 506, 1],
+    ["2025-01-01", "2025-09-30", 11414, 1607, 1056, 2],
+    ["2025-01-01", "2025-12-31", 15629, 2279, 1596, 1],
+    ["2026-01-01", "2026-09-30", 13504, 2248, 1610, 2]],
+  "u": [
+    "https://www.sec.gov/Archives/edgar/data/24741/000002474125000121/glw-20250930.htm",
+    "https://www.sec.gov/Archives/edgar/data/24741/000002474126000124/glw-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/24741/000002474126000279/glw-20260930.htm"]},
+"PDD": {
+  "cur": "CNY",
+  "names": ["Revenues", "Operating profit", "Net income attributable to ordinary shareholders"],
+  "p": [
+    ["2024-01-01", "2024-09-30", 283226.0, 82830.6, 84987.9, 0],
+    ["2024-01-01", "2024-12-31", 393836.1, 108422.9, 112434.5, 1],
+    ["2025-01-01", "2025-09-30", 307934, 66905, 74823, 2],
+    ["2025-01-01", "2025-12-31", 431845.7, 94624.1, 99364.5, 1],
+    ["2026-01-01", "2026-09-30", 326928, 78494, 69270, 2]],
+  "u": [
+    "https://www.sec.gov/Archives/edgar/data/1737806/000110465925113490/tm2531580d1_ex99-1.htm",
+    "https://www.sec.gov/Archives/edgar/data/1737806/000110465926034813/tm269789d1_ex99-1.htm",
+    "https://www.sec.gov/Archives/edgar/data/1737806/000110465926130116/tm2630261d1_ex99-1.htm"]},
+"EL.PA": {
+  "cur": "EUR",
+  "names": ["Revenue", "Operating profit", "Net profit attributable to owners of the parent"],
+  "p": [
+    ["2024-01-01", "2024-06-30", 13290, 1943, 1365, 0],
+    ["2024-01-01", "2024-12-31", 26508, 3448, 2359, 1],
+    ["2025-01-01", "2025-06-30", 14024, 2003, 1387, 2],
+    ["2025-01-01", "2025-12-31", 28491, 3379, 2315, 1],
+    ["2026-01-01", "2026-06-30", 14818, 2296, 1566, 2]],
+  "u": [
+    "https://media.essilorluxottica.com/cms/caas/v1/media/259798/data/220c3816264bd693b96b570027e0b699/2025-h1-essilorluxottica-en-interim-financial-report-final.pdf",
+    "https://www.essilorluxottica.com/api/getCapContent/?download=false&amp=&id=283150",
+    "https://www.essilorluxottica.com/api/getCapContent/?download=true&id=305620"]}
 }
