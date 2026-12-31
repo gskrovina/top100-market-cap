@@ -551,6 +551,13 @@ def test_two_listings_count_at_their_own_price(tmp_path):
     assert rows["1398.HK"]["m"] == round((270000 * 9 * 0.15 + 86000 * 8 * 0.125) * 1e6)
     assert [x[2] for x in rows["1398.HK"]["ls"]] == [270000, 86000]
     assert rows["TSM"]["m"] == round((1000 * 400 + 20000 * 2000 * 0.03) * 1e6) and rows["TSM"]["p"] == 400
+    # When the source of the second listing lags a session, its newer stored close stays.
+    px["601398.SS"] = flat(9, 9.5)
+    newer = go(d, px)[0]["1398.HK"]["m"]
+    px["601398.SS"] = flat(9, end=MONDAY)
+    assert go(d, px)[0]["1398.HK"]["m"] == newer == round((270000 * 9.5 * 0.15 + 86000 * 8 * 0.125) * 1e6)
+    px["601398.SS"] = flat(9)
+    assert go(d, px)[0]["1398.HK"]["m"] == rows["1398.HK"]["m"]
     # A wild close for the second listing waits for a second session. Its last stored close is used.
     day = dt.date(2026, 12, 23)
     px["601398.SS"] = flat(9, 90, end=day)

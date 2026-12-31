@@ -49,10 +49,12 @@ def split(past, t, a, b, home, worth=None):
       "v"  [value at the start, change from the price, from the count, from the rate], in steps of $10 million
       "p"  [price, count, rate, all], each one's own change in percent. The first three factors multiply to the fourth.
     `worth` is the value on the page when b is the latest close of the company. It takes the place of the one worked
-    out here from rounded closes. A second listing can have a newer close by then, and that one counts."""
+    out here from rounded closes. A second listing can have a newer close by then, and that one counts. The page also
+    takes the latest count, which can be a day newer when the run reads it after midnight."""
     v0 = v1 = 0.0
     got = [0.0, 0.0, 0.0]
-    for (sym, n0, _, _), (_, n1, _, _) in zip(past.parts(t, a), past.parts(t, b)):
+    counted = max(b, dt.date.fromisoformat(past.C[t]["now"][0])) if worth else b
+    for (sym, n0, _, _), (_, n1, _, _) in zip(past.parts(t, a), past.parts(t, counted)):
         z = max(b, newest(past, sym)) if worth and sym != t else b
         c, p0, p1 = currency(t, sym, past, home), past.usd(sym, a), past.usd(sym, z)
         x0, x1 = (1, 1) if c == "USD" else (past.last("fx", c, a), past.last("fx", c, z))

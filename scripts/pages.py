@@ -243,7 +243,7 @@ def reasons(r, w, past, c, snap):
             of = past.cur_of(t)
             a, b = (past.last("px", t, x) * (0.01 if t.endswith(".L") else 1) for x in (first, last))
             says = f"{price(a)} to {price(b)}, " if of == "USD" else f"{number(a)} to {number(b)} {of}, "
-        n = [mil(c["now"][1] * SHARES.at(c, x, past.start)) for x in (first, last)]
+        n = [mil(c["now"][1] * SHARES.at(c, first, past.start)), mil(c["now"][1])]
         rows = [("Share price" if len(blocks) == 1 else "Share prices", says + own[0], parts[0] * unit),
                 ("Number of shares", f"{n[0] + ' to ' if n[0] != n[1] else ''}{n[1]}, {own[1]}", parts[1] * unit)]
         if cur:

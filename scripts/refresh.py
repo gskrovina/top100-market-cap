@@ -377,7 +377,7 @@ def main(sources=None, now=None):
         if old and abs(ser[-1][1] / (old[max(old)] * k) - 1) > BIG_MOVE and not settled(ser, max(old), BIG_MOVE):
             log.append(f"rejected {sym}: a move above 25% waits for a second session, used the close of {max(old)}")
             continue
-        closes[sym] = ser
+        closes[sym] = ser + [(d, v * k) for d, v in sorted(old.items()) if d > ser[-1][0]]   # the source can lag a session
     value_all(D["rows"], C, F, closes, H, fx, log)
     D["rows"].sort(key=lambda r: -r["m"])
     shown = {r["t"] for r in top(D["rows"])} | {r["t"] for r in D["rows"] if r["k"] != "co"}

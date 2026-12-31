@@ -66,6 +66,12 @@ def test_a_newer_close_of_the_second_listing_counts():
     assert sum(s["v"]) == round(worth / 1e7) and s["v"][1] == round((600 * 0.256 + 400 * 0.098) / 10) and s["v"][3] == 0
 
 
+def test_a_count_read_after_midnight_belongs_to_the_close_before_it():
+    past = small({"X": (100, 150)}, {}, {"X": (1000, 900, {})})
+    past.C["X"]["now"][0] = (B + dt.timedelta(days=1)).isoformat()
+    assert WHY.split(past, "X", A, B, {}, 135e9) == {"v": [10000, 4729, -1229, 0], "p": [50, -10, 0, 35]}
+
+
 def test_no_parts_without_a_price_or_away_from_the_value_on_the_page():
     past = small({"X": (100, 150), "Y.DE": (100, 150)}, {}, {"X": (1000, 1000, {}), "Y.DE": (1000, 1000, {})})
     assert WHY.split(past, "Y.DE", A, B, {}) is None   # no exchange rate
