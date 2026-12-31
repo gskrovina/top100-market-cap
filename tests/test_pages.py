@@ -8,6 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import cards as CARDS
+import cutline as CUT
 import history as HIST
 import pages as PAGES
 import reasons as WHY
@@ -39,8 +40,11 @@ def stored(days=False):
         if P.get(r["t"], {}).get("page"):
             r["page"] = P[r["t"]]["page"]
     us = HIST.sessions(past.H, [r["t"] for r in D["rows"] if r["k"] == "co" and S.suffix(r["t"]) == ""])
-    more = {"closes": ([past.start + dt.timedelta(days=i) for i in us], functools.cache(refresh.ranking(D["rows"], past, snap)))} if days else {}
-    return {**more, "rows": D["rows"], "past": past, "C": C, "B": RESULTS.load(os.path.join(DATA, "results.json")), "log": read("log.json"), "snap": snap, "why": WHY.work(D["rows"], past, F["home"], snap),
+    L, more = read("log.json"), {}
+    if days:
+        more["closes"] = [past.start + dt.timedelta(days=i) for i in us], functools.cache(refresh.ranking(D["rows"], past, snap))
+        L = CUT.update(L, [d for d in more["closes"][0] if d <= snap], more["closes"][1], 100)
+    return {**more, "rows": D["rows"], "past": past, "C": C, "B": RESULTS.load(os.path.join(DATA, "results.json")), "log": L, "snap": snap, "why": WHY.work(D["rows"], past, F["home"], snap),
             "shown": SHARES.page(C, {r["t"] for r in D["rows"]}, past.start, snap.isoformat(), F["float"]), "logos": read("logos.json")["svg"]}
 
 

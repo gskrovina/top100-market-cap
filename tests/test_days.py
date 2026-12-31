@@ -57,18 +57,34 @@ def test_every_close_has_a_page_with_its_ranking(made):
 
 def test_pages_are_well_formed_and_their_links_lead_somewhere(made):
     site, w, said = made
-    for a in ["2026", "2025-12-01", "2026-03-31", str(w["snap"])]:
+    for a in ["2026", "2025-12-01", "2026-03-31", str(w["snap"]), "schneider-electric", "spacex", "nvidia"]:
         text = page(site, a)
         main = text[text.index("<main>"):text.index("</main>")]
-        words = re.sub(r"<script.*?</script>|<[^>]+>", " ", main, flags=re.S)
+        words = re.sub(r"<script.*?</script>|<[^>]+>", " ", main.replace("<dd>None</dd>", ""), flags=re.S)   # a loss has no P/E ratio
         assert not re.search(r"\b(None|nan|inf|undefined|NaN)\b", words), (a, words)
         tags = Tags()
         tags.feed(main + "</main>")
         assert not tags.wrong and not tags.open, (a, tags.wrong, tags.open)
         for u in set(re.findall(r'(?:href|src)="/([^"#?]*)"', text)):
             assert (site / u).exists(), (a, u)
-        for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text):
+        if a[0] == "2":
+            x = re.search(r'<script type="application/ld\+json">(.*?)</script>', text)[1]
             assert json.loads(x)["itemListElement"][-1]["item"] == f"{DAYS.HOME}{a}/"
+
+
+def test_a_company_page_shows_its_past_ranks(made):
+    site, w, said = made
+    sessions, order = w["closes"]
+    days = [d for d in sessions if CUT.START <= d <= w["snap"]]
+    rank = lambda t: [(d, i + 1) for d in days for i, (x, _) in enumerate(order(d)) if x == t]
+    section = lambda a: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.search(r"<h2>Place in the top 100</h2>.*?</section>", page(site, a), re.S)[0]))
+    for t, a in (("NVDA", "nvidia"), ("SU.PA", "schneider-electric"), ("SPCX", "spacex")):
+        there, end = [(k, d) for d, k in rank(t) if k <= 100], [k for d, k in rank(t) if d == dt.date(2025, 12, 31)]
+        best, on = min(there)
+        assert f"Closes in the top 100 since Dec 1, 2025 {len(there)} of {len(days)}" in section(a), section(a)
+        assert re.search(rf"Best rank (first )?on {P.long(on)} #{best} ", section(a)), (section(a), best, on)
+        assert "Rank at the end of 2025 " + ("not listed yet" if not end else f"#{end[0]}" if end[0] <= 100 else "below 100") in section(a), section(a)
+    assert "earlier crossings" in section("schneider-electric") and "crossings" not in section("nvidia")
 
 
 def test_the_year_adds_up(made):
@@ -130,8 +146,8 @@ def test_a_year_ends_and_the_next_one_begins(tmp_path):
     assert "from $90.00 billion at the end of 2025 to $115.00 billion at the close of Dec 31, 2026" in y and "a rise of 27.8%" in y
     assert "Rank 100 at the end" in y and "still going on" not in y and "so far" not in y       # 2026 is over
     came, left = y[y.index('id="in"'):y.index('id="out"')], y[y.index('id="out"'):]
-    assert "It grew &amp; grew." in came and 'href="https://example.com/a"' in came and "#3<small>$10.00 B</small>" in came and "#2<small>$45.00 B</small>" in came and "+350%" in came
-    assert "Bbb" in left and "Share price \u221225.0%" in left
+    assert "It grew &amp; grew." in came and 'href="https://example.com/a"' in came and "<td>$10.00 B</td>" in came and "#2<small>$45.00 B</small>" in came and "+350%" in came
+    assert "Bbb" in left and "Share price \u221225.0%" in left and "#2<small>$40.00 B</small>" in left and "<td>$30.00 B</td>" in left     # no rank below the list
     guest = y[y.index("In the top 100 for a while"):y.index("Number one")]
     assert "New" in guest and '#2<small><a href="/2026-12-30/">' in guest     # NEW was #3 on Jan 5 and #2 on Dec 30
     after = at("2027")

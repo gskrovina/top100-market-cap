@@ -124,7 +124,7 @@ jobs:
         if: ${{ steps.deploy.outcome == 'failure' }}
         uses: actions/deploy-pages@v4
       - name: Coverage check
-        # Fails the run (and GitHub emails the repo owner) when too few names are current or a company page is missing.
+        # Fails the run (and GitHub emails the repo owner) when too few names are current, or when company pages or the pages of days are missing.
         # Close runs only, so a bad morning does not send 26 emails.
         if: ${{ inputs.mode != 'intraday' }}
         run: |
@@ -134,5 +134,7 @@ jobs:
           print(f"{c['fresh']} of {c['total']} current ({c['pct']}%), target {c['target']}%")
           if c["stale"]: print("older close:", ", ".join(c["stale"]))
           print(f"{c['pages']} of {c['followed']} company pages")
-          sys.exit(0 if c["pct"] >= c["target"] and c["pages"] == c["followed"] else 1)
+          days = next((x for x in open("data/site/report.txt") if x.startswith("pages of days: ")), "pages of days: none\n").strip()
+          print(days)
+          sys.exit(0 if c["pct"] >= c["target"] and c["pages"] == c["followed"] and not days.startswith("pages of days: none") else 1)
           PY

@@ -1208,7 +1208,7 @@ function nearCard(at){
     if (news.came.indexOf(r) >= 0) return "in, not logged yet";
     if (news.left.indexOf(r) >= 0) return "out, not logged yet";
     const c = crossings(r.t, at).pop();
-    return (c && c[1] === r.rank <= TOP ? (c[1] ? "in since " : "out since ") + dNear(c[0]) : "") || (LATEST.rows.some(x => x.t === r.t && !x.pl) ? "value of " + dNear(dn(r.pd)) : "");
+    return (c && c[1] === r.rank <= TOP ? (c[1] ? "in since " : "out since ") + dNear(c[0]) : "") || (r.pd && Math.abs(at - dn(r.pd)) > 7 ? "value of " + dNear(dn(r.pd)) : "");
   };
   const row = r => {
     const g = toCross(r), to = r.rank <= TOP ? b : a, nd = day[r.t], w = v => (100 * Math.min(1, v / max)).toFixed(1), note = tag(r);

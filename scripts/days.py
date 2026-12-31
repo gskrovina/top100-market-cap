@@ -141,7 +141,7 @@ def full_table(K, d, before):
             step = f'<small class="{"up" if up else "down"}" title="{many(abs(k - i - 1), "place")} {"up" if up else "down"}">{"▲" if up else "▼"}{abs(k - i - 1)}</small>'
         day = c.d1[t]
         out.append(f'<tr><td>{i + 1}</td><td>{step}</td><td><a href="/{K.at[t]}/">{K.tile(r)}<b>{esc(r["n"])}</b></a></td><td class="hn">{esc(r.get("c") or "")}</td>'
-                   f'<td>{cap(v)}</td><td{tone(day or 0)}>{pct(day) if day is not None else P.DASH}</td><td class="hn">{K.now.get(t, P.DASH)}</td></tr>')
+                   f'<td>{cap(v)}</td><td{tone(day or 0)}>{pct(day) if day is not None else P.DASH}</td><td class="hn">{K.now[t] if K.now.get(t, 1e9) <= K.size else "below 100"}</td></tr>')
     return ('<table class="full"><thead><tr><th>#</th><th><span class="vh">Places moved since the close before</span></th><th>Company</th><th class="hn">Country</th><th>Market cap</th><th>1 day</th>'
             f'<th class="hn">Rank now</th></tr></thead><tbody>{"".join(out)}</tbody></table>')
 
@@ -180,7 +180,7 @@ def day_page(K, d):
     more = lambda rows: P.table(["Country", "Companies", "Share of the value"], rows)
     side.append(P.section(6, "Countries", more(lines[:MOST]) + (f"<details><summary>Show {len(lines) - MOST} more</summary>{more(lines[MOST:])}</details>" if len(lines) > MOST else "")))
     note = (f'<p class="cap">Each value is the closing price of that day times the number of shares on that day, in US dollars. Exchanges in Asia and Europe closed some hours before New York. '
-            f'The change on one day is that of the share price in the currency of its exchange. The last column is the rank at the latest reading, among all {len(K.row)} companies that this site follows.</p>')
+            f'The change on one day is that of the share price in the currency of its exchange. The last column is the rank at the latest reading.</p>')
     left_col = P.section(1, "The ranking", full_table(K, d, before) + note, f" <small>{long(d)}</small>")
     body = f'{hero}\n<div class="wrap sheet"><div class="col">{left_col}</div>\n<div class="col">{"".join(side)}<section style="--o:7"><a class="go" href="/#{d}">Open this day in the ranking</a></section></div></div>'
     title = f"The 100 largest companies on {said(d)}, by market cap"
@@ -224,8 +224,10 @@ def mover(K, t, first, last, note):
     r, a, b, at = K.row[t], K.close[first], K.close[last], span(K, t, first, last)
     v0, v1 = a.value.get(t), b.value.get(t)
     fresh = at and at[2]
-    was = f"#{a.rank[t]}<small>{cap(v0)}</small>" if t in a.rank else f"Listed<small>{short(at[0])}</small>" if fresh else P.DASH
-    now = f"#{b.rank[t]}<small>{cap(v1)}</small>" if t in b.rank else P.DASH
+    # A rank below 100 counts only the followed companies, so the value stands alone there.
+    spot = lambda c: f"#{c.rank[t]}<small>{cap(c.value[t])}</small>" if c.rank[t] <= K.size else cap(c.value[t])
+    was = spot(a) if t in a.rank else f"Listed<small>{short(at[0])}</small>" if fresh else P.DASH
+    now = spot(b) if t in b.rank else P.DASH
     base = v0 or (K.past.value(t, at[0]) if fresh else None)
     chg = P.growth(100 * (v1 / base - 1)) + ("<small>since then</small>" if fresh and not v0 else "") if v1 and base else P.DASH
     how = split(K, t, at[0], at[1]) if at else ""
