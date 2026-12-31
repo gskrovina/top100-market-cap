@@ -205,7 +205,7 @@ footer p{max-width:92ch;margin:0 0 8px}
   // A wrong address can be a ticker, or a day without a US close. Such a day leads to the close before it.
   if ($("lost")){
     const days = JSON.parse($("dates").textContent), d = (location.pathname.match(/\d{4}-\d\d-\d\d/) || [""])[0], near = days.filter(x => x <= d).pop();
-    if (near) location.replace("/" + near + "/"); else if (!d) go(decodeURIComponent(location.pathname), true);
+    if (near && location.pathname !== "/" + near + "/") location.replace("/" + near + "/"); else if (!d) go(decodeURIComponent(location.pathname), true);
   }
 })();
 </script>
