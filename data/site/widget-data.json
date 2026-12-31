@@ -1,31 +1,31 @@
 {
- "at": "2026-12-31T06:07:14Z",
+ "at": "2026-12-31T08:50:36Z",
  "close": "2026-12-30",
- "totalT": 62.24,
- "top10T": 27.51,
+ "totalT": 62.23,
+ "top10T": 27.5,
  "d1": {
-  "all": -0.65,
+  "all": -0.71,
   "top10": -0.98,
-  "rest": -0.38,
-  "shareThen": 44.47,
+  "rest": -0.5,
+  "shareThen": 44.44,
   "shareNow": 44.33,
-  "up": 29,
+  "up": 25,
   "count": 99
  },
  "d7": {
-  "all": -0.8,
+  "all": -0.83,
   "top10": -1.45,
-  "rest": -0.29,
-  "shareThen": 44.48,
+  "rest": -0.33,
+  "shareThen": 44.47,
   "shareNow": 44.19,
   "up": 43,
   "count": 100
  },
  "d30": {
-  "all": 0.93,
+  "all": 0.92,
   "top10": 1.5,
-  "rest": 0.49,
-  "shareThen": 43.95,
+  "rest": 0.46,
+  "shareThen": 43.94,
   "shareNow": 44.19,
   "up": 53,
   "count": 100
@@ -115,7 +115,7 @@
   {
    "name": "TSMC",
    "ticker": "TSM",
-   "capT": 1.704,
+   "capT": 1.702,
    "d1": -0.35,
    "d7": -2.42,
    "d30": -6.57,
