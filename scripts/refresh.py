@@ -45,6 +45,7 @@ import profiles as PROFILES
 import ratios as RATIOS
 import reasons as WHY
 import results as RESULTS
+import scan as SCAN
 import shares as SHARES
 import sources as S
 import unlocks as UNLOCKS
@@ -70,6 +71,7 @@ COVERAGE_TARGET = 95
 SIZE = 100
 MARKET = "VOO"   # the S&P 500 fund that beta is measured against
 LIST_READ = "2026-12-11"   # the close behind the totals for all listed companies in data.json
+PAST = dt.date(2025, 12, 1)   # past rankings start here
 
 
 def short(d): return f"{MON[d.month-1]} {d.day}"
@@ -224,6 +226,32 @@ def set_years(rows, snap, closes, past, log):
     if moved:
         moved.sort(reverse=True)
         log.append(f"end of {end.year} from count and price: {len(moved)} value{'s' if len(moved) > 1 else ''} moved by more than 2%, the most {', '.join(x for _, x in moved[:3])}")
+
+
+def look_around(path, rows, past, snap, sessions, fx, srcs, now):
+    """Once a week, compare the large companies that nobody follows with rank 100 (see scan.py). A push to a branch always does it,
+    and it looks at the past sessions as well."""
+    W, today, push = SCAN.load(path), now.astimezone(ET).date(), os.environ.get("GITHUB_EVENT_NAME") == "push"
+    if not push and W.get("read") and (today - dt.date.fromisoformat(W["read"])).days < SCAN.EVERY_DAYS:
+        return []
+    more = {}
+    def rate(c, day=snap):
+        if c == "USD" or c in S.PEGGED:
+            return S.PEGGED.get(c, 1)
+        if c not in fx and c not in more:
+            more[c] = S.fetch(c + "USD=X", srcs, now)[1]
+        x = at_or_before(fx.get(c) or more.get(c) or [], day)
+        return x and x[1]
+    got, order = SCAN.read(W["names"]), ranking(rows, past, snap)
+    if not got:
+        return ["not followed: no answer for any name in scan.json"]
+    log = SCAN.words(W, got, rate, order(snap), SIZE)
+    W["read"] = today.isoformat()
+    SCAN.save(W, path)
+    if push:
+        log += SCAN.lookback(W, got, lambda t: S.closed_only(S.yahoo_chart(t) or S.yahoo_chart(t, "query2"), t, now), rate, order,
+                             [d for d in sessions if PAST <= d <= snap], SIZE)
+    return log
 
 
 def main(sources=None, now=None):
@@ -434,6 +462,9 @@ def main(sources=None, now=None):
         L = CUT.update(L, [d for d in (start + dt.timedelta(days=i) for i in us_days) if d <= snap], ranking(D["rows"], past, snap), SIZE)
         if L:
             CUT.save(L, log_path)
+    scan_path = os.path.join(DIR, "scan.json")
+    if not INTRADAY and sources is None and os.path.exists(scan_path):
+        log += look_around(scan_path, D["rows"], past, snap, [start + dt.timedelta(days=i) for i in us_days], fx, srcs, now)
     set_years(D["rows"], snap, closes, past, log)
     # An intraday run leaves the stored closes alone, so the prices of this moment go into a copy.
     live = past if not INTRADAY else WORTH.Past(HIST.update(copy.deepcopy(H), closes, {c: ser for c, ser in fx.items() if ser and c not in S.PEGGED}), C, F, cur_of, S.PEGGED)
