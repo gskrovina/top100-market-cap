@@ -460,7 +460,8 @@ def card(K, y):
 
 
 def report(K, y):
-    """The lists of a year for the run report: ranks and names, without prices."""
+    """The lists of a year for the run report: ranks and names, without prices. The countries at the end of each
+    quarter are there to compare them with the lists that PwC and EY print."""
     if y not in K.years:
         return []
     days, first = [d for d in K.days if d.year == y], max(d for d in K.days if d.year < y)
@@ -470,10 +471,12 @@ def report(K, y):
     ends = {t for d in (first, last) for t, _ in K.close[d].top}
     had = Counter(t for d in days for t, _ in K.close[d].top if t not in ends)
     g = gains(K, first, last)
+    quarters = [first] + [max(d for d in days if (d.month - 1) // 3 == q) for q in sorted({(d.month - 1) // 3 for d in days})]
     return [f"{y}, {first} to {last}: total {pct(100 * (b.sum / a.sum - 1))}",
             "came in: " + ", ".join(f"{n(t)} (#{a.rank.get(t, 'not listed')} to #{b.rank[t]})" for t in sorted(came, key=b.rank.get)),
             "dropped out: " + ", ".join(f"{n(t)} (#{a.rank[t]} to #{b.rank.get(t, 'no price')})" for t in sorted(left, key=a.rank.get)),
             "for a while: " + ", ".join(f"{n(t)} ({k} closes, best #{min(K.close[d].rank[t] for d in days if t in K.close[d].rank)})" for t, k in had.most_common()),
             "number one: " + ", ".join(f"{n(t)} {k} from {x}" for t, x, _, k in firsts(K, days)),
             "gained most: " + ", ".join(f"{n(t)} {pct(100 * (v1 / v0 - 1))}" for t, v0, v1 in g[:MOST]),
-            "lost most: " + ", ".join(f"{n(t)} {pct(100 * (v1 / v0 - 1))}" for t, v0, v1 in g[:-MOST - 1:-1])]
+            "lost most: " + ", ".join(f"{n(t)} {pct(100 * (v1 / v0 - 1))}" for t, v0, v1 in g[:-MOST - 1:-1]),
+            *(f"countries on {d}: " + ", ".join(f"{c} {k}" for c, k in Counter(K.row[t]["c"] for t, _ in K.close[d].top).most_common()) for d in quarters)]
