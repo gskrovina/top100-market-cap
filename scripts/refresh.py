@@ -33,7 +33,7 @@ Rules:
 - --intraday builds the page from live prices during market hours. It reads the saved
   closes but never writes data.json or history.json, so the evening close run stays the record.
 """
-import copy, json, os, sys, datetime as dt
+import copy, functools, json, os, sys, datetime as dt
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -71,7 +71,6 @@ COVERAGE_TARGET = 95
 SIZE = 100
 MARKET = "VOO"   # the S&P 500 fund that beta is measured against
 LIST_READ = "2026-12-11"   # the close behind the totals for all listed companies in data.json
-PAST = dt.date(2025, 12, 1)   # past rankings start here
 
 
 def short(d): return f"{MON[d.month-1]} {d.day}"
@@ -228,7 +227,7 @@ def set_years(rows, snap, closes, past, log):
         log.append(f"end of {end.year} from count and price: {len(moved)} value{'s' if len(moved) > 1 else ''} moved by more than 2%, the most {', '.join(x for _, x in moved[:3])}")
 
 
-def look_around(path, rows, past, snap, sessions, fx, srcs, now):
+def look_around(path, order, snap, sessions, fx, srcs, now):
     """Once a week, compare the large companies that nobody follows with rank 100 (see scan.py). A push to a branch always does it,
     and it looks at the past sessions as well."""
     W, today, push = SCAN.load(path), now.astimezone(ET).date(), os.environ.get("GITHUB_EVENT_NAME") == "push"
@@ -242,7 +241,7 @@ def look_around(path, rows, past, snap, sessions, fx, srcs, now):
             more[c] = S.fetch(c + "USD=X", srcs, now)[1]
         x = at_or_before(fx.get(c) or more.get(c) or [], day)
         return x and x[1]
-    got, order = SCAN.read(W["names"]), ranking(rows, past, snap)
+    got = SCAN.read(W["names"])
     if not got:
         return ["not followed: no answer for any name in scan.json"]
     log = SCAN.words(W, got, rate, order(snap), SIZE)
@@ -250,7 +249,7 @@ def look_around(path, rows, past, snap, sessions, fx, srcs, now):
     SCAN.save(W, path)
     if push:
         log += SCAN.lookback(W, got, lambda t: S.closed_only(S.yahoo_chart(t) or S.yahoo_chart(t, "query2"), t, now), rate, order,
-                             [d for d in sessions if PAST <= d <= snap], SIZE)
+                             [d for d in sessions if CUT.START <= d <= snap], SIZE)
     return log
 
 
@@ -456,15 +455,16 @@ def main(sources=None, now=None):
                     {c: ser for c, ser in fx.items() if ser and c not in S.PEGGED and not H["fx"].get(c)})
     past = WORTH.Past(H, C, F, cur_of, S.PEGGED)
     us_days = HIST.sessions(H, [t for t in syms if S.suffix(syms[t]) == ""])
+    order = functools.cache(ranking(D["rows"], past, snap))
     log_path = os.path.join(DIR, "log.json")
     L = logged = CUT.load(log_path)
     if not INTRADAY:
-        L = CUT.update(L, [d for d in (start + dt.timedelta(days=i) for i in us_days) if d <= snap], ranking(D["rows"], past, snap), SIZE)
+        L = CUT.update(L, [d for d in (start + dt.timedelta(days=i) for i in us_days) if d <= snap], order, SIZE)
         if L:
             CUT.save(L, log_path)
     scan_path = os.path.join(DIR, "scan.json")
     if not INTRADAY and sources is None and os.path.exists(scan_path):
-        log += look_around(scan_path, D["rows"], past, snap, [start + dt.timedelta(days=i) for i in us_days], fx, srcs, now)
+        log += look_around(scan_path, order, snap, [start + dt.timedelta(days=i) for i in us_days], fx, srcs, now)
     set_years(D["rows"], snap, closes, past, log)
     # An intraday run leaves the stored closes alone, so the prices of this moment go into a copy.
     live = past if not INTRADAY else WORTH.Past(HIST.update(copy.deepcopy(H), closes, {c: ser for c, ser in fx.items() if ser and c not in S.PEGGED}), C, F, cur_of, S.PEGGED)
@@ -493,7 +493,7 @@ def main(sources=None, now=None):
                   "SNAPFULL": f"{clock} on {full(snap)}"}
     for k, v in {**labels, "READ": long(now.date()),
                  "SNAPWORD": "" if INTRADAY else " close",
-                 "D30REF": short(d30ref), "STALENOTE": note, "STALETITLE": title.replace('"', "'"), "STALELIST": lst}.items():
+                 "D30REF": short(d30ref), "YEAR": str((snap - dt.timedelta(days=31)).year), "STALENOTE": note, "STALETITLE": title.replace('"', "'"), "STALELIST": lst}.items():
         html = html.replace("{{" + k + "}}", v)
     open(os.path.join(SITE, "index.html"), "w", encoding="utf-8").write(html)
 
@@ -531,7 +531,8 @@ def main(sources=None, now=None):
     cov["left"] = [names_of[t] for t in members if t not in {r["t"] for r in co}]
     if os.path.exists(os.path.join(DIR, "company.html")):
         try:
-            cov["pages"], said = PAGES.build(DIR, SITE, D["rows"], past, C, B, page_hist["sh"], L, marks, snap, clock if INTRADAY else None, why)
+            cov["pages"], said = PAGES.build(DIR, SITE, D["rows"], past, C, B, page_hist["sh"], L, marks, snap, clock if INTRADAY else None, why,
+                                            ([start + dt.timedelta(days=i) for i in us_days], order))
         except Exception as e:   # the main page is done, so it goes online without them, and the coverage check of the workflow reports it
             cov["pages"], said = 0, [f"company pages: none, {type(e).__name__}: {e}"]
         log += said
@@ -555,7 +556,7 @@ def main(sources=None, now=None):
                 parts.append([])
             parts[-1].append(x)
         for i, part in enumerate(parts):
-            print(f"::notice title=Refresh report{f', part {i + 1}' if i else ''}::" + "%0A".join(x.replace("%", "%25") for x in part))
+            print(f"::notice title=Refresh report{f' part {i + 1}' if i else ''}::" + "%0A".join(x.replace("%", "%25") for x in part))
         if os.environ.get("GITHUB_EVENT_NAME") == "push":
             # A branch has no page to look at, so its dry run also lists what was worked out from the closes and the dividends.
             fig = [f"{r['t']} P/E {r.get('pe')}, yield {r.get('dy')} ({r.get('dn')} x, {r.get('dv')} a share, last {r.get('xd')}), beta {r.get('beta')}"

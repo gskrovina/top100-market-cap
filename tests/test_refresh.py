@@ -776,6 +776,32 @@ def test_log_of_entries_and_exits():
     assert CUT.update(seed, days, rank, 2)["live"] == "2026-12-07"
 
 
+def test_the_log_before_its_first_day_online_is_worked_out_again():
+    import cutline as CUT
+    days = [dt.date(2025, 11, 28)] + [dt.date(2025, 12, d) for d in range(1, 6)]
+    caps = {d: dict(A=9e9, B=8e9, C=7e9) for d in days}
+    caps[days[2]], caps[days[4]] = dict(A=9e9, B=6e9, C=7e9), dict(A=9e9, B=6e9, C=7e9)
+    rank = lambda d: sorted(caps[d].items(), key=lambda x: -x[1])
+    # A log that started late: its first close online is Dec 4, and the row before that was worked out later.
+    late = {"live": "2025-12-04", "first": ["A", "B"], "days": [["2025-12-03", "B", 8.0, [], []], ["2025-12-04", "C", 7.0, [["C", 2, 7.0]], [["B", 3, 6.0]]]]}
+    L = CUT.update(late, days, rank, 2)
+    assert L["live"] == "2025-12-04" and L["first"] == ["A", "B"] and [x[0] for x in L["days"]] == [d.isoformat() for d in days[1:]]   # nothing before START
+    assert [[[y[0] for y in side] for side in x[3:]] for x in L["days"]] == [[[], []], [["C"], ["B"]], [["B"], ["C"]], [["C"], ["B"]], [["B"], ["C"]]]
+    # A company that is followed from now on takes its place in the rows from before Dec 4. The later rows keep their
+    # lists, so it leaves with the first of them.
+    for d in days:
+        caps[d]["N"] = 8.5e9
+    more = CUT.update(L, days + [dt.date(2025, 12, 8)], lambda d: rank(d if d in caps else days[-1]), 2)
+    assert more["first"] == ["A", "N"] and [x[3:] for x in more["days"][:3]] == [[[], []]] * 3
+    assert more["days"][3] == ["2025-12-04", "C", 7.0, [["C", 3, 7.0]], [["N", 2, 8.5]]]
+    assert CUT.members(more) == {"A", "N"} and more["days"][4][3:] == [[["N", 2, 8.5]], [["C", 4, 7.0]]]
+    assert CUT.words(more, {}, L)[-1].startswith("2025-12-05: in N") and len(CUT.words(more, {}, L)) == 4
+    # The report names the latest changes and counts the others.
+    many = {**L, "days": [[f"2025-12-{i:02}", "B", 8.0, [["C", 2, 7.0]], [["B", 3, 6.0]]] for i in range(1, 31)]}
+    said = CUT.words(many, {}, {})
+    assert said[0] == f"log: {30 - CUT.SAID} earlier rows are new or changed" and len(said) == CUT.SAID + 1 and said[-1].startswith("2025-12-30")
+
+
 def test_close_run_writes_the_log(tmp_path):
     px = {"AAPL": flat(100), "MSFT": flat(90, 80), "NVDA": flat(85)}
     d = world(tmp_path, dict.fromkeys(px, 1000), px)
@@ -785,7 +811,7 @@ def test_close_run_writes_the_log(tmp_path):
     assert not (d / "log.json").exists() and '"log":null' in page()
     rows, cov, rep = go(d, px, size=2)
     L = json.load(open(d / "log.json"))
-    weekdays = [x for x in (dt.date(2026, 11, 30) + dt.timedelta(days=i) for i in range(23)) if x.weekday() < 5]
+    weekdays = [x for x in (dt.date(2025, 12, 1) + dt.timedelta(days=i) for i in range(387)) if x.weekday() < 5]
     assert L["live"] == "2026-12-22" and L["first"] == ["AAPL", "MSFT"] and [x[0] for x in L["days"]] == [x.isoformat() for x in weekdays]
     assert L["days"][-2:] == [["2026-12-21", "MSFT", 90.0, [], []], ["2026-12-22", "NVDA", 85.0, [["NVDA", 2, 85.0]], [["MSFT", 3, 80.0]]]]
     assert "2026-12-22: in NVIDIA (#2, $85.0 B), out Microsoft (#3, $80.0 B)" in rep

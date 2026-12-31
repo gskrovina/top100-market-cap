@@ -1,5 +1,5 @@
 """The pages of the companies, made from the stored data.  Run: python -m pytest tests"""
-import datetime as dt, json, os, re, shutil, struct, sys
+import datetime as dt, functools, json, os, re, shutil, struct, sys
 from html.parser import HTMLParser
 
 import pytest
@@ -25,8 +25,8 @@ def read(name):
     return json.load(open(os.path.join(DATA, name), encoding="utf-8"))
 
 
-def stored():
-    """What refresh.py hands over at the end of a run, from the files of the last one."""
+def stored(days=False):
+    """What refresh.py hands over at the end of a run, from the files of the last one. `days` adds what the pages of days and years need."""
     D, C, F = read("data.json"), SHARES.load(os.path.join(DATA, "shares.json")), WORTH.load(os.path.join(DATA, "facts.json"))
     past, snap = WORTH.Past(read("history.json"), C, F, refresh.cur_of, S.PEGGED), dt.date.fromisoformat(D["meta"]["snap"])
     # A count that was corrected since that run changes the values, and the next run works them out again like this.
@@ -38,7 +38,9 @@ def stored():
     for r in D["rows"]:
         if P.get(r["t"], {}).get("page"):
             r["page"] = P[r["t"]]["page"]
-    return {"rows": D["rows"], "past": past, "C": C, "B": RESULTS.load(os.path.join(DATA, "results.json")), "log": read("log.json"), "snap": snap, "why": WHY.work(D["rows"], past, F["home"], snap),
+    us = HIST.sessions(past.H, [r["t"] for r in D["rows"] if r["k"] == "co" and S.suffix(r["t"]) == ""])
+    more = {"closes": ([past.start + dt.timedelta(days=i) for i in us], functools.cache(refresh.ranking(D["rows"], past, snap)))} if days else {}
+    return {**more, "rows": D["rows"], "past": past, "C": C, "B": RESULTS.load(os.path.join(DATA, "results.json")), "log": read("log.json"), "snap": snap, "why": WHY.work(D["rows"], past, F["home"], snap),
             "shown": SHARES.page(C, {r["t"] for r in D["rows"]}, past.start, snap.isoformat(), F["float"]), "logos": read("logos.json")["svg"]}
 
 
@@ -131,6 +133,12 @@ def test_links_and_logos_lead_somewhere(made):
         assert f'href="/#d-{re.sub(r"[^a-z0-9]+", "-", r["t"].lower())}"' in pages[PAGES.addresses(co)[r["t"]]], r["t"]
 
 
+def line_of(text, name):
+    """[[day number, value in millions], ...] of a line chart."""
+    d = re.search(rf'<div class="plot line[^"]*" id="{name}">.*?<script type="application/json">(.*?)</script>', text, re.S)
+    return json.loads(d[1])["v"] if d else []
+
+
 def test_the_numbers_are_those_of_the_main_page(made):
     site, co, said, pages = made
     at = PAGES.addresses(co)
@@ -138,9 +146,8 @@ def test_the_numbers_are_those_of_the_main_page(made):
         text = pages[at[r["t"]]]
         assert f'<p class="worth"><b>{PAGES.words(r["m"])}</b>' in text, r["t"]
         assert f'<span class="vh">Rank </span>{i + 1}</span>' in text, r["t"]
-        d = re.search(r'<script type="application/json" id="d">(.*?)</script>', text)
-        if d:
-            v = json.loads(d[1])["v"]
+        v = line_of(text, "days")
+        if v:
             assert abs(v[-1][1] * 1e6 / r["m"] - 1) < 1e-4, r["t"]
             assert all(a[0] < b[0] for a, b in zip(v, v[1:])), r["t"]
             # A day without a share issue moves the value like the price: no jump above 40% may stay unseen.

@@ -268,12 +268,27 @@ def test_the_list_for_the_weekly_check(tmp_path, capsys):
     B["LOSS"]["why"], B["DEAR"]["why"] = ["2025-12-31", "It paid a fine."], ["2025-09-30", "An older one."]
     assert [x.split(" (")[0] for x in list(todo.todo(rows, B, {"US": NAMES}, C, [], dt.date(2026, 3, 30)).values())[2]] == ["Dear Co"]
     # With the stored data, and with a report of the run that names a company.
-    for f in ("data.json", "results.json", "shares.json", "sec.json", "filings.json"):
+    for f in ("data.json", "results.json", "shares.json", "sec.json", "filings.json", "scan.json", "log.json"):
         shutil.copy(os.path.join(ROOT, "data", f), tmp_path / f)
     os.mkdir(tmp_path / "site")
     (tmp_path / "site" / "report.txt").write_text("Top 100\n  a person has to enter these reports: 1: Odd Co (to 2026-03-31, no figure for the sales)\n")
     todo.main(str(tmp_path), dt.date(2026, 12, 29))
     assert "  Odd Co (to 2026-03-31, no figure for the sales)\n" in capsys.readouterr().out
+
+
+def test_the_weekly_list_names_companies_to_follow_and_moves_without_a_sentence():
+    import todo
+    W = {"read": "2026-03-28", "names": {"PRX.AS": "Prosus", "CB": "Chubb"}, "near": [["PRX.AS", 97.4]]}
+    row = lambda d, came="", left="": [d, "A", 1.0, [[t, 1, 1.0] for t in came], [[t, 9, 1.0] for t in left]]
+    march = [f"2026-03-{i:02}" for i in range(1, 31)]
+    L = {"live": None, "first": ["A", "B", "C"], "days": [row("2025-12-30"), row("2025-12-31", "D", "A")] + [row(march[0], "A", "B")] + [row(d) for d in march[1:26]] + [row(march[26], "E", "C")] + [row(d) for d in march[27:]]}
+    rows = [{"k": "co", "m": 5 - i, "t": t, "n": f"{t} Co"} for i, t in enumerate("ABCDE")]
+    lists = lambda notes, day: list(todo.todo(rows, {}, {}, {}, [], dt.date.fromisoformat(day), W, L, notes).values())[-2:]
+    # A and B crossed the line 26 closes ago. E and C did so in the last days, so they can still come back.
+    assert lists({}, "2026-03-30") == [["Prosus (PRX.AS): 97% of the value at rank 100 on 2026-03-28"], ["A Co (A) came into the top 100 in 2026", "B Co (B) dropped out of the top 100 in 2026"]]
+    assert lists({"2026": {"A": ["Why.", "https://example.com"]}}, "2026-03-30")[1] == ["B Co (B) dropped out of the top 100 in 2026"]
+    # Once the year is over, its last close decides.
+    assert [x.split(" Co")[0] for x in lists({}, "2027-01-01")[1]] == ["A", "E", "B", "C"]
 
 
 def test_stored_settings_fit_the_stored_reports():

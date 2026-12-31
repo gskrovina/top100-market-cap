@@ -108,6 +108,21 @@ def svg(pen, name, sub, place, value, when, moves, days, since, logo, brand):
             f'<g transform="translate({W - EDGE - 178} {EDGE + 4}) scale(.8) translate(-3.2 0)">{mark}</g>' + "".join(out) + "</svg>")
 
 
+def annual(pen, year, value, under, cells, brand):
+    """The picture of a year. `cells` is [(week, weekday, change of the total in percent)], with None for a day without a close."""
+    step, top, out = (W - 2 * EDGE) / (cells[-1][0] + 1), 452, []
+    mix = lambda a, b, p: "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - p) + int(b[i:i + 2], 16) * p):02x}" for i in (1, 3, 5))
+    for week, row, v in cells:
+        c = "#10241b" if v is None else mix("#0a1c14", "#38dd92" if v >= 0 else "#ff6f55", 0.22 + 0.78 * min(1, abs(v) / 2))
+        out.append(f'<circle cx="{EDGE + step * (week + 0.5):.1f}" cy="{top + step * (row + 0.5):.1f}" r="{step * 0.41:.1f}" fill="{c}"/>')
+    size = min(84, 84 * (W - 2 * EDGE) / pen.width(value, 84))
+    out += [text(EDGE, EDGE + 26, 32, "The top 100 in", MUTED), text(EDGE - 6, EDGE + 154, 156, str(year), INK, 900),
+            text(EDGE - 3, 336, size, value, INK, 900), text(EDGE, 392, 30, under, MUTED)]
+    mark = re.sub(r"^<svg[^>]*>|</svg>$", "", brand)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="#000"/>' + dots() +
+            f'<g transform="translate({W - EDGE - 178} {EDGE + 4}) scale(.8) translate(-3.2 0)">{mark}</g>' + "".join(out) + "</svg>")
+
+
 def png(job):
     """Write one file. Returns what went wrong, or None."""
     path, picture, fonts = job

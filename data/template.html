@@ -620,6 +620,8 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
   <h2>A page for each company</h2>
   <p class="wide">Each company has a page of its own. Open it from the details of the company, or type the ticker after the address of this site, as in top100marketcap.com/NVDA. When you share such a page, the link shows a picture with the latest value.</p>
   @@P@@
+  <h2>A page for each day and each year</h2>
+  <p class="wide">Every US close since December 1, 2025 has a page with the 100 largest companies of that day, and it names the companies that came in and dropped out. Put the date after the address of this site, as in top100marketcap.com/2026-03-31. A weekend or a holiday leads to the close before it. The page of a year shows each close as a lamp. Below the lamps it lists who came in, who dropped out and why, and the ten largest companies at the end of every month. <a href="https://top100marketcap.com/{{YEAR}}/">Open the year {{YEAR}}</a>.</p>
   <h2>Sources</h2>
   <div class="reft"><table>
     <thead><tr><th>Source</th><th>Used for</th><th>Read on</th></tr></thead>
@@ -661,16 +663,16 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
   </dl>
   <h2>Limits to keep in mind</h2>
   <ul>
-    <li>The page takes the 100 largest of the companies it follows, so a company enters or leaves the list by itself. The followed companies were the largest in the world in December 2026. A company that is not followed cannot enter until it is added by hand.</li>
-    <li>Group figures follow today's members. They do not rebuild who was in the top 100 a week or a month ago, so a name that just entered or left a group is not tracked. The Cut line tab lists the names that entered or left the top 100.</li>
-    <li>The log on the Cut line tab starts at the Nov 30, 2026 close and covers the companies followed here. A few large companies were in the top 100 earlier in 2026 and are not followed, so an earlier start would show wrong entries.</li>
-    <li>The history chart in the details shows each name's own past value. It is not a record of past rankings.</li>
+    <li>The page takes the 100 largest of the companies it follows, so a company enters or leaves the list by itself. Once a week it also reads the value of about 300 other large companies. One that comes close to rank 100 is added by hand.</li>
+    <li>Group figures follow today's members. They do not rebuild who was in the top 100 a week or a month ago, so a name that just entered or left a group is not tracked. The Cut line tab lists the names that entered or left the top 100, and the page of a year compares its first and its last list.</li>
+    <li>The log on the Cut line tab starts at the Dec 1, 2025 close. Its rows before Dec 29, 2026 were worked out later from the stored closes and share counts. The pages of past days are worked out again after every close, so a corrected share count changes them.</li>
+    <li>The history chart in the details shows each name's own past value. The page of a day holds the ranking of that day.</li>
     <li>For shares listed outside the US, the changes leave out currency moves against the dollar. The card “Why the value changed” in the details shows what the exchange rate added or took away.</li>
     <li>A market cap on an earlier date is that day's close times the share count on that day. Counts come from quarter-end reports. Between two reports the count moves in a straight line, and it steps on the day of a known share issue. Checked against recorded values at the end of 2025, the typical gap is about 1.5%.</li>
     <li>The issuance and unlock lists come from company filings, exchange notices and lockup trackers, and each row links to its source. New events are added by hand, so a recent one can be missing. In the details of a company, percentages use the latest float and fully diluted counts.</li>
     <li>Many unlocks follow an earnings report, and their day is an estimate until the company sets the date of the report. When an estimated day has passed, the event stays on top of the Unlocks list until a source confirms it.</li>
     <li>The value of a coming unlock uses the price on the page. The price on the day itself will be another one.</li>
-    <li>Earlier dates rank the companies followed here. A company that fell far down before December 2026 is missing, and a company appears from its first day of trading. Valuation and business figures are shown for the latest close only.</li>
+    <li>Earlier dates rank the companies followed here. At the end of December 2026, about 300 large companies outside the list were checked against every close since Dec 1, 2025, and each one that had been in the top 100 was added. A company appears from its first day of trading. Valuation and business figures are shown for the latest close only.</li>
     <li>Companies close their books on different days, so the 12 months behind sales and profit differ. The details name the last day. Some companies report only twice a year.</li>
     <li>For most US companies, sales and profit change on the evening of the day on which the full report reaches the SEC. That can be some weeks after the company announces its results. The page checks each new report against the older ones first, and a report with a surprise in it waits for a person. The reports of the other companies are entered by hand once a week. A &sect; marks a figure whose 12 months ended more than 240 days before the snapshot.</li>
     <li>Banks print income in another way than other companies. Their revenue here is net interest income plus fees and other income, or the total that the bank itself prints.</li>
@@ -1082,7 +1084,7 @@ function renderInsights(){
     esc(gcB[0].k) + " holds <b>" + (100 * gcB[0].m / tot).toFixed(0) + "%</b> of the value and " + esc(gsB[0].k) + " holds <b>" + (100 * gsB[0].m / tot).toFixed(0) + "%</b>. " + esc(gsB[0].k) + " names " + (sA.chg >= 0 ? "rose " : "fell ") + Math.abs(sA.chg).toFixed(2) + "% over " + HEAD[p] + ".",
     FU.pe ? "The group trades at <b>" + FU.pe.toFixed(1) + " times</b> its net income. That is an earnings yield of " + (100 / FU.pe).toFixed(1) + "%" + (C.t10 ? ", " + (100 / FU.pe > C.t10 ? "above" : "below") + " the " + C.t10.toFixed(2) + "% yield of a 10-year US Treasury on Dec 11, 2026." : ".") : ""
   ].filter(Boolean);
-  h += '<nav class="jump" aria-label="Sections">' + [["j-change", "Change"], ["j-conc", "Concentration"], ["j-why", "Reasons"], ["j-movers", "Movers"], ["j-breadth", "Breadth"], ["j-makeup", "Countries and sectors"], ["j-val", "Valuation"], ["j-assets", "Other assets"]].filter(x => state.day === null || (x[0] !== "j-val" && x[0] !== "j-why")).map(x => '<button type="button" class="chip" data-jump="' + x[0] + '">' + x[1] + "</button>").join("") + "</nav>";
+  h += '<nav class="jump" aria-label="Sections">' + [["j-change", "Change"], ["j-conc", "Concentration"], ["j-why", "Reasons"], ["j-movers", "Movers"], ["j-breadth", "Breadth"], ["j-makeup", "Countries and sectors"], ["j-val", "Valuation"], ["j-assets", "Other assets"]].filter(x => state.day === null || (x[0] !== "j-val" && x[0] !== "j-why")).map(x => '<button type="button" class="chip" data-jump="' + x[0] + '">' + x[1] + "</button>").join("") + '<a class="chip" href="' + SITE + YEAR + '/">The year ' + YEAR + "</a></nav>";
   h += '<div class="aggc brief"><h3>In brief</h3><ol>' + brief.map(x => "<li>" + x + "</li>").join("") + "</ol></div>";
   h += '<div class="aggc"><h3>Size</h3><div class="stats">' + st + "</div>" + (C.gdp ? '<p class="src">World GDP is one year of output and market cap is a stock of value, so the last figure shows scale only.</p>' : "") + "</div>";
 
@@ -1147,9 +1149,12 @@ function setDay(n){
   if (!$("cut").hidden) renderCut();
   if (!$("unl").hidden) renderUnl();
   if (state.sel){ const r = BY[slug(state.sel)]; if (r) renderPane(r); else location.hash = state.view; }
+  if (/^#\d{4}-\d\d-\d\d$/.test(location.hash)) history.replaceState(null, "", "#" + (n === null ? "companies" : iso(n)));
 }
 /* The cut line: the company at rank 100, the ones close to it, and every entry and exit. */
 const nameOf = t => { const r = LATEST.rows.find(x => x.t === t); return r ? r.n : t; };
+// The page of a close or of a year. The links are absolute, because a copy of this page can stand somewhere else.
+const SITE = "https://top100marketcap.com/", dayPage = (n, words, more) => "<a" + (more || "") + ' href="' + SITE + iso(n) + '/">' + words + "</a>";
 const goTo = t => BY[slug(t)] ? '<a href="#' + slug(t) + '">' + esc(nameOf(t)) + "</a>" : "<b>" + esc(nameOf(t)) + "</b>";
 const dNear = n => dt(n).getUTCFullYear() === SY ? dShort(n) : dLong(n);
 // The average size of a daily price move over the last 60 closes up to day n, in percent.
@@ -1183,7 +1188,7 @@ function lineChart(days, on){
   let s = '<svg class="ch" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Value of the company at rank 100 at each close, from ' + usd1(v[0]) + " billion to " + usd1(v[v.length - 1]) + ' billion">';
   for (let g = lo; g <= hi + st / 2; g += st) s += '<line class="grid" x1="' + L + '" x2="' + (W - Rt) + '" y1="' + Y(g).toFixed(1) + '" y2="' + Y(g).toFixed(1) + '"/><text class="ax" x="' + (L - 7) + '" y="' + (Y(g) + 4).toFixed(1) + '" text-anchor="end">' + capShort(g) + "</text>";
   const marks = days.length < 5 ? days.map((d,i) => i) : [0, 1, 2, 3, 4].map(i => Math.round(i * (days.length - 1) / 4));
-  marks.forEach((i,j) => { s += '<text class="ax" x="' + X(dn(days[i][0])).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="' + (j === 0 ? "start" : j === marks.length - 1 ? "end" : "middle") + '">' + dShort(dn(days[i][0])) + "</text>"; });
+  marks.forEach((i,j) => { s += '<text class="ax" x="' + X(dn(days[i][0])).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="' + (j === 0 ? "start" : j === marks.length - 1 ? "end" : "middle") + '">' + (n1 - n0 > 300 ? MON[dt(dn(days[i][0])).getUTCMonth()] + (j === 0 || j === marks.length - 1 ? " " + yearOn(dn(days[i][0])) : "") : dShort(dn(days[i][0]))) + "</text>"; });
   s += '<path class="cv" d="' + days.map((d,i) => (i ? "L" : "M") + X(dn(d[0])).toFixed(1) + " " + Y(v[i]).toFixed(1)).join("") + '"/>';
   days.forEach((d,i) => { const cur = dn(d[0]) === on || (on === null && i === days.length - 1); if (cur || days.length <= 45) s += '<circle class="dot" cx="' + X(dn(d[0])).toFixed(1) + '" cy="' + Y(v[i]).toFixed(1) + '" r="' + (cur ? 4.5 : 2.4) + '"' + (cur ? "" : ' style="fill:var(--ink)"') + "><title>" + dLong(dn(d[0])) + ": " + cap(v[i]) + ", " + esc(nameOf(d[1])) + "</title></circle>"; });
   return s + "</svg>";
@@ -1219,13 +1224,13 @@ function logCard(at){
   moves.forEach(d => d[3].concat(d[4]).forEach(x => { n[x[0]] = (n[x[0]] || 0) + 1; }));
   const order = Object.keys(n).sort((a,b) => n[b] - n[a]), most = order[0], closes = LOG.days.length - 1;
   const who = x => "<span>" + goTo(x[0]) + "<small>" + (x[1] ? "#" + x[1] + " \u00b7 $" + x[2].toFixed(1) + " B" : "") + "</small></span>", side = list => '<td class="l">' + (list.map(who).join("") || '<span class="na">&ndash;</span>') + "</td>";
-  const row = d => "<tr" + (dn(d[0]) === state.day ? ' class="now"' : "") + '><td class="l">' + dNear(dn(d[0])) + "</td>" + side(d[3]) + side(d[4]) + '<td class="hn">$' + d[2].toFixed(1) + " B<small>" + esc(nameOf(d[1])) + "</small></td></tr>";
+  const row = d => "<tr" + (dn(d[0]) === state.day ? ' class="now"' : "") + '><td class="l">' + dayPage(dn(d[0]), dNear(dn(d[0]))) + "</td>" + side(d[3]) + side(d[4]) + '<td class="hn">$' + d[2].toFixed(1) + " B<small>" + esc(nameOf(d[1])) + "</small></td></tr>";
   const live = r => [r.t, r.rank, r.m / 1e9], a = ALL.companies[TOP - 1], head = '<table><thead><tr><th class="l">Close</th><th class="l">Came in</th><th class="l">Dropped out</th><th class="hn">Rank ' + TOP + "</th></tr></thead><tbody>";
   const top = news.came.length || news.left.length ? '<tr class="now"><td class="l">Now<small>not logged yet</small></td>' + side(news.came.map(live)) + side(news.left.map(live)) + '<td class="hn">' + usd1(a.m) + " B<small>" + esc(a.n) + "</small></td></tr>" : "";
   return '<div class="aggc log"><div class="chead"><h3>Every entry and exit</h3><button type="button" class="chip" id="log-csv">Copy as CSV</button></div><p class="take">' + (moves.length ? "The list changed at " + moves.length + " of the " + closes + " closes since " + dLong(L0) + "." + (n[most] > 2 && !(n[order[1]] === n[most]) ? " " + esc(nameOf(most)) + " crossed the line " + n[most] + " times, more than any other company." : "") : "The list has not changed since " + dLong(L0) + ".") + "</p>" +
     (moves.length || top ? head + top + moves.slice(0, 10).map(row).join("") + "</tbody></table>" : "") + (moves.length > 10 ? "<details" + (state.day !== null && moves.slice(10).some(d => dn(d[0]) === state.day) ? " open" : "") + "><summary>Show " + (moves.length - 10) + " earlier closes</summary>" + head + moves.slice(10).map(row).join("") + "</tbody></table></details>" : "") +
     '<div id="logbox" hidden><p>Copying was blocked here. Select all of the text in the box and copy it.</p><textarea id="logtext" readonly rows="5" aria-label="Log as CSV"></textarea></div>' +
-    '<p class="src">Each row shows the rank and the value at that close. ' + (!LOG.live ? "The rows so far were worked out later from the stored closes. " : dn(LOG.live) > L0 ? "The rows before " + dLong(dn(LOG.live)) + " were worked out later from the stored closes. " : "") + "Some prices arrive late, so the site checks each row again at the next close. After that the row stays as it is, even when a share count is corrected later.</p></div>";
+    '<p class="src">Each row shows the rank and the value at that close. ' + (!LOG.live ? "The rows so far were worked out later from the stored closes. " : dn(LOG.live) > L0 ? "The rows before " + dLong(dn(LOG.live)) + " were worked out later, and a corrected share count changes them. " : "") + "Some prices arrive late, so the site checks each row again at the next close. After that the row stays as it is, even when a share count is corrected later. Select a day to open its page.</p></div>";
 }
 function oftenCard(at){
   const n = {}; LOG.days.forEach(d => d[3].concat(d[4]).forEach(x => { n[x[0]] = (n[x[0]] || 0) + 1; }));
@@ -1239,7 +1244,6 @@ function renderCut(){
   if (!b){ $("cut").innerHTML = '<div class="ihead"><div><h2>The cut line</h2><p>This site follows too few companies on this date to show who was close to rank ' + TOP + ".</p></div></div>"; return; }
   const g = toCross(b), near = nearCard(at);
   let h = '<div class="ihead"><div><h2>' + usd1(a.m) + " billion " + (past ? "was" : "is") + " the cut line</h2><p>" + goTo(a.t) + (past ? " held rank " : " holds rank ") + TOP + (past ? " at the " + dLong(at) + " close" : " at the {{SNAPLONG}} close") + ". " + goTo(b.t) + (past ? " was" : " is") + " first outside, and a rise of " + (g < 0.01 ? "less than 0.01" : g.toFixed(2)) + "% " + (past ? "was enough to bring it level." : "brings it level.") + "</p></div></div>";
-  if (LOG && at < L0) h += '<p class="vs">Some companies that were in the top 100 on this date are not followed here, so the true line was higher. The record is complete from ' + dLong(L0) + ".</p>";
   h += near.html;
   if (LOG){
     const first = LOG.days[0], last = LOG.days[LOG.days.length - 1], d = 100 * (last[2] / first[2] - 1);
@@ -1378,7 +1382,7 @@ function paintDay(){
   $("day-prev").disabled = stepDay(n, -1) === undefined; $("day-next").disabled = stepDay(n, 1) === undefined;
   $("daybar").hidden = n === null || !$("cmp").hidden;
   if (n !== null){
-    $("daybar").innerHTML = "<p><b>Close of " + dFull(n) + ".</b> These are the " + R.companies.length + " largest of the " + ALL.companies.length + " companies followed here that had a close by then. Values use the share counts of that date.</p>" + '<button type="button" class="clear" id="day-latest">Back to latest</button>';
+    $("daybar").innerHTML = "<p><b>Close of " + dFull(n) + ".</b> These are the " + R.companies.length + " largest companies of that day, at the share counts of that day.</p>" + dayPage(n, "Open the page of this day", ' class="clear"') + '<button type="button" class="clear" id="day-latest">Back to latest</button>';
   }
   document.querySelectorAll('.seg button[data-p="d1"], th[data-s="d1"] button').forEach(x => { x.textContent = n === null ? "Today" : "1 day"; });
 }
@@ -1737,11 +1741,19 @@ function renderTable(){
   });
 }
 
+// The year that the page of a year is about: the last one until the end of January, and then the present one.
+const YEAR = {{YEAR}};
+function yearLine(){
+  const a = SESS.filter(n => yearOn(n) < YEAR).pop(), b = yearOn(null) > YEAR ? SESS.filter(n => yearOn(n) === YEAR).pop() : null, sum = n => topAt(n).reduce((x, r) => x + r.m, 0);
+  if (a === undefined || b === undefined) return "";
+  const v = 100 * (sum(b) / sum(a) - 1);
+  return ', <a href="' + SITE + YEAR + '/">' + (v >= 0 ? "up " : "down ") + Math.abs(v).toFixed(1) + "% in " + YEAR + "</a>";
+}
 function renderHero(){
   const full = R[state.view], p = state.period;
   const total = full.reduce((a,r) => a + r.m, 0);
   $("h-total").textContent = "$" + (total/1e12).toFixed(1) + " trillion";
-  $("h-what").textContent = state.day !== null ? "in the " + full.length + " largest " + (state.view === "companies" ? "companies" : "assets") + " followed here, on " + dLong(state.day) : state.view === "companies" ? "in the 100 largest public companies" : "in the 100 largest assets of any kind";
+  $("h-what").innerHTML = state.day !== null ? "in the " + full.length + " largest " + (state.view === "companies" ? "public companies on " : "assets on ") + dLong(state.day) : state.view === "companies" ? "in the 100 largest public companies" + yearLine() : "in the 100 largest assets of any kind";
   if (state.view === "companies" && full.length === TOP) $("h-what").innerHTML += '<br><a href="#cutline">It ' + (state.day === null ? "takes " : "took ") + usd1(full[TOP - 1].m) + " B to get in</a>";
   const nx = state.view === "companies" ? nextUnlock(state.day === null ? SNAP : state.day) : null;
   if (nx) $("h-what").innerHTML += '<br><a href="#unlocks">Next unlock: ' + esc(nameOf(nx.list[0].t)) + ", " + usd3(nx.m) + (nx.w ? " " + low1(esc(nx.w)) : " on " + dShort(nx.d)) + "</a>";
@@ -2041,7 +2053,7 @@ function whyCard(r){
     row(r.ls ? "Share prices" : "Share price", 1) + row("Number of shares", 2) + (cur.length ? row(who.charAt(0).toUpperCase() + who.slice(1) + " against the " + (/dollar/.test(who) ? "US " : "") + "dollar", 3) : "") +
     '<tr class="sum"><td class="l"><b>The whole change</b></td>' + K.map(k => cell(w[k][1] + w[k][2] + w[k][3], w[k][7])).join("") + "</tr></tbody></table>" +
     '<p class="cap">Each amount is a part of the change in US dollars, and the parts add up. The percentage below it is the change of the price' + (cur.length === 1 ? " in " + cur[0][1] + "," : cur.length ? "," : "") + (cur.length ? " of the count or of the exchange rate." : " or of the count.") +
-    (r.page ? ' <a href="https://top100marketcap.com/' + r.page + '/#why">See it as a chart</a>' : "") + "</p></div>";
+    (r.page ? ' <a href="' + SITE + r.page + '/#why">See it as a chart</a>' : "") + "</p></div>";
 }
 // Where a company stands against the cut line, for the ones close to it and the ones that crossed it.
 function placeCard(r){
@@ -2139,7 +2151,13 @@ function markSel(scroll){
   }
 }
 function route(){
-  const h = location.hash.slice(1), r = BY[h];
+  let h = location.hash.slice(1);
+  if (/^\d{4}-\d\d-\d\d$/.test(h)){   // #2026-03-31 opens that close, and a day without one opens the close before it
+    const n = dn(h) >= SNAP || !SESS.length ? null : sessAt(dn(h));
+    if (n !== state.day){ if (inited) setDay(n); else { applyDay(n); paintDay(); } }
+    h = "companies";
+  }
+  const r = BY[h];
   const wasOpen = !$("pane").hidden;
   const ins = h === "insights", cm = h === "compare", ct = h === "cutline", un = h === "unlocks", off = ins || cm || ct || un;
   $("ins").hidden = !ins; $("cmp").hidden = !cm; $("cut").hidden = !ct; $("unl").hidden = !un; $("hero").hidden = off; $("ctl").hidden = off; $("tbl").hidden = off;
