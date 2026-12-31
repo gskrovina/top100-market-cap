@@ -4,6 +4,8 @@ The 100 largest companies and the top assets by market cap, rebuilt every evenin
 
 - Page: https://top100marketcap.com/
 - A page for each company, for example: https://top100marketcap.com/nvidia/
+- The year 2026 on one page: https://top100marketcap.com/2026/
+- The top 100 at each US close since December 1, 2025, for example: https://top100marketcap.com/2026-03-31/
 - Calendar of unlocks and share issues: https://top100marketcap.com/unlocks.ics
 - Widget feed: https://top100marketcap.com/widget-data.json
 - Backup copy of the same files (works even if Pages is down): https://raw.githubusercontent.com/gskrovina/top100-market-cap/main/data/site/
@@ -44,7 +46,18 @@ The part of the share count is only as good as the stored counts. A count that i
 
 ## Which companies are followed
 
-The page shows the 100 largest of the companies in `data/data.json`, so a company enters or leaves the list by itself. The run report names the ones that did, and it gives the value at rank 100. To follow one more company, add its row and its share count to `data/watch.json`, its reports to `data/results.json` and its profile, with an address for its page, to `data/profiles.json`. A US company also gets a line in `data/sec.json`. The next close run copies the row and the count into `data/data.json` and `data/shares.json`, and from then on it reads the company like any other.
+The page shows the 100 largest of the companies in `data/data.json`, so a company enters or leaves the list by itself. The run report names the ones that did, and it gives the value at rank 100.
+
+`data/scan.json` names the next largest companies in the world, about 290 of them. Once a week a close run reads what each one is worth (see `scripts/scan.py`). When a company reaches 90% of the value at rank 100, the weekly check asks a person to follow it. A push to a branch also ranks all of these names on every close since December 1, 2025. The run report of that push lists the ones that were in the top 100 on one of those days, because the past rankings miss them until someone adds them.
+
+To follow one more company:
+
+1. Add its row and its share count to `data/watch.json`, and its reports to `data/results.json`.
+2. Write its profile into `data/profiles.json`, with an address for its page.
+3. Give a US company a line in `data/sec.json`. For one from abroad that is followed through its US shares, enter its home currency under `home` in `data/facts.json`.
+4. Take its name out of `data/scan.json`.
+
+The next close run copies the row and the count into `data/data.json` and `data/shares.json`, and from then on it reads the company like any other.
 
 ## Sales, profit and the ratios
 
@@ -79,6 +92,8 @@ The other 61 companies need a person. Most of them report outside the United Sta
 - net incomes that need a sentence, which are losses and P/E ratios above 100 after a fall in profit
 - unlock days that were estimates and are now less than two weeks away
 - share counts that a person entered more than 92 days ago
+- companies that nobody follows yet and that came close to rank 100
+- companies that came into the top 100 this year or dropped out, as long as `data/years.json` has no sentence about them
 
 Work through it in this order:
 
@@ -87,8 +102,10 @@ Work through it in this order:
 3. Put the day of the next results into `next` when the company has announced it. Take out a day that has passed.
 4. Write the sentences for `why` from what the report says.
 5. Compare each estimated unlock day with the company's own report, then correct it in `data/shares.json`.
-6. Look up the newest count of each company on the last list. Put it and its day into `now`, and the source into `own`.
-7. Run `python -m pytest -q tests`, push a branch and read the figures of these companies in the run report.
+6. Look up the newest count of each company on the list of share counts. Put it and its day into `now`, and the source into `own`.
+7. Add the companies that came close, as "Which companies are followed" describes.
+8. Find out why each company on the last list moved, and write one sentence with its source into `data/years.json`.
+9. Run `python -m pytest -q tests`, push a branch and read the figures of these companies in the run report.
 
 ## The cut line and its log
 
@@ -96,7 +113,7 @@ The Cut line tab shows the company at rank 100 and the ones near it. Below them 
 
 A close run adds the row of the day. It also works the two latest rows out again, because a price that failed or came late is there by the next run. Older rows stay as they are when a share count is corrected later.
 
-The log starts at the Nov 30, 2026 close. Several large companies were in the top 100 earlier that year and are not followed here, so older rows would show wrong entries. To start the log over, delete the file. The next close run builds it again from the stored closes.
+The log starts at the Dec 1, 2025 close, and every company that was in the top 100 on a day since then is followed here. The site began to write the log on Dec 29, 2026. Every close run works the rows before that day out again from the stored closes and share counts, so a correction reaches them. To start the log over, delete the file, and the next close run builds it again.
 
 ## The unlock calendar
 
@@ -113,6 +130,22 @@ The address is `page` in `data/profiles.json`. Leave it as it is once the page i
 `scripts/cards.py` draws the picture that a shared link shows. It needs the package in `scripts/cards.txt` and the fonts in `data/fonts`. If either one fails, the pages still go online and their links show `og.png`. To update the package, change its version and both hashes. PyPI shows the hash of each file.
 
 The folders of the pages stay out of the repository, because every run makes them again. `sitemap.xml` lists the pages for search engines.
+
+## A page for each close and each year
+
+Every run also makes a page for each US close since December 1, 2025 (see `scripts/days.py`). It lists the 100 largest companies of that day with their values, and it names the ones that came in or dropped out. The page of a year has a light for each close, green when the 100 companies gained and red when they lost. Below the lights stand the companies that came into the top 100 since the end of the year before, the ones that dropped out, and the ten largest at the end of every month. The page of 2027 starts by itself with the first close in January.
+
+These pages come from the stored closes and share counts, and every run works them out again. A share count that is corrected later therefore changes an old page too, while the log on the Cut line tab keeps what was known on the day.
+
+`data/years.json` holds the sentences about the moves:
+
+```json
+{"2026": {"notes": {"NVO": ["One sentence that says why.", "https://address-of-the-source"]}}}
+```
+
+A company without a sentence shows only what its price, its share count and the exchange rate did. In a running year the weekly check waits until a company has been on its side of the line for 20 closes. In January it asks for the ones that are left.
+
+The style and the script of these pages are in `data/days.html`. A page of a company shows its past ranks and links to the days, and the date picker on the main page leads to them as well.
 
 ## Design
 
@@ -138,6 +171,6 @@ Checks:
 - When a source skips a session, the stored close fills the gap, so a 1-day move never covers two days.
 - A move is measured inside one source, so two providers' price levels never mix.
 - A move above 25% needs a second source to agree within 2%. An exchange rate that moves more than 3% needs one too. A jump that lasts for a second session is used without one. The price of a second listing, such as ICBC in Shanghai, always waits for that second session.
-- `data/site/coverage.json` records how many of the top 100 are current. A close run fails, and GitHub emails you, when fewer than 95 are or when the page of a company is missing.
+- `data/site/coverage.json` records how many of the top 100 are current. A close run fails, and GitHub emails you, when fewer than 95 are or when pages of companies or of days are missing.
 
 Tests: `python -m pytest tests` (offline, no network). A push to any branch other than `main` runs the tests and then a dry run against the live sources. A failed test stops that run. The dry run publishes nothing, so its annotations list the P/E ratio, the yield and the beta of every name. In a daily run a failed test only warns, because some tests read the stored data, which changes every day. `REFRESH_SKIP=yahoo,yahoo2` rehearses an outage.
