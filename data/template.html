@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://top100marketcap.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23000%22/%3E%3Cpath fill=%22%23FFD91A%22 d=%22M6.5 15H64V15L61.5 49H0V49Z%22/%3E%3Cpath fill=%22%2304140c%22 d=%22M5.1 39.9H21.6L22.2 36.1H17L19.1 24.4H14.4L7.5 26.2L6.8 30.3L12.5 29L11.2 36.1H5.8ZM30.4 40.1Q34.7 40.1 37 38.8Q39.3 37.5 39.9 34.6L40.8 29.8Q41.3 26.9 39.5 25.6Q37.7 24.3 33.4 24.3Q29.2 24.3 26.8 25.6Q24.5 26.9 23.9 29.8L23.1 34.6Q22.5 37.5 24.3 38.8Q26.1 40.1 30.4 40.1ZM31.2 36.3Q29.7 36.3 29.2 35.8Q28.7 35.4 28.9 34.4L29.7 29.9Q29.9 29 30.6 28.5Q31.3 28.1 32.7 28.1Q34.1 28.1 34.6 28.6Q35.1 29 34.9 29.9L34.1 34.4Q33.9 35.3 33.2 35.8Q32.5 36.3 31.2 36.3ZM48.4 40.1Q52.7 40.1 55 38.8Q57.3 37.5 57.9 34.6L58.8 29.8Q59.3 26.9 57.5 25.6Q55.7 24.3 51.4 24.3Q47.2 24.3 44.8 25.6Q42.5 26.9 41.9 29.8L41.1 34.6Q40.5 37.5 42.3 38.8Q44.1 40.1 48.4 40.1ZM49.1 36.3Q47.7 36.3 47.2 35.8Q46.7 35.4 46.9 34.4L47.7 29.9Q47.9 29 48.6 28.5Q49.2 28.1 50.7 28.1Q52.1 28.1 52.6 28.6Q53.1 29 52.9 29.9L52.1 34.4Q51.9 35.3 51.2 35.8Q50.5 36.3 49.1 36.3Z%22/%3E%3C/svg%3E">
-<meta name="claude:search" content="A market cap board of the 100 largest public companies and the 100 largest assets in the world, as a snapshot at one close. A heat map sizes each name by value and colors it by its change, with a sortable list, search, filters, stars and a details pane with history, valuation, growth, margins and sources. A Cut line view shows which companies are close to entering or leaving the top 100 and logs every entry and exit with its date. An Insights view adds up the group: concentration, breadth, sectors, countries and valuation. A Compare view puts up to six names side by side. A black and emerald studio look with yellow marks, like a live broadcast, with a timing tower of the first ten. Similar to companiesmarketcap or a stock screener.">
+<meta name="claude:search" content="A market cap board of the 100 largest public companies and the 100 largest assets in the world, as a snapshot at one close. A heat map sizes each name by value and colors it by its change, with a sortable list, search, filters, stars and a details pane with history, valuation, growth, margins and sources. A Cut line view shows which companies are close to entering or leaving the top 100 and logs every entry and exit with its date. An Insights view adds up the group: concentration, breadth, sectors, countries and valuation. Each change is split into share price, share count and exchange rate. A Compare view puts up to six names side by side. A black and emerald studio look with yellow marks, like a live broadcast, with a timing tower of the first ten. Similar to companiesmarketcap or a stock screener.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:ital,wdth,wght@0,125,800;1,125,900&family=Archivo:wght@400..700&display=swap" rel="stylesheet">
@@ -454,7 +454,11 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 @container (max-width:590px){.c-d7{display:none}}
 @container (max-width:690px){.tbl[data-p="d30"] .c-d30{display:table-cell}.tbl[data-p="d30"] .c-d7{display:none}}
 @container (max-width:590px){.tbl[data-p="d7"] .c-d1,.tbl[data-p="d30"] .c-d1{display:none}.tbl[data-p="d7"] .c-d7{display:table-cell}}
-@container (max-width:470px){.c-rank{display:none}.rkp{display:block}td.c-name{min-width:0}.tbl .av{width:28px;height:28px}.nmw{gap:8px}.tbl td{padding:9px 6px}.tbl th button{padding:11px 6px}.tbl .chg{min-width:0}}
+/* A column that the visitor has picked shows at every width and takes the room of the changes. */
+.tbl[data-x] th.c-trend button{white-space:normal;text-align:right;min-width:76px}
+@container (max-width:880px){.tbl[data-x] .c-trend{display:table-cell}.tbl[data-x]:not([data-p="d1"]) .c-d1,.tbl[data-x]:not([data-p="d7"]) .c-d7,.tbl[data-x]:not([data-p="d30"]) .c-d30{display:none}}
+@container (max-width:590px){.tbl[data-x] .c-d1,.tbl[data-x] .c-d7,.tbl[data-x] .c-d30{display:none}}
+@container (max-width:470px){.c-rank{display:none}.rkp{display:block}td.c-name{min-width:0}.tbl .av{width:28px;height:28px}.nmw{gap:8px}.tbl td{padding:9px 6px}.tbl th button{padding:11px 6px}.tbl .chg{min-width:0}.tbl[data-x] .c-cap,.tbl[data-x] .c-trend{padding-left:0}.tbl[data-x] .c-trend .chg{padding:0;background:none}}
 </style>
 <section class="tbl" id="tbl">
   <table>
@@ -530,6 +534,9 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 .cb .cbar i.pos{background:var(--hm-up)} .cb .cbar i.neg{background:var(--hm-down)}
 .cb .pv{font:400 12px var(--num);text-align:right;white-space:nowrap}
 .cb .pv small{display:block;color:var(--muted)}
+.cb .pe{grid-column:1/-1;font-size:12px;line-height:1.35;color:var(--muted)}
+.aggc .wy th{white-space:normal;vertical-align:bottom}
+.jw{display:flex;flex-direction:column;gap:12px;scroll-margin-top:12px}
 .near td{vertical-align:top}
 .near td.c-r{color:var(--muted);width:1%}
 .near td.l a{font-weight:600}
@@ -607,7 +614,7 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 <section class="notes" id="notes">
   <h2>How to use this page</h2>
   <p>Select any row or map block to open its details beside the list. With details open, <kbd>&uarr;</kbd> and <kbd>&darr;</kbd> move through the list and <kbd>Esc</kbd> closes them. Press <kbd>/</kbd> to search by name, ticker, sector or country, and <kbd>Enter</kbd> to open the first match. Stars are saved in this browser only.</p>
-  <p>The Extra column menu swaps the last number column. Choosing a column also sorts the list by it. Copy as CSV copies the rows you see, with every column. The Cut line tab shows who is close to entering or leaving the top 100, and it logs every entry and exit. The Unlocks tab puts lockup releases and share issues in date order, and a calendar app can follow them. The Insights tab adds up the 100 companies. The Compare tab puts up to 6 columns side by side, and each column has its own date. A small arrow under a rank shows places gained or lost over the chosen period, among all the names followed here. A search also finds the followed names below rank 100.</p>
+  <p>The Extra column menu swaps the last number column. Choosing a column also sorts the list by it. Copy as CSV copies the rows you see, with every column. The Cut line tab shows who is close to entering or leaving the top 100, and it logs every entry and exit. The Unlocks tab puts lockup releases and share issues in date order, and a calendar app can follow them. The Insights tab adds up the 100 companies, and it shows how much of their change came from share prices, share counts and exchange rates. The Compare tab puts up to 6 columns side by side, and each column has its own date. A small arrow under a rank shows places gained or lost over the chosen period, among all the names followed here. A search also finds the followed names below rank 100.</p>
   <p>Select the date at the top right to see the page at any earlier US close. In the calendar, the color of a day is the total change of the 100 companies on that day. In Compare, each column has its own calendar, so you can put a company next to its own past or next to another company on another date.</p>
   <p>This page is rebuilt every evening after the US market close from Yahoo Finance daily closes. Prices are the close on {{SNAPFULL}}, read on {{READ}}. Gold, silver, platinum and Bitcoin are the price when read.{{STALELIST}} <span id="n-missing"></span></p>
   <h2>A page for each company</h2>
@@ -639,6 +646,7 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
     <div><dt>Issuance</dt><dd>New shares that a company sells or uses to pay for a purchase. The share count goes up, so each older share owns a smaller part of the company.</dd></div>
     <div><dt>Float and all shares</dt><dd>The float is the part that trades freely. It leaves out shares in a lockup and large stakes that seldom change hands. All shares means the shares outstanding. For a company with events it is the fully diluted count, which adds options, stock units and other promised shares.</dd></div>
     <div><dt>Change today, 7 days, 30 days</dt><dd>Price change. The 7-day and 30-day figures compare the shown close with the last close on or before 7 and 30 calendar days earlier. Shares listed outside the US are measured in their own currency.</dd></div>
+    <div><dt>Why the value changed</dt><dd>A market cap moves with the share price, the number of shares and the exchange rate. The details of a company give each of the three its part of the change in US dollars. A part follows the size of the move, measured as a logarithm, so the parts add up and their order makes no difference. The US shares of a company from abroad follow the shares on its home exchange. Their price is therefore worked out in the currency of that exchange.</dd></div>
     <div><dt>Total change</dt><dd>The change in the combined value of a group. Large names count for more than small ones.</dd></div>
     <div><dt>Like for like</dt><dd>A comparison that keeps the same members on both sides and leaves out any name with no earlier price.</dd></div>
     <div><dt>Equal-size equivalent</dt><dd>One divided by the sum of squared shares. Economists call it the inverse Herfindahl-Hirschman index. It is the number of same-sized names that would be just as concentrated.</dd></div>
@@ -657,7 +665,7 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
     <li>Group figures follow today's members. They do not rebuild who was in the top 100 a week or a month ago, so a name that just entered or left a group is not tracked. The Cut line tab lists the names that entered or left the top 100.</li>
     <li>The log on the Cut line tab starts at the Nov 30, 2026 close and covers the companies followed here. A few large companies were in the top 100 earlier in 2026 and are not followed, so an earlier start would show wrong entries.</li>
     <li>The history chart in the details shows each name's own past value. It is not a record of past rankings.</li>
-    <li>For shares listed outside the US, the changes leave out currency moves against the dollar.</li>
+    <li>For shares listed outside the US, the changes leave out currency moves against the dollar. The card “Why the value changed” in the details shows what the exchange rate added or took away.</li>
     <li>A market cap on an earlier date is that day's close times the share count on that day. Counts come from quarter-end reports. Between two reports the count moves in a straight line, and it steps on the day of a known share issue. Checked against recorded values at the end of 2025, the typical gap is about 1.5%.</li>
     <li>The issuance and unlock lists come from company filings, exchange notices and lockup trackers, and each row links to its source. New events are added by hand, so a recent one can be missing. In the details of a company, percentages use the latest float and fully diluted counts.</li>
     <li>Many unlocks follow an earnings report, and their day is an estimate until the company sets the date of the report. When an estimated day has passed, the event stays on top of the Unlocks list until a source confirms it.</li>
@@ -711,6 +719,8 @@ a.ib:hover,button.ib:hover{border-color:var(--ink);background:color-mix(in srgb,
 .shc td.l b{font-weight:600;margin-right:6px}
 .shc td.l small{display:block;color:var(--muted);font-size:12px;line-height:1.35;margin-top:2px}
 .shc .na{color:var(--muted)}
+.why td small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.shc tr.sum td{border-top:1px solid var(--ink);border-bottom:0}
 .shc .evk{display:inline-block;font-size:11px;padding:0 6px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
 .shc .evk.unlock{border-color:currentColor}
 .shc details{margin-top:8px}.shc summary{cursor:pointer;font-size:12.5px;font-weight:600;min-height:28px}
@@ -779,7 +789,8 @@ function prep(r){
   if (r.rev > 0 && r.op != null){ const v = 100 * r.op / r.rev; if (v > -200 && v < 100) r.om = v; }
   if (r.rev > 0 && r.ni != null){ const v = 100 * r.ni / r.rev; if (v > -200 && v < 100) r.nm = v; }
   if (r.h){
-    const at = y => { const e = r.h.find(d => d[0] === y); return e && e[1] > 0 ? e[1] : null; }, a5 = at(Y5), a10 = at(Y10);
+    const at = y => { const e = r.h.find(d => d[0] === y); return e && e[1] > 0 ? e[1] : null; }, a5 = at(Y5), a10 = at(Y10), a1 = at(r.h[r.h.length - 1][0] - 1);
+    if (a1 && r.k === "co") r.c1 = (r.m / a1 - 1) * 100;
     if (a5) r.c5 = (r.m / a5 - 1) * 100;
     if (a10) r.c10 = (r.m / a10 - 1) * 100;
   }
@@ -798,6 +809,9 @@ const series = (kind, k) => { const id = kind + k; if (!PXC[id]) PXC[id] = (HX[k
 function atOB(a, n){ let i = Math.min(n - H0, a.length - 1); while (i >= 0 && a[i] === null) i--; return i < 0 ? null : [i + H0, a[i]]; }
 // The first month only feeds the 30-day change, so the calendar starts after it.
 const SESS = HX.s.map(i => i + H0).filter(n => n >= H0 + 31 && n < SNAP);
+// The parts of each change, in steps of $10 million, for the latest close only: [value at the start, price, count, rate, and the changes of price, count, rate and all in percent].
+const WHY = HX.why || {cur:{}, co:{}}, WU = 1e7, WL = {d7:"7 days", d30:"30 days", ytd:SY + " so far", y1:"12 months"};
+D.rows.forEach(r => { const w = WHY.co[r.t] && WHY.co[r.t].ytd; if (!w) return; r.sp = w[4]; r.sc = w[5]; if (WHY.co[r.t].c.length) r.xr = w[6]; });
 // The log of entries and exits, and its first close.
 const LOG = HX.log && HX.log.days.length ? HX.log : null, L0 = LOG ? dn(LOG.days[0][0]) : null;
 const sessAt = n => { let best = SESS[0]; for (const x of SESS){ if (x <= n) best = x; else break; } return best; };
@@ -840,11 +854,12 @@ function rowAt(b, n){
 }
 const ROWSC = {};
 function rowsAt(n){ if (n === null) return LATEST.rows; if (!ROWSC[n]) ROWSC[n] = LATEST.rows.map(r => rowAt(r, n)).filter(Boolean).sort((a,b) => b.m - a.m); return ROWSC[n]; }
-const XL = {trend:"12-year trend", get ytd(){ return "Price since end of " + (yearOn(state.day) - 1); }, c5:"Market cap since end of " + Y5, c10:"Market cap since end of " + Y10, off:"From 52-week high",
+const XL = {trend:"12-year trend", get ytd(){ return "Price since end of " + (yearOn(state.day) - 1); }, get c1(){ return "Market cap since end of " + (yearOn(state.day) - 1); },
+  get sc(){ return "Number of shares since end of " + (yearOn(state.day) - 1); }, get xr(){ return "Exchange rate since end of " + (yearOn(state.day) - 1); }, c5:"Market cap since end of " + Y5, c10:"Market cap since end of " + Y10, off:"From 52-week high",
   pe:"P/E ratio", ps:"Price to sales", dy:"Dividend yield", beta:"Beta",
   rg:"Revenue growth", ng:"Profit growth", om:"Operating margin", nm:"Net margin",
   rev:"Revenue", op:"Operating income", ni:"Net income", emp:"Employees", cpe:"Value per employee"};
-const XG = [["History", ["trend","ytd","c5","c10","off"]], ["Valuation", ["pe","ps","dy","beta"]], ["Growth and margins", ["rg","ng","om","nm"]], ["Size", ["rev","op","ni","emp","cpe"]]];
+const XG = [["History", ["trend","ytd","c1","sc","xr","c5","c10","off"]], ["Valuation", ["pe","ps","dy","beta"]], ["Growth and margins", ["rg","ng","om","nm"]], ["Size", ["rev","op","ni","emp","cpe"]]];
 function big(v){ const a = Math.abs(v); return (v > 0 ? "+" : v < 0 ? "\u2212" : "") + (a >= 1000 ? Math.round(a).toLocaleString("en-US") : a >= 100 ? a.toFixed(0) : a.toFixed(1)) + "%"; }
 function sg1(v){ return '<span class="' + (v > 0.04 ? "up" : v < -0.04 ? "down" : "") + '">' + big(v) + "</span>"; }
 // Figures from a company's reports. They get a mark when the 12 months behind them ended long ago.
@@ -861,7 +876,8 @@ function extraCell(r){
   if (k === "beta") return dec(v, 2);
   if (k === "om" || k === "nm") return dec(v, 1) + "%" + old;
   if (k === "rg" || k === "ng") return sg1(v) + old;
-  if (k === "off" || k === "c5" || k === "c10") return sg1(v);
+  if (k === "off" || k === "c1" || k === "c5" || k === "c10") return sg1(v);
+  if (k === "sc" || k === "xr") return chg(v);
   if (k === "emp") return v.toLocaleString("en-US");
   if (k === "ytd") return chg(v);
   if (k === "cpe") return each(v);
@@ -876,7 +892,8 @@ function csv(){
     ["employees", r => r.emp], ["employees_on", r => r.empd], ["employees_counted_as", r => r.empn], ["last_12_months_end", r => r.to], ["revenue_usd", r => r.rev], ["operating_income_usd", r => r.op], ["net_income_usd", r => r.ni],
     ["report_currency", r => r.to ? r.bc || "USD" : null], ["usd_per_unit_of_report_currency", r => r.to ? r.bx || 1 : null], ["pe", r => r.pe], ["dividend_yield_pct", r => r.dy], ["beta", r => r.beta], ["price_to_sales", r => r.ps ? +r.ps.toFixed(2) : null],
     ["operating_margin_pct", r => r.om != null ? +r.om.toFixed(1) : null], ["net_margin_pct", r => r.nm != null ? +r.nm.toFixed(1) : null],
-    ["revenue_growth_pct", r => r.rg], ["net_income_growth_pct", r => r.ng], ["growth_covers_months", r => r.rg != null || r.ng != null ? r.gm || 12 : null], ["change_since_" + (yearOn(state.day) - 1) + "_pct", r => r.ytd], ["market_cap_change_since_" + Y5 + "_pct", r => r.c5 != null ? +r.c5.toFixed(1) : null], ["market_cap_change_since_" + Y10 + "_pct", r => r.c10 != null ? +r.c10.toFixed(1) : null],
+    ["revenue_growth_pct", r => r.rg], ["net_income_growth_pct", r => r.ng], ["growth_covers_months", r => r.rg != null || r.ng != null ? r.gm || 12 : null], ["change_since_" + (yearOn(state.day) - 1) + "_pct", r => r.ytd], ["market_cap_change_since_" + (yearOn(state.day) - 1) + "_pct", r => r.c1 != null ? +r.c1.toFixed(1) : null], ["home_price_change_since_" + (yearOn(state.day) - 1) + "_pct", r => r.sp], ["share_count_change_since_" + (yearOn(state.day) - 1) + "_pct", r => r.sc], ["exchange_rate_change_since_" + (yearOn(state.day) - 1) + "_pct", r => r.xr],
+    ["market_cap_change_since_" + Y5 + "_pct", r => r.c5 != null ? +r.c5.toFixed(1) : null], ["market_cap_change_since_" + Y10 + "_pct", r => r.c10 != null ? +r.c10.toFixed(1) : null],
     ["week52_low_local", r => r.rlo], ["week52_high_local", r => r.rhi], ["pct_from_52w_high", r => r.off],
     ["next_results_date", r => r.nx], ["ex_dividend_date", r => r.xd], ["report", r => r.src_u], ["website", r => r.web]];
   const q = v => { if (v === null || v === undefined) return ""; const s = String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
@@ -1015,6 +1032,37 @@ function ages(full){
   const young = wsum(full.filter(r => r.y >= 1980), r => r.m) / tot;
   return {html:'<table><thead><tr><th class="l">Founded</th><th>Names</th><th>Value</th><th>Share</th></tr></thead><tbody>' + rows.map(x => '<tr><td class="l">' + x.k + '<i class="gbar" style="width:' + (100 * x.m / max).toFixed(1) + '%"></i></td><td>' + x.n + "</td><td>" + cap(x.m) + "</td><td>" + (100 * x.m / tot).toFixed(1) + "%</td></tr>").join("") + "</tbody></table>", young:young, med:median(full.map(r => r.y))};
 }
+/* Why the total changed. The parts of each company come from scripts/reasons.py, for the latest close only. */
+function whyCards(full, card){
+  const part = (r, k) => WHY.co[r.t] && WHY.co[r.t][k], K = ["d7","d30","ytd","y1"].filter(k => full.filter(r => part(r, k)).length >= 20);
+  if (!K.length) return "";
+  const sums = k => { const L = full.filter(r => part(r, k)), s = [0,1,2,3].map(i => wsum(L, r => part(r, k)[i]) * WU); return {n:L.length, from:s[0], by:s.slice(1), all:s[1] + s[2] + s[3], out:full.filter(r => !part(r, k))}; };
+  const T = {}; K.forEach(k => { T[k] = sums(k); });
+  // The longest period that tells the most: this year from April on, twelve months before that.
+  const main = K.indexOf("ytd") >= 0 && (dt(SNAP).getUTCMonth() > 2 || K.indexOf("y1") < 0) ? "ytd" : K[K.length - 1], M = T[main];
+  const am = v => { const a = Math.abs(v) / 1e9; return "$" + (a >= 1e3 ? (a / 1e3).toFixed(2) + " T" : a.toFixed(a >= 100 ? 0 : 1) + " B"); };   // one digit fewer than cap(), so that five columns fit on a phone
+  const cell = (v, base) => '<td><span class="' + (v > 0 ? "up" : "down") + '">' + (v < 0 ? "\u2212" : "+") + am(v) + "</span><small>" + pct(Math.abs(v / base) < 5e-5 ? 0 : 100 * v / base) + "</small></td>";
+  const total = '<table class="wy"><thead><tr><th class="l">Period</th><th>Change</th><th>Share prices</th><th>Share counts</th><th>Exchange rates</th></tr></thead><tbody>' + K.map(k => '<tr><td class="l">' + WL[k] + '<small class="hn">' + T[k].n + " names</small></td>" + cell(T[k].all, T[k].from) + T[k].by.map(v => cell(v, T[k].from)).join("") + "</tr>").join("") + "</tbody></table>";
+  const verb = v => v > 0 ? "added " : "took away ", names = l => joined(l.map(r => esc(r.n)));
+  let h = '<div id="j-why" class="jw">' + card("Why the total changed", "The " + M.n + " companies that had a value " + (main === "ytd" ? "at the end of " + (SY - 1) : "12 months ago") + " are worth " + am(M.all) + (M.all > 0 ? " more" : " less") + " now. Share prices " + verb(M.by[0]) + am(M.by[0]) + ", share counts " + verb(M.by[1]) + am(M.by[1]) + " and exchange rates " + verb(M.by[2]) + am(M.by[2]) + ".", total,
+    "Today\u2019s 100 largest companies, in US dollars. The three parts add up to the change." + (M.out.length ? " " + WL[main].charAt(0).toUpperCase() + WL[main].slice(1) + " leaves out " + names(M.out) + ", which had no value at the start." : "") + " The change figures in the other cards follow the share prices in their listing currency.");
+
+  const have = full.filter(r => part(r, main)), by = have.slice().sort((a,b) => part(a, main)[5] - part(b, main)[5]), less = by.filter(r => part(r, main)[5] < 0), more = by.filter(r => part(r, main)[5] > 0).reverse();
+  const from = main === "ytd" ? dn((SY - 1) + "-12-31") : SNAP - 365, max = Math.max.apply(null, less.slice(0, 5).concat(more.slice(0, 5)).map(r => Math.abs(part(r, main)[5])));
+  // The dated events that explain most of the change in the count.
+  const reason = (r, up) => { const s = HX.sh[r.t], e = (s && s.ev || []).filter(e => e.k === (up ? "issue" : "buyback") && e.n > 0.003 * s.now[1] && (e.s || e.w) && dn(e.d) > from && dn(e.d) <= SNAP).sort((a,b) => b.n - a.n)[0]; return e ? esc(e.x) : ""; };
+  const line = up => r => { const w = part(r, main), v = w[5]; return '<a class="cb" href="#' + slug(r.t) + '"><span class="pn">' + esc(r.n) + '</span><span class="cbar"><i class="' + (v > 0 ? "pos" : "neg") + '" style="width:' + (100 * Math.abs(v) / max).toFixed(1) + '%"></i></span><span class="pv ' + (v > 0 ? "up" : "down") + '">' + pct(v) + "<small>" + money(w[2] * WU) + "</small></span>" + (reason(r, up) ? '<small class="pe">' + reason(r, up) + "</small>" : "") + "</a>"; };
+  h += '<div class="igrid">' + card("Who has fewer shares, and who has more", less.length + " of " + have.length + " companies have fewer shares " + (main === "ytd" ? "than at the end of " + (SY - 1) : "than 12 months ago") + ", and " + more.length + " have more.",
+    '<div class="two"><div><h4>Cut the count the most</h4>' + less.slice(0, 5).map(line(0)).join("") + "</div><div><h4>Added the most</h4>" + more.slice(0, 5).map(line(1)).join("") + "</div></div>", "The change of the share count, and below it the part it had in the change of the market cap. A count falls when a company buys back more shares than it issues. The text names the largest share issue or tender offer of the period.");
+
+  const cur = {};
+  have.forEach(r => { const c = WHY.co[r.t].c; if (!c.length) return; const g = cur[c[0]] = cur[c[0]] || {n:0, v:0, m:0, p:[]}; g.n++; g.v += part(r, main)[3] * WU; g.m += r.m; if (c.length === 1) g.p.push(part(r, main)[6]); });
+  const C = Object.keys(cur).map(c => Object.assign({c:c, d:cur[c].p.length ? median(cur[c].p) : null}, cur[c])).sort((a,b) => Math.abs(b.v) - Math.abs(a.v)), top = C[0], home = have.filter(r => !WHY.co[r.t].c.length);
+  const cname = c => { const n = WHY.cur[c][0]; return n.charAt(0).toUpperCase() + n.slice(1); };
+  return h + (C.length ? card("What the exchange rates did", "The " + WHY.cur[top.c][0] + " made the largest difference. It " + (top.d >= 0 ? "rose " : "fell ") + Math.abs(top.d).toFixed(1) + "% against the US dollar, which " + verb(top.v) + cap(Math.abs(top.v)) + ".",
+    '<table><thead><tr><th class="l">Currency</th><th>Against the dollar</th><th class="hn">Names</th><th>Part in the change</th></tr></thead><tbody>' + C.map(x => '<tr><td class="l">' + cname(x.c) + "</td><td>" + (x.d === null ? "&ndash;" : sgn(x.d)) + '</td><td class="hn">' + x.n + '</td><td><span class="' + (x.v > 0 ? "up" : "down") + '">' + money(x.v) + "</span></td></tr>").join("") + "</tbody></table>",
+    WL[main].charAt(0).toUpperCase() + WL[main].slice(1) + ". Each company counts under the currency of its home exchange, also when the list shows the price of its US shares. The other " + home.length + " companies trade in US dollars or in a currency with a fixed rate to the dollar.") : "") + "</div></div>";
+}
 function renderInsights(){
   const full = R.companies, tot = wsum(full, r => r.m), p = state.period, HEAD = {d1:"1 day", d7:"7 days", d30:"30 days"}, C = D.ctx || {}, all = D.agg && D.agg.all && D.agg.all.total ? D.agg.all : null;
   const on = all && D.agg.asof, share = all && (100 * wsum(topAt(dn(on)), r => r.m) / all.total).toFixed(1) + "%";   // both sides at the close of the last full count
@@ -1034,7 +1082,7 @@ function renderInsights(){
     esc(gcB[0].k) + " holds <b>" + (100 * gcB[0].m / tot).toFixed(0) + "%</b> of the value and " + esc(gsB[0].k) + " holds <b>" + (100 * gsB[0].m / tot).toFixed(0) + "%</b>. " + esc(gsB[0].k) + " names " + (sA.chg >= 0 ? "rose " : "fell ") + Math.abs(sA.chg).toFixed(2) + "% over " + HEAD[p] + ".",
     FU.pe ? "The group trades at <b>" + FU.pe.toFixed(1) + " times</b> its net income. That is an earnings yield of " + (100 / FU.pe).toFixed(1) + "%" + (C.t10 ? ", " + (100 / FU.pe > C.t10 ? "above" : "below") + " the " + C.t10.toFixed(2) + "% yield of a 10-year US Treasury on Dec 11, 2026." : ".") : ""
   ].filter(Boolean);
-  h += '<nav class="jump" aria-label="Sections">' + [["j-change", "Change"], ["j-conc", "Concentration"], ["j-movers", "Movers"], ["j-breadth", "Breadth"], ["j-makeup", "Countries and sectors"], ["j-val", "Valuation"], ["j-assets", "Other assets"]].filter(x => state.day === null || x[0] !== "j-val").map(x => '<button type="button" class="chip" data-jump="' + x[0] + '">' + x[1] + "</button>").join("") + "</nav>";
+  h += '<nav class="jump" aria-label="Sections">' + [["j-change", "Change"], ["j-conc", "Concentration"], ["j-why", "Reasons"], ["j-movers", "Movers"], ["j-breadth", "Breadth"], ["j-makeup", "Countries and sectors"], ["j-val", "Valuation"], ["j-assets", "Other assets"]].filter(x => state.day === null || (x[0] !== "j-val" && x[0] !== "j-why")).map(x => '<button type="button" class="chip" data-jump="' + x[0] + '">' + x[1] + "</button>").join("") + "</nav>";
   h += '<div class="aggc brief"><h3>In brief</h3><ol>' + brief.map(x => "<li>" + x + "</li>").join("") + "</ol></div>";
   h += '<div class="aggc"><h3>Size</h3><div class="stats">' + st + "</div>" + (C.gdp ? '<p class="src">World GDP is one year of output and market cap is a stock of value, so the last figure shows scale only.</p>' : "") + "</div>";
 
@@ -1047,6 +1095,7 @@ function renderInsights(){
     card("What moved the total over " + HEAD[p], "The total " + (cb.a.chg >= 0 ? "rose " : "fell ") + Math.abs(cb.a.chg).toFixed(2) + "%, or " + money(cb.a.now - cb.a.then) + ". " + esc(cb.top[0].r.n) + " added the most and " + esc(cb.bot[0].r.n) + " took away the most.", cb.html, "Change in each name's value, and that change as percentage points of the group total.") +
     "</div>";
 
+  if (state.day === null) h += whyCards(full, card);
   const br = breadth(full), ag = ages(full), bs = br.s[p], AC = assetCard();
   h += '<div class="igrid">' +
     card("Largest moves over " + HEAD[p], esc(pm.top[0].n) + " rose the most, " + pct(pm.top[0][p]) + ". " + esc(pm.bot[0].n) + " fell the most, " + pct(pm.bot[0][p]) + ".", pm.html, "Percent change in price, with each name’s market cap below it.", "j-movers") +
@@ -1661,6 +1710,7 @@ function cutRow(){
 }
 function renderTable(){
   $("tbl").dataset.p = state.period;
+  $("tbl").toggleAttribute("data-x", state.extra !== "trend");
   const full = R[state.view], rows = visible(), max = full[0].m, mv = rankMoves(ALL[state.view], state.period);
   $("rows").innerHTML = rows.length ? rows.map(r => {
     const on = stars.has(r.t);
@@ -1959,7 +2009,7 @@ function sharesCard(r){
   if (!s) return top + '<p class="cap" style="margin:0">No source gives a dated share count for this company, so its past market caps use one fixed count.</p></div>';
   const now = s.now[1], full = s.fd ? s.fd.n : null, of = (v, b) => v && b ? pct1(100 * v / b) : '<span class="na">&ndash;</span>';
   const head = (l, b) => '<table><thead><tr><th class="l">' + l + "</th><th>Shares</th><th>% of<br>float</th><th>% of<br>" + b + "</th></tr></thead><tbody>";
-  let h = top + "<dl>" + fact("Shares outstanding", mil(now), 1) + fact("Float", s.f ? mil(s.f) + (s.fw ? "<small>" + esc(s.fw) + "</small>" : "") : "No reliable figure", 1) +
+  let h = top + "<dl>" + fact("Shares outstanding", mil(now) + (s.tr ? "<small>Includes " + mil(s.tr) + " shares in a trust for the company's staff</small>" : "") + (s.own ? "<small>" + esc(s.own[0]) + ' <a href="' + esc(s.own[1]) + '" rel="noopener" target="_blank">Source</a></small>' : ""), 1) + fact("Float", s.f ? mil(s.f) + (s.fw ? "<small>" + esc(s.fw) + "</small>" : "") : "No reliable figure", 1) +
     (full ? fact("Fully diluted (FDV basis)", mil(full) + "<small>" + esc(s.fd.how) + "</small>", 1) : "") + "</dl>";
   const ev = (s.ev || []).slice().sort((a,b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0), due = e => e.e || dn(e.d) > SNAP;
   const row = e => '<tr><td class="l"><b>' + (e.w ? esc(e.w) : dLong(dn(e.d))) + '</b><span class="evk ' + e.k + '">' + EVK[e.k] + "</span><small>" + esc(e.x) + ' <a href="' + esc(e.u) + '" rel="noopener" target="_blank">Source</a></small></td><td>' +
@@ -1971,7 +2021,7 @@ function sharesCard(r){
   for (let i = q.length - 1; i > 0; i--){ const v = q[i][1] - q[i-1][1]; net.push([q[i-1][0], q[i][0], Math.abs(v / now) < 5e-5 ? 0 : v]); }
   if (net.length) h += head("Net change in the count", full ? "FDV" : "shares") + net.map(x => '<tr><td class="l"><b>' + dShort(dn(x[0])) + " to " + dLong(dn(x[1])) + "</b></td>" +
     (x[2] ? "<td>" + (x[2] > 0 ? "+" : "\u2212") + mil(Math.abs(x[2])) + "</td><td>" + (s.f ? pct1(100 * x[2] / s.f, 1) : '<span class="na">&ndash;</span>') + "</td><td>" + pct1(100 * x[2] / (full || now), 1) + "</td>" : '<td colspan="3">No change</td>') + "</tr>").join("") + "</tbody></table>";
-  return h + '<p class="cap">Counts from Yahoo Finance and company filings, read ' + dLong(dn(s.now[0])) + (s.u ? ", in " + esc(s.u) : "") + ". A minus means buybacks were larger than new shares." +
+  return h + '<p class="cap">Counts from Yahoo Finance and company filings, ' + (s.own ? "the latest from " : "read ") + dLong(dn(s.now[0])) + (s.u ? ", in " + esc(s.u) : "") + ". A minus means buybacks were larger than new shares." +
     (full ? " FDV is the value at the fully diluted share count, so a share of FDV equals a share of that count." : " The last column uses shares outstanding, because no diluted count is stored for this company.") +
     (ev.some(e => e.k === "unlock") ? " Unlocks are the most that can be sold on a date." : "") + ' <a href="#unlocks">See every unlock by date</a></p></div>';
 }
@@ -1980,6 +2030,18 @@ function listingsCard(r){
   return '<div class="card shc"><h3>How the value adds up</h3><table style="margin-top:0"><thead><tr><th class="l">Shares</th><th>Count</th><th>Price</th><th>Value</th></tr></thead><tbody>' +
     r.ls.map(x => '<tr><td class="l"><b>' + esc(x[1]) + "</b><small>" + esc(x[0]) + "</small></td><td>" + mil(x[2]) + "</td><td>" + price(x[3]) + "</td><td>" + cap(x[2] * x[3] * 1e6) + "</td></tr>").join("") +
     '</tbody></table><p class="cap">These shares trade at different prices, so each block counts at its own price. Prices are in US dollars. The P/E ratio and the dividend yield use the combined value.</p></div>';
+}
+// The parts of a change that come from the price, from the count and from the exchange rate (scripts/reasons.py).
+function whyCard(r){
+  const w = state.day === null && WHY.co[r.t]; if (!w) return "";
+  const K = Object.keys(w).filter(k => k !== "c").slice(-3), cur = w.c.map(c => WHY.cur[c]), who = joined(cur.map(c => c[0]));
+  const cell = (v, p) => v || p ? '<td class="' + (v > 0 ? "up" : v < 0 ? "down" : "") + '">' + (v ? money(v * WU) : "No change") + "<small>" + pct(p) + "</small></td>" : '<td class="na">No change</td>';
+  const row = (name, i) => '<tr><td class="l"><b>' + name + "</b></td>" + K.map(k => cell(w[k][i], w[k][i + 3])).join("") + "</tr>";
+  return '<div class="card shc why"><h3>Why the value changed</h3><table style="margin-top:0"><thead><tr><th class="l">Reason</th>' + K.map(k => "<th>" + (WL[k] || "Since " + dShort(H0 + series("px", r.t).findIndex(x => x !== null))) + "</th>").join("") + "</tr></thead><tbody>" +
+    row(r.ls ? "Share prices" : "Share price", 1) + row("Number of shares", 2) + (cur.length ? row(who.charAt(0).toUpperCase() + who.slice(1) + " against the " + (/dollar/.test(who) ? "US " : "") + "dollar", 3) : "") +
+    '<tr class="sum"><td class="l"><b>The whole change</b></td>' + K.map(k => cell(w[k][1] + w[k][2] + w[k][3], w[k][7])).join("") + "</tr></tbody></table>" +
+    '<p class="cap">Each amount is a part of the change in US dollars, and the parts add up. The percentage below it is the change of the price' + (cur.length === 1 ? " in " + cur[0][1] + "," : cur.length ? "," : "") + (cur.length ? " of the count or of the exchange rate." : " or of the count.") +
+    (r.page ? ' <a href="https://top100marketcap.com/' + r.page + '/#why">See it as a chart</a>' : "") + "</p></div>";
 }
 // Where a company stands against the cut line, for the ones close to it and the ones that crossed it.
 function placeCard(r){
@@ -2018,7 +2080,7 @@ function renderPane(r){
   } else {
     h += '<div class="card"><h3>Market cap history</h3><p class="cap" style="margin:0">The source page gave no year by year history for this ' + (r.k === "co" ? "company" : "asset") + ".</p></div>";
   }
-  if (r.k === "co") h += placeCard(r);
+  if (r.k === "co") h += whyCard(r) + placeCard(r);
   const mark = k => oldFig(r, k) ? DD : "", to12 = r.to ? "12 months to " + dLong(dn(r.to)) : "";
   const named = (i, label) => { const x = r.lines && r.lines[i]; return label + (x && x !== label ? "<small>" + esc(x) + "</small>" : ""); };   // with the name of the line in the report
   const against = "<small>" + (r.gm ? "first " + r.gm + " months of the year against the same months last year" : "against the 12 months before") + "</small>";

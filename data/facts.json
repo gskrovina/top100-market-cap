@@ -22,5 +22,8 @@
 },
 "float": {"ANT": "2026-11-18", "688825.SS": "2026-07-27"},
 "dividends": {"TM": "7203.T", "SONY": "6758.T", "MUFG": "8306.T", "TTE": "TTE.PA", "AZN": "AZN.L", "RO.SW": "ROP.SW"},
+"home": {"TSM": "TWD", "ASML": "EUR", "TCEHY": "HKD", "NVS": "CHF", "SHEL": "GBP", "AZN": "GBP", "HSBC": "GBP", "TM": "JPY",
+ "RY": "CAD", "SAP": "EUR", "LIN": "USD", "SHOP": "USD", "MUFG": "JPY", "BABA": "HKD", "BHP": "AUD", "ARM": "USD",
+ "TTE": "EUR", "TD": "CAD", "NVO": "DKK", "SAN": "EUR", "SONY": "JPY", "BUD": "EUR", "STX": "USD", "UL": "GBP"},
 "fix": []
 }

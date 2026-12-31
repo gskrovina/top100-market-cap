@@ -15,7 +15,8 @@ data/sec.json, edited by people:
   ni    the same for the net income. "A - B" is one line minus another
 
 A report goes in only when it passes every check in `doubt`. Otherwise the older rows stay, and the
-report of the run names the company, so that a person enters that one.
+report of the run names the company, so that a person enters that one. The number of shares on the last
+day of a report goes to shares.py, which has a check of its own.
 
 To see what the SEC has for a company: python scripts/filings.py data MU. It writes nothing.
 """
@@ -100,6 +101,19 @@ def pick(L, a, b, first=False, by=None):
         if hits:
             return next((f for f in hits if f[4] == by), hits[0 if first else -1])
     return None
+
+
+def count(files, end):
+    """Millions of shares outstanding on the last day of a report: the line of the balance sheet, or the
+    shares issued less the ones that the company holds itself. None when the data has neither."""
+    def at(name):
+        hits = [f for file in files for f in file["facts"].get("us-gaap", {}).get(name, {}).get("units", {}).get("shares", []) if f["end"] == end and not f.get("start")]
+        new = max((f["filed"] for f in hits), default=None)
+        # One report can print a figure in full and in millions. The one in full has fewer zeros at its end.
+        return max((f["val"] for f in hits if f["filed"] == new), key=lambda v: len(str(v).rstrip("0")), default=None)
+    n, issued, own = map(at, ("CommonStockSharesOutstanding", "CommonStockSharesIssued", "TreasuryStockCommonShares"))
+    n = n or (issued - own if issued and own is not None else None)
+    return n and n / 1e6
 
 
 def millions(f):
@@ -265,8 +279,9 @@ def linker(ciks, listings, old):
     return link
 
 
-def refresh(X, B, S, names, today, get=None):
-    """Look for newer reports of the companies in S and put them into X. Returns lines for the report of the run."""
+def refresh(X, B, S, names, today, get=None, counts=None):
+    """Look for newer reports of the companies in S and put them into X. Returns lines for the report of the run.
+    `counts` takes the number of shares on the last day of the report before and of the new one."""
     get, log, came, person = get or ask, [], [], []
     for t in [t for t, x in X.items() if t not in B or last(x) <= last(B[t])]:
         del X[t]       # a person has entered this report or a newer one
@@ -285,7 +300,10 @@ def refresh(X, B, S, names, today, get=None):
             found = newest(listings[c[0]], ends[t])
             if not found:
                 continue
-            L = lines([get(f"api/xbrl/companyfacts/CIK{x:010d}.json") for x in c], S[t])
+            files = [get(f"api/xbrl/companyfacts/CIK{x:010d}.json") for x in c]
+            if counts is not None:
+                counts[t] = [(d, count(files, d)) for d in (ends[t].isoformat(), found[0])]
+            L = lines(files, S[t])
             new = block(L, R.day(found[0]), linker(c, listings, now[t]))
             why = doubt(now[t], new, L) if new else "its figures are not in the SEC's data"
         except Busy as e:
@@ -318,9 +336,11 @@ def show(d, tickers):
         c, old = S[t]["cik"], now[t]
         listings = {c[0]: ask(f"submissions/CIK{c[0]:010d}.json")}
         end, filed = newest(listings[c[0]], R.day("2000-01-01"))
-        L = lines([ask(f"api/xbrl/companyfacts/CIK{x:010d}.json") for x in c], S[t])
+        files = [ask(f"api/xbrl/companyfacts/CIK{x:010d}.json") for x in c]
+        L = lines(files, S[t])
         new = block(L, R.day(end), linker(c, listings, old))
         print(f"{t}: newest report to {end}, filed {filed}. On the page: to {last(old)}. Checks: {(doubt(old, new, L) or 'passed') if new else 'no rows'}")
+        print(f"Million shares outstanding: {count(files, last(old))} on {last(old)}, {count(files, end)} on {end}")
         print(json.dumps(new, indent=1))
 
 

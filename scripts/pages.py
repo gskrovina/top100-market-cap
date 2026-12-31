@@ -16,6 +16,8 @@ import base64, datetime as dt, html, json, math, os, re, unicodedata
 
 import cards as CARDS
 import history as HIST
+import reasons as WHY
+import shares as SHARES
 
 HOME = "https://top100marketcap.com/"
 SIZE = 100
@@ -110,8 +112,8 @@ def fact(label, value, note=""):
     return f'<div class="f"><dt>{label}{f"<small>{note}</small>" if note else ""}</dt><dd>{value}</dd></div>' if value else ""
 
 
-def section(order, title, body, side=""):
-    return f'<section style="--o:{order}"><h2>{title}{side}</h2>{body}</section>' if body else ""
+def section(order, title, body, side="", at=""):
+    return f'<section{f" id={chr(34)}{at}{chr(34)}" if at else ""} style="--o:{order}"><h2>{title}{side}</h2>{body}</section>' if body else ""
 
 
 def table(head, rows):
@@ -192,6 +194,81 @@ def day_chart(r, days, start):
         + "".join(f'<span class="xl {c}" style="left:{X(d):.2f}%">{w}</span>' for d, w, c in months(first, last)) +
         f'</div></div><p class="cap">{note} Each point is a closing price times the number of shares on that day, in US dollars.</p>'
         f'<script type="application/json" id="d">{data}</script>', f' <small id="ro-d" data-d="{now}">{now}</small>')
+
+
+def rate(v, cur):
+    """An exchange rate, written the way round that has whole numbers in it."""
+    return f"{number(1 / v)} {cur} for $1" if v < 0.05 else f"${fix(v, 4)} for 1 {cur}"
+
+
+def bridge(first, last, start, parts, worth):
+    """The change as a table: the value at the start, one row for each reason, and the value at the end.
+    `parts` holds (name, note, change in dollars). The bars share one scale and each one starts where the one before it ends."""
+    at = [start]
+    for *_, v in parts:
+        at.append(at[-1] + v)
+    lo, hi = min(at), max(at)
+    X = lambda v: 100 * (v - lo) / (hi - lo) if hi > lo else 50
+    row = lambda name, marks, amount, tone="": f'<tr><th scope="row">{name}</th><td class="run" aria-hidden="true"><span>{marks}</span></td><td{tone}>{amount}</td></tr>'
+    dot = lambda v, k: f'<s class="{k}" style="left:{X(v):.2f}%"></s><b class="dot" style="left:{X(v):.2f}%"></b>'
+    rows = [row(f'<span class="hn">Value on </span>{long(first)}', dot(start, "z"), cap(start))]
+    for (name, note, v), a, b in zip(parts, at, at[1:]):
+        bar = f'<i class="{"pos" if v > 0 else "neg"}" style="left:{X(min(a, b)):.2f}%;width:{X(max(a, b)) - X(min(a, b)):.2f}%"></i>' if v else ""
+        rows.append(row(f"{name}<small>{note}</small>", f'<s style="left:{X(a):.2f}%"></s><s class="z" style="left:{X(b):.2f}%"></s>{bar}',
+                        sign(v) + cap(abs(v)) if v else "No change", f' class="{color(v)}"' if v else ""))
+    rows.append(row(f'<span class="hn">Value on </span>{long(last)}', dot(at[-1], "a"), cap(worth)))
+    return f'<table class="bridge"><tbody>{"".join(rows)}</tbody></table>'
+
+
+def reasons(r, w, past, c, snap):
+    """How much of a change comes from the share price, from the number of shares and from the exchange rate (scripts/reasons.py)."""
+    if not w:
+        return ""
+    t, last, cur, unit = r["t"], day(r["pd"]), w["cur"], WHY.UNIT
+    blocks, home = past.parts(t, last), past.F["home"].get(t)
+    names = [WHY.NAMES[x] for x in cur]
+    label = {"d7": "7 days", "d30": "30 days", "ytd": f"{snap.year} so far", "y1": "12 months"}
+    keys = list(w["from"])
+    pick = next(k for k in (*(("ytd", "new", "y1") if snap.month > 3 else ("y1", "new", "ytd")), *reversed(keys)) if k in keys)
+    tabs, panes = "", ""
+    for k in keys:
+        first, (start, *parts), moves = w["from"][k], w[k]["v"], w[k]["p"]
+        own = [f'<span class="{color(m)}">{pct(m)}</span>' if m or v else "no change" for m, v in zip(moves, parts)]
+        if len(blocks) > 1:
+            kinds = [b[3].split(" (")[0] for b in blocks]
+            says = join([kinds[0]] + [x if x[:4] in ("Hong", "Taip") else x[0].lower() + x[1:] for x in kinds[1:]]) + (f", in {names[0][1]}, " if len(cur) == 1 else ", ")
+        elif home and cur:
+            says = f"in {names[0][1]}, "
+        else:
+            of = past.cur_of(t)
+            a, b = (past.last("px", t, x) * (0.01 if t.endswith(".L") else 1) for x in (first, last))
+            says = f"{price(a)} to {price(b)}, " if of == "USD" else f"{number(a)} to {number(b)} {of}, "
+        n = [mil(c["now"][1] * SHARES.at(c, x, past.start)) for x in (first, last)]
+        rows = [("Share price" if len(blocks) == 1 else "Share prices", says + own[0], parts[0] * unit),
+                ("Number of shares", f"{n[0] + ' to ' if n[0] != n[1] else ''}{n[1]}, {own[1]}", parts[1] * unit)]
+        if cur:
+            x = [past.last("fx", cur[0], d) for d in (first, last)]
+            who = join([a[0] for a in names])
+            rows.append((f"{who[0].upper()}{who[1:]} against the {'US ' if 'dollar' in who else ''}dollar",
+                         (f"{rate(x[0], cur[0])}, now {rate(x[1], cur[0]).split(' ')[0]}, " if len(cur) == 1 else "") + own[2], parts[2] * unit))
+        by, much = sum(parts) * unit, abs(moves[3])
+        said = (f"{called(r)} is worth {words(abs(by))} {'more' if by > 0 else 'less'} than on {long(first)}" + (f", {'a rise' if by > 0 else 'a fall'} of {fix(much, 1 if much >= 1 else 2)}%." if much else ".")
+                if by else f"{called(r)} is worth as much as on {long(first)}.")
+        # An event moved the count of this period when it is a dated jump, or a span of sales that fits into the period.
+        ev = sorted((e for e in c.get("ev", []) if e["k"] != "unlock" and first < day(e["d"]) <= last and (e.get("s") or (e.get("w") and k not in ("d7", "d30")))
+                     and (e.get("n") or 0) > 0.003 * c["now"][1]), key=lambda e: -e["n"])[:2]
+        more = "".join(f"<li><b>{esc(e.get('w') or long(day(e['d'])))}: {MINUS if e['k'] == 'buyback' else '+'}{mil(e['n'])} shares.</b> {esc(e['x'])}</li>" for e in sorted(ev, key=lambda e: e["d"]))
+        name = label.get(k) or f"Since {short(first)}"
+        tabs += f'<label for="w-{k}">{name}</label>'
+        panes += f'<div class="w-{k}"><p class="said">{said}</p>{bridge(first, last, start * unit, rows, r["m"])}{f"<ul>{more}</ul>" if more else ""}</div>'
+    note = ["The market cap is the share price times the number of shares, in US dollars."]
+    if cur and home:
+        note.append(f"The US shares follow the shares on the home exchange, so their price is worked out in {names[0][1]} here.")
+    elif past.cur_of(t) in past.pegs:
+        note.append(f"The {WHY.NAMES[past.cur_of(t)][0]} has a fixed rate to the dollar.")
+    note.append("Each reason gets its part of the whole change, and the parts add up. Between two reports the number of shares moves in a straight line.")
+    return section(1, "Why the value changed", '<div class="why">' + "".join(f'<input class="vh" type="radio" name="why" id="w-{k}"{" checked" if k == pick else ""}>' for k in keys) +
+                   f'<div class="pick">{tabs}</div>{panes}</div><p class="cap">{" ".join(note)}</p>', at="why")
 
 
 def year_chart(r, snap, abroad):
@@ -306,8 +383,10 @@ def worked(r, c, past):
         note += f" The last price of {esc(r['t'])} was {number(r['rnow'])} {cur}, " + (f"at {number(1 / rate)} {cur} for $1." if rate < 0.05 else f"and 1 {cur} is ${fix(rate, 4)}.")
     if r.get("ls"):
         note += " These shares trade at different prices, so each kind counts at its own price."
+    when = long(day(c["now"][0]))
+    when = f"The count of {when} comes from the company." if c.get("own") else f"The count was read on {when}, from Yahoo Finance and company filings."
     return section(5, "How the value is worked out", table(["Shares", "Count", "Price", "Value"], rows) +
-                   f'<p class="cap">{note} The count was read on {long(day(c["now"][0]))}, from Yahoo Finance and company filings.</p>')
+                   f'<p class="cap">{note} {when}</p>')
 
 
 def shares(r, s, snap):
@@ -316,7 +395,12 @@ def shares(r, s, snap):
         return ""
     now, full, flo = s["now"][1], (s.get("fd") or {}).get("n"), s.get("f")
     of = lambda v, b: part(100 * v / b) if v and b else DASH
-    body = "<dl>" + fact("Shares outstanding", mil(now), esc(s.get("u") or "")) + fact("Float, the part that trades freely", mil(flo) if flo else "No reliable figure", esc(s.get("fw") or "")) + \
+    notes = [esc(s["u"][0].upper() + s["u"][1:])] if s.get("u") else []
+    if s.get("tr"):
+        notes.append(f"Includes {mil(s['tr'])} shares in a trust for the company's staff")
+    if s.get("own"):
+        notes.append(f"{esc(s['own'][0])} {link(s['own'][1], 'Source')}")
+    body = "<dl>" + fact("Shares outstanding", mil(now), ". ".join(notes)) + fact("Float, the part that trades freely", mil(flo) if flo else "No reliable figure", esc(s.get("fw") or "")) + \
         (fact("Fully diluted, the basis of FDV", mil(full), esc(s["fd"]["how"])) if full else "") + "</dl>"
     ev = sorted(s.get("ev") or [], key=lambda e: e["d"])
     due = [e for e in ev if e.get("e") or day(e["d"]) > snap]
@@ -453,11 +537,11 @@ def shell(folder):
     return tpl.replace("{{HEAD}}", head + "\n" + theme).replace("{{MARK}}", mark), mark
 
 
-def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None):
+def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, why=None):
     """Write everything into `site`. Returns (number of pages, lines for the run report).
 
     `shown` is the part of shares.json that the page gets (shares.page), `log` is data/log.json, and `clock`
-    is the time of a run while the market is open, such as "2:15 PM ET"."""
+    is the time of a run while the market is open, such as "2:15 PM ET". `why` is what reasons.work gives back."""
     co = sorted((r for r in rows if r["k"] == "co"), key=lambda r: -r["m"])
     at, (tpl, mark), notes, jobs, made = addresses(co), shell(folder), [], [], []
     pic = {t: ("logo.svg" if l.startswith("<") else "logo." + re.match(r"data:image/(\w+)", l)[1]) for t, l in logos.items()}
@@ -481,15 +565,15 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None):
             when = f"read at {clock} on {long(snap)}" if clock else f"at the close of {long(day(r['pd']))}"
             rank = f", number {i + 1} in the world" if i < SIZE else ""
             title = f"{r['n']}{'' if '(' in r['n'] else f' ({t})'} market cap: {words(r['m'])}{rank}"
-            desc = f"{r['n']} is worth {words(r['m'])}{',' if clock else ''} {when}. See the value day by day, sales and profit, share count, unlocks, and the source of each figure."
+            desc = f"{r['n']} is worth {words(r['m'])}{',' if clock else ''} {when}. See the value day by day, why it changed, sales and profit, share count, unlocks, and the source of each figure."
             cur, abroad = past.cur_of(t), any(past.cur_of(s) not in ("USD", *past.pegs) for s in [t] + [x[0] for x in r.get("ls") or []])
             now = price(r["p"]) if cur == "USD" or not r.get("rnow") else f"{number(r['rnow'])} {cur}"
-            moves = f"<div><dt>Share price</dt><dd>{now}</dd></div>" + "".join(f"<div><dt>{w}</dt><dd" + (f' class="{color(v)}">{pct(v)}' if v is not None else f' title="{esc(why or "No earlier price")}">{DASH}') + "</dd></div>" for w, v, why in
+            moves = f"<div><dt>Share price</dt><dd>{now}</dd></div>" + "".join(f"<div><dt>{w}</dt><dd" + (f' class="{color(v)}">{pct(v)}' if v is not None else f' title="{esc(gone or "No earlier price")}">{DASH}') + "</dd></div>" for w, v, gone in
                             (("Today", r.get("d1"), ""), ("7 days", r.get("d7"), r.get("w7")), ("30 days", r.get("d30"), r.get("w30")), (f"{snap.year} so far", r.get("ytd"), "")))
             logo = f'<span class="tile"><img src="/{at[t]}/{pic[t]}" alt="" width="46" height="46"></span>' if t in pic else ""
             hero = (f'<div class="hero"><div class="wrap"><div><div class="who"><span class="plate"><span class="vh">Rank </span>{i + 1}</span>{logo}<div><h1>{esc(r["n"])}</h1><p>{esc(t)}{" on " + esc(r["ex"]) if r.get("ex") else ""}</p></div></div>'
                     f'<p class="worth"><b>{words(r["m"])}</b><span>market cap {when}</span></p><dl class="moves">{moves}</dl><p class="say">{say(r, i, co)}</p></div>{tower(r, i, co, tile, at)}</div></div>')
-            left = day_chart(r, days, past.start) + year_chart(r, snap, abroad) + books(r, B.get(t), snap) + shares(r, shown.get(t), snap)
+            left = day_chart(r, days, past.start) + reasons(r, (why or {}).get(t), past, C.get(t), snap) + year_chart(r, snap, abroad) + books(r, B.get(t), snap) + shares(r, shown.get(t), snap)
             right = figures(r, snap) + worked(r, C.get(t), past) + place(r, i, co, past.H, log, past.start) + profile(r) + peers(r, co, tile, at)
             body = f'{hero}\n<div class="wrap sheet"><div class="col">{left}</div>\n<div class="col">{right}<section style="--o:10"><a class="go" href="/#d-{address(t.replace(".", "-"))}">Open in the ranking</a></section></div></div>'
             page = fill(tpl, TITLE=esc(title), DESC=esc(desc), META=meta(title, desc, url, "@@CARD@@") + "\n" + known(r, url, snap, pic.get(t)), MAIN=body, FOOT=foot)

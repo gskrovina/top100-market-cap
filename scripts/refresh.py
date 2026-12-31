@@ -33,7 +33,7 @@ Rules:
 - --intraday builds the page from live prices during market hours. It reads the saved
   closes but never writes data.json or history.json, so the evening close run stays the record.
 """
-import json, os, sys, datetime as dt
+import copy, json, os, sys, datetime as dt
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -43,6 +43,7 @@ import history as HIST
 import pages as PAGES
 import profiles as PROFILES
 import ratios as RATIOS
+import reasons as WHY
 import results as RESULTS
 import shares as SHARES
 import sources as S
@@ -242,7 +243,9 @@ def main(sources=None, now=None):
     B, filed_path = RESULTS.load(os.path.join(DIR, "results.json")), os.path.join(DIR, "filings.json")
     filed = FILINGS.load(filed_path)
     if not INTRADAY and sources is None:
-        log += FILINGS.refresh(filed, B, FILINGS.load(os.path.join(DIR, "sec.json")), {r["t"]: r["n"] for r in D["rows"]}, now.astimezone(ET).date())
+        counts = {}
+        log += FILINGS.refresh(filed, B, FILINGS.load(os.path.join(DIR, "sec.json")), {r["t"]: r["n"] for r in D["rows"]}, now.astimezone(ET).date(), counts=counts)
+        log += SHARES.reported(C, counts)
     B = FILINGS.merge(B, filed)
     members = [r["t"] for r in top(D["rows"])]
     new = WORTH.join(D, C, os.path.join(DIR, "watch.json"))
@@ -255,7 +258,7 @@ def main(sources=None, now=None):
     for c in S.PEGGED:
         H["fx"].pop(c, None)
     fx = {c: read_rate(c, HIST.decode(H["fx"].get(c, ""), start), srcs, now, log)
-          for c in sorted({cur_of(t) for t in list(syms) + WORTH.others(F)} | RESULTS.currencies(B) - {"USD"})}
+          for c in sorted({cur_of(t) for t in list(syms) + WORTH.others(F)} | (RESULTS.currencies(B) | set(F["home"].values())) - {"USD"})}
 
     for r in D["rows"]:
         t = r["t"]; sym = syms[t]
@@ -432,6 +435,9 @@ def main(sources=None, now=None):
         if L:
             CUT.save(L, log_path)
     set_years(D["rows"], snap, closes, past, log)
+    # An intraday run leaves the stored closes alone, so the prices of this moment go into a copy.
+    live = past if not INTRADAY else WORTH.Past(HIST.update(copy.deepcopy(H), closes, {c: ser for c, ser in fx.items() if ser and c not in S.PEGGED}), C, F, cur_of, S.PEGGED)
+    why = WHY.work(D["rows"], live, F["home"], snap, log)
     if D.get("agg"):   # the total of all listed companies, read by hand
         D["agg"] = {"asof": LIST_READ, **{k: D["agg"][k] for k in ("asof", "all") if k in D["agg"]}}
     cur = {t: cur_of(t) for t in syms if cur_of(t) not in ("USD", *S.PEGGED)}
@@ -439,7 +445,7 @@ def main(sources=None, now=None):
                  "px": {t: v for t, v in H["px"].items() if t in syms}, "cur": cur,
                  "mx": {t: HIST.encode(past.mix(t), start) for t in F["blocks"] if t in syms and t in C},
                  "s": us_days, "log": L or None,
-                 "sh": SHARES.page(C, set(syms), start, snap.isoformat(), F["float"])}
+                 "sh": SHARES.page(C, set(syms), start, snap.isoformat(), F["float"]), "why": WHY.page(why)}
     at = PAGES.addresses([r for r in D["rows"] if r["k"] == "co"])
     for r in D["rows"]:
         if r["t"] in at:
@@ -494,7 +500,7 @@ def main(sources=None, now=None):
     cov["left"] = [names_of[t] for t in members if t not in {r["t"] for r in co}]
     if os.path.exists(os.path.join(DIR, "company.html")):
         try:
-            cov["pages"], said = PAGES.build(DIR, SITE, D["rows"], past, C, B, page_hist["sh"], L, marks, snap, clock if INTRADAY else None)
+            cov["pages"], said = PAGES.build(DIR, SITE, D["rows"], past, C, B, page_hist["sh"], L, marks, snap, clock if INTRADAY else None, why)
         except Exception as e:   # the main page is done, so it goes online without them, and the coverage check of the workflow reports it
             cov["pages"], said = 0, [f"company pages: none, {type(e).__name__}: {e}"]
         log += said

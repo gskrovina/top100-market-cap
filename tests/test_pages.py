@@ -8,7 +8,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import cards as CARDS
+import history as HIST
 import pages as PAGES
+import reasons as WHY
 import refresh
 import results as RESULTS
 import shares as SHARES
@@ -27,11 +29,16 @@ def stored():
     """What refresh.py hands over at the end of a run, from the files of the last one."""
     D, C, F = read("data.json"), SHARES.load(os.path.join(DATA, "shares.json")), WORTH.load(os.path.join(DATA, "facts.json"))
     past, snap = WORTH.Past(read("history.json"), C, F, refresh.cur_of, S.PEGGED), dt.date.fromisoformat(D["meta"]["snap"])
+    # A count that was corrected since that run changes the values, and the next run works them out again like this.
+    dated = lambda codes: {k: sorted(HIST.decode(x, past.start).items()) for k, x in codes.items()}
+    closes, rates = dated(past.H["px"]), {**dated(past.H["fx"]), **{c: [(past.start, v)] for c, v in S.PEGGED.items()}}
+    refresh.value_all(D["rows"], C, F, closes, past.H, rates, [])
+    refresh.set_years(D["rows"], snap, closes, past, [])
     P = read("profiles.json")
     for r in D["rows"]:
         if P.get(r["t"], {}).get("page"):
             r["page"] = P[r["t"]]["page"]
-    return {"rows": D["rows"], "past": past, "C": C, "B": RESULTS.load(os.path.join(DATA, "results.json")), "log": read("log.json"), "snap": snap,
+    return {"rows": D["rows"], "past": past, "C": C, "B": RESULTS.load(os.path.join(DATA, "results.json")), "log": read("log.json"), "snap": snap, "why": WHY.work(D["rows"], past, F["home"], snap),
             "shown": SHARES.page(C, {r["t"] for r in D["rows"]}, past.start, snap.isoformat(), F["float"]), "logos": read("logos.json")["svg"]}
 
 
