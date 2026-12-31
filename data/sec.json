@@ -72,6 +72,7 @@
 "PM": {"cik": [1413329], "rev": ["RevenueFromContractWithCustomerExcludingAssessedTax"], "op": ["OperatingIncomeLoss"], "ni": ["NetIncomeLoss"]},
 "QCOM": {"cik": [804328], "rev": ["Revenues"], "op": ["OperatingIncomeLoss"], "ni": ["NetIncomeLoss"]},
 "RTX": {"cik": [101829], "rev": ["RevenueFromContractWithCustomerExcludingAssessedTax"], "op": ["OperatingIncomeLoss"], "ni": ["NetIncomeLoss"]},
+"SCCO": {"cik": [1001838], "rev": ["RevenueFromContractWithCustomerExcludingAssessedTax"], "op": ["OperatingIncomeLoss"], "ni": ["NetIncomeLossAvailableToCommonStockholdersBasic"]},
 "SCHW": {"cik": [316709], "rev": ["Revenues"], "ni": ["NetIncomeLossAvailableToCommonStockholdersBasic"]},
 "SHOP": {"cik": [1594805], "rev": ["Revenues"], "op": ["OperatingIncomeLoss"], "ni": ["NetIncomeLoss"]},
 "SNDK": {"cik": [2023554], "rev": ["RevenueFromContractWithCustomerExcludingAssessedTax"], "op": ["OperatingIncomeLoss"], "ni": ["NetIncomeLoss"]},

@@ -1820,6 +1820,19 @@
     "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000238/crm-20251031.htm",
     "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm",
     "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/crm-20261031.htm"]},
+"601138.SS": {
+  "cur": "CNY",
+  "names": ["Operating revenue", "Operating profit", "Net profit attributable to shareholders of the listed company"],
+  "p": [
+    ["2024-01-01", "2024-09-30", 436373.3, 16664.3, 15141.0, 0],
+    ["2024-01-01", "2024-12-31", 609135.4, 25935.4, 23216.5, 1],
+    ["2025-01-01", "2025-09-30", 603931.4, 26297.6, 22486.8, 2],
+    ["2025-01-01", "2025-12-31", 902887.2, 41046.6, 35285.6, 1],
+    ["2026-01-01", "2026-09-30", 941414.5, 47231.0, 40374.6, 2]],
+  "u": [
+    "https://static.cninfo.com.cn/finalpage/2025-10-30/1224761584.PDF",
+    "https://static.cninfo.com.cn/finalpage/2026-03-11/1225004420.PDF",
+    "https://static.cninfo.com.cn/finalpage/2026-10-30/1225639532.PDF"]},
 "BA": {
   "cur": "USD",
   "p": [
@@ -1909,6 +1922,31 @@
     "https://www.tel.com/ir/library/report/n0n82r00000000hl-att/fy26q2tanshin-e.pdf",
     "https://www.tel.com/ir/library/report/pjuomj00000000tf-att/fy26q4tanshin-e.pdf",
     "https://www.tel.com/ir/library/report/i61j9u00000000gf-att/fy27q2tanshin-e.pdf"]},
+"2308.TW": {
+  "cur": "TWD",
+  "names": ["Net sales", "Operating income", "Net income attributable to owners of the parent"],
+  "p": [
+    ["2024-01-01", "2024-09-30", 306945.1, 36950.3, 28051.0, 0],
+    ["2024-01-01", "2024-12-31", 421147.6, 47651.8, 35228.6, 1],
+    ["2025-01-01", "2025-09-30", 393272.1, 57513.6, 42784.7, 0],
+    ["2025-01-01", "2025-12-31", 554885.2, 83932.1, 60108.4, 1],
+    ["2026-01-01", "2026-09-30", 539668, 91607, 69186, 2]],
+  "u": [
+    "https://filecenter.deltaww.com/ir/download/financial_report/Q32025_eng_Consolidated%20Financial%20Report.pdf",
+    "https://filecenter.deltaww.com/ir/download/calendar/2026%20Annual%20General%20Shareholders%20Meeting%20Handbook_En.pdf",
+    "https://quartr.com/events/delta-electronics-inc-2308-q3-2026_F9NP0uAd"]},
+"SCCO": {
+  "cur": "USD",
+  "p": [
+    ["2024-01-01", "2024-09-30", 8649, 4247.3, 2582.9, 0],
+    ["2024-01-01", "2024-12-31", 11433.4, 5554.7, 3376.8, 1],
+    ["2025-01-01", "2025-09-30", 9550.2, 4891.3, 3027, 2],
+    ["2025-01-01", "2025-12-31", 13420, 7001.7, 4334.9, 1],
+    ["2026-01-01", "2026-09-30", 13237, 7918.7, 5048.6, 2]],
+  "u": [
+    "https://www.sec.gov/Archives/edgar/data/1001838/000110465925104914/scco-20250930x10q.htm",
+    "https://www.sec.gov/Archives/edgar/data/1001838/000110465926021492/scco-20251231x10k.htm",
+    "https://www.sec.gov/Archives/edgar/data/1001838/000110465926120639/scco-20260930x10q.htm"]},
 "UBER": {
   "cur": "USD",
   "p": [
@@ -2010,6 +2048,19 @@
     "https://www.sec.gov/Archives/edgar/data/24741/000002474125000121/glw-20250930.htm",
     "https://www.sec.gov/Archives/edgar/data/24741/000002474126000124/glw-20251231.htm",
     "https://www.sec.gov/Archives/edgar/data/24741/000002474126000279/glw-20260930.htm"]},
+"RIO": {
+  "cur": "USD",
+  "names": ["Consolidated sales revenue", "Operating profit", "Profit after tax attributable to owners of Rio Tinto"],
+  "p": [
+    ["2024-01-01", "2024-06-30", 26802, null, 5808, 0],
+    ["2024-01-01", "2024-12-31", 53658, 15653, 11552, 1],
+    ["2025-01-01", "2025-06-30", 26873, 6971, 4528, 2],
+    ["2025-01-01", "2025-12-31", 57638, 14936, 9966, 1],
+    ["2026-01-01", "2026-06-30", 31028, 9160, 6664, 2]],
+  "u": [
+    "https://www.riotinto.com/en/news/releases/2025/rio-tinto-very-resilient-financial-results-as-we-grow-and-diversify-our-portfolio",
+    "https://www.riotinto.com/-/media/content/documents/invest/financial-news-and-performance/results/2025/2025-annual-results.pdf",
+    "https://www.riotinto.com/-/media/content/documents/invest/financial-news-and-performance/results/2026/2026-half-year-results.pdf"]},
 "PDD": {
   "cur": "CNY",
   "names": ["Revenues", "Operating profit", "Net income attributable to ordinary shareholders"],
