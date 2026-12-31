@@ -1,4 +1,4 @@
-close 2026-12-30, read 2026-12-31T01:57+00:00
+close 2026-12-30, read 2026-12-31T02:55+00:00
 updated 154 of 155
 sources: yahoo 153, coingecko 1
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
@@ -15,5 +15,4 @@ gap filled: SILVER (yahoo had no close for 2026-12-27)
 gap filled: PLAT (yahoo had no close for 2026-12-27)
 no data: IHC.AE International Holding Company (tried yahoo none, yahoo2 none, yfinance none, nasdaq none, coingecko none, frankfurter none)
 share counts read: 1 of 1 due
-end of 2025 from count and price: 42 values moved by more than 2%, the most 000660.KS $322.3 B, before $286.6 B, C $203.9 B, before $221.7 B, TSLA $1686.9 B, before $1580.0 B
 company pages: 144 of 144, pictures 144
