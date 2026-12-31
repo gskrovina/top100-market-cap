@@ -1,17 +1,19 @@
-close 2026-12-30, read 2026-12-30T21:31+00:00
+close 2026-12-30, read 2026-12-31T01:57+00:00
 updated 154 of 155
-sources: yahoo 154
+sources: yahoo 153, coingecko 1
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
 not re-read this run but still current: 0
 older close kept: 1: International Holding Company
 history: 154 names, 292 US sessions from 2025-10-31
 top 100 total $62.26 T, 1-day -0.64%
-followed: 144 companies. Number 100 is KLA at $178.9 B, the smallest followed is China Life Insurance at $130.9 B
-entered the top 100: MediaTek
-left the top 100: T-Mobile US
-2026-12-30: in MediaTek (#99, $179.8 B), out T-Mobile US (#101, $178.0 B)
+followed: 144 companies. Number 100 is KLA at $178.9 B, the smallest followed is China Life Insurance at $130.2 B
+entered the top 100: none
+left the top 100: none
+2026-12-30: in MediaTek (#99, $180.0 B), out T-Mobile US (#101, $178.0 B)
 gap filled: GOLD (yahoo had no close for 2026-12-27)
 gap filled: SILVER (yahoo had no close for 2026-12-27)
 gap filled: PLAT (yahoo had no close for 2026-12-27)
 no data: IHC.AE International Holding Company (tried yahoo none, yahoo2 none, yfinance none, nasdaq none, coingecko none, frankfurter none)
 share counts read: 1 of 1 due
+end of 2025 from count and price: 42 values moved by more than 2%, the most 000660.KS $322.3 B, before $286.6 B, C $203.9 B, before $221.7 B, TSLA $1686.9 B, before $1580.0 B
+company pages: 144 of 144, pictures 144

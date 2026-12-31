@@ -1,6 +1,6 @@
 {
  "close": "2026-12-30",
- "at": "2026-12-30T21:31:33Z",
+ "at": "2026-12-31T01:57:11Z",
  "mode": "close",
  "total": 100,
  "fresh": 99,
@@ -10,15 +10,13 @@
  "updated": 154,
  "rows": 155,
  "sources": {
-  "yahoo": 154
+  "yahoo": 153,
+  "coingecko": 1
  },
  "target": 95,
  "pct": 99.0,
  "followed": 144,
- "entered": [
-  "MediaTek"
- ],
- "left": [
-  "T-Mobile US"
- ]
+ "entered": [],
+ "left": [],
+ "pages": 144
 }

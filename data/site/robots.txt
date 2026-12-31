@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://top100marketcap.com/sitemap.xml
