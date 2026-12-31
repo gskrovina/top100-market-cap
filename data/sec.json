@@ -83,7 +83,7 @@
 "TMUS": {"cik": [1283699], "rev": ["RevenueFromContractWithCustomerExcludingAssessedTax"], "op": ["OperatingIncomeLoss"], "ni": ["NetIncomeLoss"]},
 "TSLA": {"cik": [1318605], "rev": ["Revenues"], "op": ["OperatingIncomeLoss"], "ni": ["NetIncomeLoss"]},
 "TXN": {"cik": [97476], "rev": ["RevenueFromContractWithCustomerExcludingAssessedTax"], "op": ["OperatingIncomeLoss"], "ni": ["NetIncomeLoss"]},
-"UBER": {"cik": [1543151], "rev": ["RevenueFromContractWithCustomerExcludingAssessedTax"], "op": ["OperatingIncomeLoss"], "ni": ["NetIncomeLoss"]},
+"UBER": {"cik": [1543151], "rev": ["Revenues"], "op": ["OperatingIncomeLoss"], "ni": ["NetIncomeLoss"]},
 "UNH": {"cik": [731766], "rev": ["Revenues"], "op": ["OperatingIncomeLoss"], "ni": ["NetIncomeLoss"]},
 "UNP": {"cik": [100885], "rev": ["RevenueFromContractWithCustomerExcludingAssessedTax"], "op": ["OperatingIncomeLoss"], "ni": ["NetIncomeLoss"]},
 "V": {"cik": [1403161], "rev": ["RevenueFromContractWithCustomerExcludingAssessedTax"], "op": ["OperatingIncomeLoss"], "ni": ["NetIncomeLoss"]},

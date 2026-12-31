@@ -74,9 +74,9 @@ People edit both files and bot commits never touch them. Do not add data from a 
 
 ## New reports from the SEC
 
-The SEC publishes the figures of each US report as data. The close run looks there for newer reports of the 83 companies in `data/sec.json` (see `scripts/filings.py`). It asks for a company from the 94th day after the end of its last report. It takes the same rows that a person would enter and stores them in `data/filings.json`. The run report lists every report that came in this way.
+The SEC publishes the figures of each US report as data. The close run looks there for newer reports of the 94 companies in `data/sec.json` (see `scripts/filings.py`). It asks for a company from the 94th day after the end of its last report. It takes the same rows that a person would enter and stores them in `data/filings.json`. The run report lists every report that came in this way.
 
-A report has to pass some checks before it goes in. The lines must hold the figures of the last report, and the quarters must add up. Net income has to agree with the earnings per share. A large jump in sales or in a margin stops a report, and so does a restatement of last year's months. We played back the 1,134 reports that these companies filed between July 2023 and December 2026. The checks took 1,099 of them. When a report fails, the older figures stay on the page and the run report names the company and the reason.
+A report has to pass some checks before it goes in. The lines must hold the figures of the last report, and the quarters must add up. Net income has to agree with the earnings per share. A large jump in sales or in a margin stops a report, and so does a restatement of last year's months. We played back the 1,279 reports that these companies filed between July 2023 and December 2026. The checks took 1,230 of them. When a report fails, the older figures stay on the page and the run report names the company and the reason.
 
 The newer report of the two files counts. If both have the same last day, `data/results.json` wins, so enter a report there to correct a wrong reading. A sentence for `why` goes there too, also for a report that the job has read.
 
@@ -86,7 +86,7 @@ The job calls itself `company-figures-reader/1.0`. The SEC asks programs to name
 
 ## The weekly check
 
-The other 61 companies need a person. Most of them report outside the United States, and the SEC's data on Citigroup and NextEra Energy comes months late. `python scripts/todo.py data` prints the work:
+The other 74 companies need a person. Most of them report outside the United States, and the SEC's data on Citigroup and NextEra Energy comes months late. `python scripts/todo.py data` prints the work:
 
 - reports that are out, with the ones that failed the checks above
 - companies whose next results day is not known yet
