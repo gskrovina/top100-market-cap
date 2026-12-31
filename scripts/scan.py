@@ -50,9 +50,12 @@ def read(names, fetch=yahoo):
             return fetch(t)
         except Exception:
             return None
-    names = list(names)
-    with ThreadPoolExecutor(4) as ex:
-        return {t: g for t, g in zip(names, ex.map(one, names)) if g}
+    out = {}
+    for _ in range(2):   # a second try for the names without an answer
+        left = [t for t in names if t not in out]
+        with ThreadPoolExecutor(4) as ex:
+            out.update({t: g for t, g in zip(left, ex.map(one, left)) if g})
+    return out
 
 
 def near(got, rate, line):
@@ -115,7 +118,8 @@ def lookback(W, got, closes, rate, ranking, sessions, size, fetch=SHARES.yahoo):
     for t in [t for t, x in back(worth, ranking, sessions, size).items() if x[5] >= REACH]:
         try:
             n, q = fetch(t)
-            count[t] = {"now": [sessions[-1].isoformat(), n], "q": {d: v for d, v in q.items() if 0.5 < v / n < 2}}
+            # A count that is far from today's counts other shares, such as two for each US share.
+            count[t] = {"now": [sessions[-1].isoformat(), n], "q": {d: v for d, v in q.items() if 0.7 < v / n < 1.4}}
         except Exception:
             continue
     found = {t: x for t, x in back(worth, ranking, sessions, size).items() if x[2] or x[5] >= CLOSE_CALL}

@@ -548,8 +548,14 @@ def main(sources=None, now=None):
     open(os.path.join(SITE, "report.txt"), "w").write("\n".join(rep) + "\n")
     print("\n".join(rep))
     if os.environ.get("GITHUB_ACTIONS"):
-        # The run page of the workflow shows this without opening the log.
-        print("::notice title=Refresh report::" + "%0A".join(x.replace("%", "%25") for x in rep))
+        # The run page of the workflow shows this without opening the log. One notice holds 4,096 characters.
+        parts = [[]]
+        for x in rep:
+            if parts[-1] and sum(len(y) + 1 for y in parts[-1]) + len(x) > 3800:
+                parts.append([])
+            parts[-1].append(x)
+        for i, part in enumerate(parts):
+            print(f"::notice title=Refresh report{f', part {i + 1}' if i else ''}::" + "%0A".join(x.replace("%", "%25") for x in part))
         if os.environ.get("GITHUB_EVENT_NAME") == "push":
             # A branch has no page to look at, so its dry run also lists what was worked out from the closes and the dividends.
             fig = [f"{r['t']} P/E {r.get('pe')}, yield {r.get('dy')} ({r.get('dn')} x, {r.get('dv')} a share, last {r.get('xd')}), beta {r.get('beta')}"
