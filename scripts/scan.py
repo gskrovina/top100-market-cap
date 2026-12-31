@@ -13,12 +13,15 @@ A push to a branch also looks back. It takes the value of each name from its clo
 and ranks it among the followed companies. The run report then names each one that was in the top 100
 on a past day, because the rankings of those days miss it until it is followed.
 """
-import datetime as dt, json, os
+import json, os
 from concurrent.futures import ThreadPoolExecutor
+
+import shares as SHARES
 
 EVERY_DAYS = 7
 NEAR = 0.9         # of the value at rank 100
-CLOSE_CALL = 0.95  # of the value at rank 100 on a past day. The share count of today stands in for that day's
+REACH = 0.8        # of the value at rank 100 on a past day, with the share count of today
+CLOSE_CALL = 0.95  # the same with the share count of that day
 
 
 def load(path):
@@ -59,21 +62,19 @@ def near(got, rate, line):
 
 
 def back(worth, ranking, sessions, size):
-    """Names that were in the top 100 on a past session, or close to it: {ticker: [best rank, its day, days in the
-    list, first day, last day, best share of the value at rank 100]}. worth(ticker, day) gives dollars or None."""
+    """How each name stood against the followed companies on past sessions: {ticker: [best rank, its day, days in the
+    list, first of them, last of them, best share of the value at rank 100]}. worth(day) gives {ticker: dollars}."""
     out = {}
     for d in sessions:
-        order = ranking(d)
-        have = [(v, t, 0) for t, v in order[:size + 5]] + [(v, t, 1) for t, v in worth(d).items() if v]
-        have.sort(key=lambda x: (-x[0], x[1]))
+        have = sorted([(v, t, 0) for t, v in ranking(d)[:size + 5]] + [(v, t, 1) for t, v in worth(d).items()], key=lambda x: (-x[0], x[1]))
         line = have[size - 1][0]
         for i, (v, t, new) in enumerate(have, 1):
-            if not new or v < line * CLOSE_CALL:
+            if not new:
                 continue
             x = out.setdefault(t, [i, d, 0, None, None, 0])
             if i < x[0]:
                 x[:2] = i, d
-            x[5] = max(x[5], round(v / line, 3))
+            x[5] = max(x[5], v / line)
             if i <= size:
                 x[2] += 1
                 x[3], x[4] = x[3] or d, d
@@ -85,31 +86,40 @@ def words(W, got, rate, order, size):
     line = order[size - 1][1]
     W["near"] = near(got, rate, line)
     none = [t for t in W["names"] if t not in got]
-    return [f"not followed: {len(got)} of {len(W['names'])} large companies read. At 90% of rank {size} or more: "
+    return [f"not followed: {len(got)} of {len(W['names'])} large companies read. At {NEAR * 100:.0f}% of rank {size} or more: "
             + (", ".join(f"{W['names'][t]} {p:.0f}%" for t, p in W["near"]) or "none")
             + (", no answer for " + ", ".join(none) if none else "")]
 
 
-def lookback(W, got, closes, rate, ranking, sessions, size):
+def lookback(W, got, closes, rate, ranking, sessions, size, fetch=SHARES.yahoo):
     """The lines of the run report on past days. closes(ticker) gives [(day, close), ...]."""
-    ser = {t: dict(s) for t in got if (s := closes(t))}
-    held = {}
-    for t, s in ser.items():     # the last close up to each session
-        days, i, v, out = sorted(s), 0, None, {}
-        for d in sessions:
-            while i < len(days) and days[i] <= d:
-                v, i = s[days[i]], i + 1
-            out[d] = v
-        held[t] = (out, s[days[-1]])
+    held, count, start = {}, {}, sessions[0]
+    for t in got:
+        ser = closes(t)
+        if ser:     # the last close up to each session, against the latest one
+            days, i, v, at = [d for d, _ in ser], 0, None, {}
+            for d in sessions:
+                while i < len(days) and days[i] <= d:
+                    v, i = ser[i][1], i + 1
+                at[d] = v and v / ser[-1][1]
+            held[t] = at
     def worth(d):
         out = {}
-        for t, (at, last) in held.items():
+        for t, at in held.items():
             m, c = got[t]
             r = rate(c, d)
             if at[d] and r:
-                out[t] = m * at[d] / last * r
+                out[t] = m * at[d] * r * (SHARES.at(count[t], d, start) if t in count else 1)
         return out
-    found = back(worth, ranking, sessions, size)
-    say = lambda t, x: (f"{W['names'][t]} ({t}): best #{x[0]} on {x[1]}, " + (f"{x[2]} of {len(sessions)} closes from {x[3]} to {x[4]}" if x[2] else f"{x[5] * 100:.1f}% of rank {size}"))
-    out = [f"followed list against {len(ser)} other companies, from {sessions[0]} on: {sum(1 for x in found.values() if x[2])} were in the top {size} on a past day"]
-    return out + ["  " + say(t, x) for t, x in sorted(found.items(), key=lambda y: (-y[1][2], y[1][0]))]
+    # The share counts of today stand in for those of the past, until a name comes within reach of the list.
+    for t in [t for t, x in back(worth, ranking, sessions, size).items() if x[5] >= REACH]:
+        try:
+            n, q = fetch(t)
+            count[t] = {"now": [sessions[-1].isoformat(), n], "q": {d: v for d, v in q.items() if 0.5 < v / n < 2}}
+        except Exception:
+            continue
+    found = {t: x for t, x in back(worth, ranking, sessions, size).items() if x[2] or x[5] >= CLOSE_CALL}
+    say = lambda t, x: (f"{W['names'][t]} ({t}): best #{x[0]} on {x[1]}, " + (f"{x[2]} of {len(sessions)} closes from {x[3]} to {x[4]}" if x[2] else f"{x[5] * 100:.1f}% of rank {size}")
+                        + (f", share count then {SHARES.at(count[t], x[1], start) * 100 - 100:+.1f}%" if t in count and count[t]["q"] else ", count of today"))
+    out = [f"followed list against {len(held)} other companies, from {start} on: {sum(1 for x in found.values() if x[2])} were in the top {size} on a past day"]
+    return out + ["  " + say(t, x) for t, x in sorted(found.items(), key=lambda y: (-y[1][2], -y[1][5]))]
