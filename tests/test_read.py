@@ -49,12 +49,13 @@ def test_every_period_button_has_words():
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs Node to run the script of the page")
-def test_the_headline_fits_value_and_percentage():
+def test_the_headline_compares_the_top_10_with_the_top_50():
     text = open(PAGE, encoding="utf-8").read()
     part = text[text.index("/* The market read:"):text.index("// The same for the cards below.")] + text[text.index("function headline(x){"):text.index("// Facts that can speak for the read")]
-    cases = {(3.6, 13.2, 22.1, -1): "The Top 10 is worth more and makes up less of the Top 100", (-10.2, -5.5, -1.3, -1): "The Top 10 is losing value faster than the rest of the Top 100",
-             (-3.4, -3.5, -3.5, 0): "The Top 10 shrinks at the same pace as the Top 100", (-4, -6, -8, 1): "The Top 10 is losing less value than the rest of the Top 100", (9, 5, 2, 1): "The Top 10 is growing faster than the rest of the Top 100"}
-    ask = "console.log(JSON.stringify(" + json.dumps([dict(v10=a, v100=b, vrest=r, side=s) for a, b, r, s in cases]) + ".map(headline)));"
+    cases = {(3.6, 15.3, "y1"): "The Top 50 is growing faster than the Top 10", (-10.2, -5.5, "m3"): "The Top 10 is losing value faster than the Top 50",
+             (-3.4, -2.9, "m6"): "The Top 10 and the Top 50 are losing value at a similar pace", (4.0, -2.0, "m6"): "The Top 10 is growing while the Top 50 is losing value",
+             (0.3, 2.0, "d30"): "The Top 50 is growing while the Top 10 stands still", (-3.0, -0.2, "d30"): "The Top 10 is losing value while the Top 50 stands still"}
+    ask = "console.log(JSON.stringify(" + json.dumps([dict(v10=a, v50=b, k=k) for a, b, k in cases]) + ".map(headline)));"
     r = subprocess.run(["node", "-e", SETUP + part + ask], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     assert json.loads(r.stdout) == list(cases.values())

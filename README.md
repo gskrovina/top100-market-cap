@@ -59,7 +59,8 @@ The groups are always called Top 10, Top 50 and Top 100. Parts of them go by "ra
 
 How the page decides:
 
-- The percentage of the Top 100 sets the direction. It counts from 0.2 points over 30 days and from 0.5 points over longer periods (`EDGE`). A change in value or price counts from 1 point (`GAP`). `headline()` turns both into the sentence.
+- `headline()` compares the change in total market value of the Top 10 and the Top 50, such as "The Top 50 is growing faster than the Top 10". Less than 1% apart counts as a similar pace (0.5% over 30 days).
+- `deck()` adds what happened to the percentage of the Top 100. A group is "expanding" or "contracting" from 0.2 points over 30 days and from 0.5 points over longer periods (`EDGE`), and "holding steady" below that. The words belong to the percentage only, because a group can gain value and contract at the same time.
 - `checksOf()` holds the facts for and against the sentence, for example the result without the one company that moved the Top 10 the most. Each fact speaks for the Top 10, for the rest or for neither, and the page counts how many back the sentence. To add one, call `add()` with a name, a side and a text.
 - Every month falls into one of four kinds: the Top 100 grows or shrinks, and the Top 10 makes up more or less of it.
 
