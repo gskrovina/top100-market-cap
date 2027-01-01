@@ -16,9 +16,9 @@ DTEND;VALUE=DATE:20251107
 SUMMARY:Tesla: 424 million new shares
 DESCRIPTION:Restricted stock issued to Elon Musk under the 2025 CEO award. 
  It vests only if targets are met.\nSize and value: https://top100marketcap
- .com/#unlocks\nSource: https://www.sec.gov/Archives/edgar/data/0001318605/
- 000110465926053166/tm2611837d1_10ka.htm
-URL:https://top100marketcap.com/#unlocks
+ .com/unlocks/#on-2025-11-06\nSource: https://www.sec.gov/Archives/edgar/da
+ ta/0001318605/000110465926053166/tm2611837d1_10ka.htm
+URL:https://top100marketcap.com/unlocks/#on-2025-11-06
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -29,11 +29,11 @@ DTSTART;VALUE=DATE:20251112
 DTEND;VALUE=DATE:20251113
 SUMMARY:Seagate Technology: 4.3 million new shares
 DESCRIPTION:Shares and cash given for $500 million of exchangeable notes.\n
- Size and value: https://top100marketcap.com/#unlocks\nSource: https://www.
- businesswire.com/news/home/20251113661284/en/Seagate-Announces-Closing-of-
- Exchanges-with-Holders-of-%24500-Million-Principal-Amount-of-Exchangeable-
- Notes
-URL:https://top100marketcap.com/#unlocks
+ Size and value: https://top100marketcap.com/unlocks/#on-2025-11-12\nSource
+ : https://www.businesswire.com/news/home/20251113661284/en/Seagate-Announc
+ es-Closing-of-Exchanges-with-Holders-of-%24500-Million-Principal-Amount-of
+ -Exchangeable-Notes
+URL:https://top100marketcap.com/unlocks/#on-2025-11-12
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -45,9 +45,22 @@ DTEND;VALUE=DATE:20251121
 SUMMARY:CATL: 77.5 million shares unlock
 DESCRIPTION:About half of the H shares that were locked at the Hong Kong li
  sting.\nAn unlock is the most that can be sold from this day.\nSize and va
- lue: https://top100marketcap.com/#unlocks\nSource: https://www.itiger.com/
- news/1117802385
-URL:https://top100marketcap.com/#unlocks
+ lue: https://top100marketcap.com/unlocks/#on-2025-11-20\nSource: https://w
+ ww.itiger.com/news/1117802385
+URL:https://top100marketcap.com/unlocks/#on-2025-11-20
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:now-issue-8377f7327a@top100marketcap.com
+DTSTAMP:20261231T000000Z
+DTSTART;VALUE=DATE:20251215
+DTEND;VALUE=DATE:20251216
+SUMMARY:ServiceNow: 9.6 million new shares
+DESCRIPTION:Shares issued for the purchase of Moveworks.\nSize and value: h
+ ttps://top100marketcap.com/unlocks/#on-2025-12-15\nSource: https://www.sec
+ .gov/Archives/edgar/data/1373715/000137371526000096/now-20260930.htm
+URL:https://top100marketcap.com/unlocks/#on-2025-12-15
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -58,9 +71,10 @@ DTSTART;VALUE=DATE:20251226
 DTEND;VALUE=DATE:20251227
 SUMMARY:Intel: 215 million new shares
 DESCRIPTION:Nvidia bought new shares at $23.28 in a $5 billion private plac
- ement.\nSize and value: https://top100marketcap.com/#unlocks\nSource: http
- s://finance.yahoo.com/news/nvidia-finalizes-roughly-4-5-155937431.html
-URL:https://top100marketcap.com/#unlocks
+ ement.\nSize and value: https://top100marketcap.com/unlocks/#on-2025-12-26
+ \nSource: https://finance.yahoo.com/news/nvidia-finalizes-roughly-4-5-1559
+ 37431.html
+URL:https://top100marketcap.com/unlocks/#on-2025-12-26
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -71,9 +85,10 @@ DTSTART;VALUE=DATE:20260129
 DTEND;VALUE=DATE:20260130
 SUMMARY:Palo Alto Networks: 2 million new shares
 DESCRIPTION:Restricted stock issued in the Chronosphere purchase.\nSize and
-  value: https://top100marketcap.com/#unlocks\nSource: https://www.sec.gov/
- Archives/edgar/data/1327567/000132756726000005/panw-20260131.htm
-URL:https://top100marketcap.com/#unlocks
+  value: https://top100marketcap.com/unlocks/#on-2026-01-29\nSource: https:
+ //www.sec.gov/Archives/edgar/data/1327567/000132756726000005/panw-20260131
+ .htm
+URL:https://top100marketcap.com/unlocks/#on-2026-01-29
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -84,9 +99,10 @@ DTSTART;VALUE=DATE:20260202
 DTEND;VALUE=DATE:20260203
 SUMMARY:Marvell Technology: 24.5 million new shares
 DESCRIPTION:Shares issued to buy Celestial AI.\nSize and value: https://top
- 100marketcap.com/#unlocks\nSource: https://investor.marvell.com/sec-filing
- s/all-sec-filings/content/0001835632-26-000019/mrvl-20260502.htm
-URL:https://top100marketcap.com/#unlocks
+ 100marketcap.com/unlocks/#on-2026-02-02\nSource: https://investor.marvell.
+ com/sec-filings/all-sec-filings/content/0001835632-26-000019/mrvl-20260502
+ .htm
+URL:https://top100marketcap.com/unlocks/#on-2026-02-02
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -97,10 +113,10 @@ DTSTART;VALUE=DATE:20260211
 DTEND;VALUE=DATE:20260212
 SUMMARY:Palo Alto Networks: 112 million new shares
 DESCRIPTION:Shares issued to CyberArk holders as part of the purchase price
- .\nSize and value: https://top100marketcap.com/#unlocks\nSource: https://w
- ww.sec.gov/Archives/edgar/data/1327567/000132756726000015/panw-20260430.ht
- m
-URL:https://top100marketcap.com/#unlocks
+ .\nSize and value: https://top100marketcap.com/unlocks/#on-2026-02-11\nSou
+ rce: https://www.sec.gov/Archives/edgar/data/1327567/000132756726000015/pa
+ nw-20260430.htm
+URL:https://top100marketcap.com/unlocks/#on-2026-02-11
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -111,11 +127,11 @@ DTSTART;VALUE=DATE:20260219
 DTEND;VALUE=DATE:20260220
 SUMMARY:Seagate Technology: 5.95 million new shares
 DESCRIPTION:Shares and cash given for $600 million of exchangeable notes.\n
- Size and value: https://top100marketcap.com/#unlocks\nSource: https://www.
- businesswire.com/news/home/20260219166628/en/Seagate-Announces-Closing-of-
- Exchanges-with-Holders-of-$600-Million-Principal-Amount-of-Exchangeable-No
- tes
-URL:https://top100marketcap.com/#unlocks
+ Size and value: https://top100marketcap.com/unlocks/#on-2026-02-19\nSource
+ : https://www.businesswire.com/news/home/20260219166628/en/Seagate-Announc
+ es-Closing-of-Exchanges-with-Holders-of-$600-Million-Principal-Amount-of-E
+ xchangeable-Notes
+URL:https://top100marketcap.com/unlocks/#on-2026-02-19
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -126,9 +142,23 @@ DTSTART;VALUE=DATE:20260316
 DTEND;VALUE=DATE:20260317
 SUMMARY:China Shenhua Energy: 1.36 billion new shares
 DESCRIPTION:Shares issued to its parent\, China Energy\, for the assets it 
- bought from it.\nSize and value: https://top100marketcap.com/#unlocks\nSou
- rce: https://pdf.dfcfw.com/pdf/H2_AN202604081821072651_1.pdf
-URL:https://top100marketcap.com/#unlocks
+ bought from it.\nSize and value: https://top100marketcap.com/unlocks/#on-2
+ 026-03-16\nSource: https://pdf.dfcfw.com/pdf/H2_AN202604081821072651_1.pdf
+URL:https://top100marketcap.com/unlocks/#on-2026-03-16
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:crm-buyback-45f6e6275b@top100marketcap.com
+DTSTAMP:20261231T000000Z
+DTSTART;VALUE=DATE:20260316
+DTEND;VALUE=DATE:20260317
+SUMMARY:Salesforce: 103 million shares bought back
+DESCRIPTION:First shares of an accelerated repurchase for $25 billion.\nSiz
+ e and value: https://top100marketcap.com/unlocks/#on-2026-03-16\nSource: h
+ ttps://www.sec.gov/Archives/edgar/data/1108524/000119312526107403/d887663d
+ ex991.htm
+URL:https://top100marketcap.com/unlocks/#on-2026-03-16
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -140,9 +170,9 @@ DTEND;VALUE=DATE:20260401
 SUMMARY:Marvell Technology: 21.8 million new shares
 DESCRIPTION:Nvidia bought $2 billion of preferred stock that can turn into 
  these shares. The share count includes them.\nSize and value: https://top1
- 00marketcap.com/#unlocks\nSource: https://investor.marvell.com/sec-filings
- /all-sec-filings/content/0001193125-26-134462/d113606d8k.htm
-URL:https://top100marketcap.com/#unlocks
+ 00marketcap.com/unlocks/#on-2026-03-31\nSource: https://investor.marvell.c
+ om/sec-filings/all-sec-filings/content/0001193125-26-134462/d113606d8k.htm
+URL:https://top100marketcap.com/unlocks/#on-2026-03-31
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -153,9 +183,9 @@ DTSTART;VALUE=DATE:20260407
 DTEND;VALUE=DATE:20260408
 SUMMARY:China Shenhua Energy: 458 million new shares
 DESCRIPTION:New A shares sold to investors at 43.70 yuan.\nSize and value: 
- https://top100marketcap.com/#unlocks\nSource: https://pdf.dfcfw.com/pdf/H2
- _AN202604081821072651_1.pdf
-URL:https://top100marketcap.com/#unlocks
+ https://top100marketcap.com/unlocks/#on-2026-04-07\nSource: https://pdf.df
+ cfw.com/pdf/H2_AN202604081821072651_1.pdf
+URL:https://top100marketcap.com/unlocks/#on-2026-04-07
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -166,10 +196,10 @@ DTSTART;VALUE=DATE:20260428
 DTEND;VALUE=DATE:20260429
 SUMMARY:Toyota: 1.19 billion shares bought back
 DESCRIPTION:Toyota bought back its own shares in a tender offer.\nSize and 
- value: https://top100marketcap.com/#unlocks\nSource: https://www.stocktita
- n.net/sec-filings/TM/6-k-toyota-motor-corp-current-report-foreign-issuer-a
- 1809c2fcdad.html
-URL:https://top100marketcap.com/#unlocks
+ value: https://top100marketcap.com/unlocks/#on-2026-04-28\nSource: https:/
+ /www.stocktitan.net/sec-filings/TM/6-k-toyota-motor-corp-current-report-fo
+ reign-issuer-a1809c2fcdad.html
+URL:https://top100marketcap.com/unlocks/#on-2026-04-28
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -180,11 +210,11 @@ DTSTART;VALUE=DATE:20260429
 DTEND;VALUE=DATE:20260430
 SUMMARY:TotalEnergies: 95.4 million new shares
 DESCRIPTION:Shares issued to EPH for half of its flexible power plants.\nSi
- ze and value: https://top100marketcap.com/#unlocks\nSource: https://totale
- nergies.com/system/files/documents/totalenergies_pr-totalenergies-finalize
- s-acquisition-50-percent-portfolio-flexible-power-generation-assets-EPH_20
- 26_en.pdf
-URL:https://top100marketcap.com/#unlocks
+ ze and value: https://top100marketcap.com/unlocks/#on-2026-04-29\nSource: 
+ https://totalenergies.com/system/files/documents/totalenergies_pr-totalene
+ rgies-finalizes-acquisition-50-percent-portfolio-flexible-power-generation
+ -assets-EPH_2026_en.pdf
+URL:https://top100marketcap.com/unlocks/#on-2026-04-29
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -195,9 +225,9 @@ DTSTART;VALUE=DATE:20260430
 DTEND;VALUE=DATE:20260501
 SUMMARY:CATL: 62.4 million new shares
 DESCRIPTION:New H shares sold to investors at HK$628.20.\nSize and value: h
- ttps://top100marketcap.com/#unlocks\nSource: https://www1.hkexnews.hk/list
- edco/listconews/sehk/2026/0430/2026043003336.pdf
-URL:https://top100marketcap.com/#unlocks
+ ttps://top100marketcap.com/unlocks/#on-2026-04-30\nSource: https://www1.hk
+ exnews.hk/listedco/listconews/sehk/2026/0430/2026043003336.pdf
+URL:https://top100marketcap.com/unlocks/#on-2026-04-30
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -208,9 +238,10 @@ DTSTART;VALUE=DATE:20260604
 DTEND;VALUE=DATE:20260605
 SUMMARY:Alphabet (Google): 28 million new shares
 DESCRIPTION:Class A and Class C shares sold privately to Berkshire Hathaway
- .\nSize and value: https://top100marketcap.com/#unlocks\nSource: https://s
- 206.q4cdn.com/479360582/files/doc_financials/2026/q3/GOOG-10-Q-Q3-2026.pdf
-URL:https://top100marketcap.com/#unlocks
+ .\nSize and value: https://top100marketcap.com/unlocks/#on-2026-06-04\nSou
+ rce: https://s206.q4cdn.com/479360582/files/doc_financials/2026/q3/GOOG-10
+ -Q-Q3-2026.pdf
+URL:https://top100marketcap.com/unlocks/#on-2026-06-04
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -221,10 +252,10 @@ DTSTART;VALUE=DATE:20260604
 DTEND;VALUE=DATE:20260605
 SUMMARY:Alphabet (Google): 58 million new shares
 DESCRIPTION:Public offering of 29 million Class A and 29 million Class C sh
- ares.\nSize and value: https://top100marketcap.com/#unlocks\nSource: https
- ://s206.q4cdn.com/479360582/files/doc_financials/2026/q3/GOOG-10-Q-Q3-2026
- .pdf
-URL:https://top100marketcap.com/#unlocks
+ ares.\nSize and value: https://top100marketcap.com/unlocks/#on-2026-06-04\
+ nSource: https://s206.q4cdn.com/479360582/files/doc_financials/2026/q3/GOO
+ G-10-Q-Q3-2026.pdf
+URL:https://top100marketcap.com/unlocks/#on-2026-06-04
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -235,12 +266,12 @@ DTSTART;VALUE=DATE:20260615
 DTEND;VALUE=DATE:20260616
 SUMMARY:SpaceX: 639 million new shares
 DESCRIPTION:IPO at $135\, with the underwriters' full option. All shares we
- re new.\nSize and value: https://top100marketcap.com/#unlocks\nSource: htt
- ps://ir.spacex.com/updates/releases-details/2026/Space-Exploration-Technol
- ogies-Corp--Announces-Closing-of-Initial-Public-Offering-Including-Full-Ex
- ercise-of-Underwriters-Option-to-Purchase-Additional-Shares-2026-RgoR-Y1Vw
- h/default.aspx
-URL:https://top100marketcap.com/#unlocks
+ re new.\nSize and value: https://top100marketcap.com/unlocks/#on-2026-06-1
+ 5\nSource: https://ir.spacex.com/updates/releases-details/2026/Space-Explo
+ ration-Technologies-Corp--Announces-Closing-of-Initial-Public-Offering-Inc
+ luding-Full-Exercise-of-Underwriters-Option-to-Purchase-Additional-Shares-
+ 2026-RgoR-Y1Vwh/default.aspx
+URL:https://top100marketcap.com/unlocks/#on-2026-06-15
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -252,9 +283,9 @@ DTEND;VALUE=DATE:20260617
 SUMMARY:Tesla: 286 million new shares
 DESCRIPTION:Musk exercised the 2018 option award. This is the net number af
  ter shares withheld for the price.\nSize and value: https://top100marketca
- p.com/#unlocks\nSource: https://electrek.co/2026/06/17/musk-exercises-2018
- -tesla-pay-package-116-billion/
-URL:https://top100marketcap.com/#unlocks
+ p.com/unlocks/#on-2026-06-16\nSource: https://electrek.co/2026/06/17/musk-
+ exercises-2018-tesla-pay-package-116-billion/
+URL:https://top100marketcap.com/unlocks/#on-2026-06-16
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -266,9 +297,10 @@ DTEND;VALUE=DATE:20260702
 SUMMARY:BlackRock: 7.61 million shares unlock
 DESCRIPTION:The former owners of HPS can swap their units for BlackRock sha
  res since this day.\nAn unlock is the most that can be sold from this day.
- \nSize and value: https://top100marketcap.com/#unlocks\nSource: https://ww
- w.sec.gov/Archives/edgar/data/0002012383/000119312526290830/d108689d8k.htm
-URL:https://top100marketcap.com/#unlocks
+ \nSize and value: https://top100marketcap.com/unlocks/#on-2026-07-01\nSour
+ ce: https://www.sec.gov/Archives/edgar/data/0002012383/000119312526290830/
+ d108689d8k.htm
+URL:https://top100marketcap.com/unlocks/#on-2026-07-01
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -279,9 +311,9 @@ DTSTART;VALUE=DATE:20260727
 DTEND;VALUE=DATE:20260728
 SUMMARY:CXMT: 6.69 billion new shares
 DESCRIPTION:IPO. All shares were new.\nSize and value: https://top100market
- cap.com/#unlocks\nSource: https://stockmc.xueqiu.com/202607/688825_2026072
- 4_74OE.pdf
-URL:https://top100marketcap.com/#unlocks
+ cap.com/unlocks/#on-2026-07-27\nSource: https://stockmc.xueqiu.com/202607/
+ 688825_20260724_74OE.pdf
+URL:https://top100marketcap.com/unlocks/#on-2026-07-27
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -292,9 +324,9 @@ DTSTART;VALUE=DATE:20260729
 DTEND;VALUE=DATE:20260730
 SUMMARY:SK Hynix: 17.8 million new shares
 DESCRIPTION:New common shares issued for the Nasdaq listing.\nSize and valu
- e: https://top100marketcap.com/#unlocks\nSource: https://www.sec.gov/Archi
- ves/edgar/data/2120882/000119312526461909/d166755d6k.htm
-URL:https://top100marketcap.com/#unlocks
+ e: https://top100marketcap.com/unlocks/#on-2026-07-29\nSource: https://www
+ .sec.gov/Archives/edgar/data/2120882/000119312526461909/d166755d6k.htm
+URL:https://top100marketcap.com/unlocks/#on-2026-07-29
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -305,9 +337,23 @@ DTSTART;VALUE=DATE:20260729
 DTEND;VALUE=DATE:20260730
 SUMMARY:Qualcomm: 17.8 million new shares
 DESCRIPTION:Shares issued to the former owners of Modular.\nSize and value:
-  https://top100marketcap.com/#unlocks\nSource: https://www.sec.gov/Archive
- s/edgar/data/0000804328/000110465926089225/tm2621612-1_424b7.htm
-URL:https://top100marketcap.com/#unlocks
+  https://top100marketcap.com/unlocks/#on-2026-07-29\nSource: https://www.s
+ ec.gov/Archives/edgar/data/0000804328/000110465926089225/tm2621612-1_424b7
+ .htm
+URL:https://top100marketcap.com/unlocks/#on-2026-07-29
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:300308-sz-issue-3e0e2380b1@top100marketcap.com
+DTSTAMP:20261231T000000Z
+DTSTART;VALUE=DATE:20260730
+DTEND;VALUE=DATE:20260731
+SUMMARY:Zhongji Innolight: 54.5 million new shares
+DESCRIPTION:New shares sold at the listing in Hong Kong.\nSize and value: h
+ ttps://top100marketcap.com/unlocks/#on-2026-07-30\nSource: https://www.hke
+ xnews.hk/listedco/listconews/sehk/2026/0821/2026082101227.pdf
+URL:https://top100marketcap.com/unlocks/#on-2026-07-30
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -319,8 +365,9 @@ DTEND;VALUE=DATE:20260807
 SUMMARY:SpaceX: 912 million shares unlock
 DESCRIPTION:First early release\, after Q2 results.\nAn unlock is the most 
  that can be sold from this day.\nSize and value: https://top100marketcap.c
- om/#unlocks\nSource: https://orbiteconomics.com/spacex-lockup-schedule/
-URL:https://top100marketcap.com/#unlocks
+ om/unlocks/#on-2026-08-06\nSource: https://orbiteconomics.com/spacex-locku
+ p-schedule/
+URL:https://top100marketcap.com/unlocks/#on-2026-08-06
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -331,10 +378,10 @@ DTSTART;VALUE=DATE:20260812
 DTEND;VALUE=DATE:20260813
 SUMMARY:Intel: 242 million new shares
 DESCRIPTION:Public stock offering at $95\, with the underwriters' full opti
- on.\nSize and value: https://top100marketcap.com/#unlocks\nSource: https:/
- /www.sec.gov/Archives/edgar/data/0000050863/000119312526346806/d117670d8k.
- htm
-URL:https://top100marketcap.com/#unlocks
+ on.\nSize and value: https://top100marketcap.com/unlocks/#on-2026-08-12\nS
+ ource: https://www.sec.gov/Archives/edgar/data/0000050863/0001193125263468
+ 06/d117670d8k.htm
+URL:https://top100marketcap.com/unlocks/#on-2026-08-12
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -345,9 +392,10 @@ DTSTART;VALUE=DATE:20260814
 DTEND;VALUE=DATE:20260815
 SUMMARY:SpaceX: 389 million new shares
 DESCRIPTION:Shares issued to buy Cursor.\nSize and value: https://top100mar
- ketcap.com/#unlocks\nSource: https://www.tipranks.com/news/company-announc
- ements/spacex-finalizes-cursor-acquisition-via-stock-issuance
-URL:https://top100marketcap.com/#unlocks
+ ketcap.com/unlocks/#on-2026-08-14\nSource: https://www.tipranks.com/news/c
+ ompany-announcements/spacex-finalizes-cursor-acquisition-via-stock-issuanc
+ e
+URL:https://top100marketcap.com/unlocks/#on-2026-08-14
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -358,11 +406,11 @@ DTSTART;VALUE=DATE:20260820
 DTEND;VALUE=DATE:20260821
 SUMMARY:Santander: 330 million new shares
 DESCRIPTION:Shares issued to Webster Financial holders as part of the purch
- ase price.\nSize and value: https://top100marketcap.com/#unlocks\nSource: 
- https://www.santander.com/content/dam/santander-com/en/documentos/otra-inf
- ormacion-relevante/2026/08/hr-2026-08-20-conclusion-of-the-webster-acquisi
- tion-and-execution-of-the-related-capital-increase-en.pdf
-URL:https://top100marketcap.com/#unlocks
+ ase price.\nSize and value: https://top100marketcap.com/unlocks/#on-2026-0
+ 8-20\nSource: https://www.santander.com/content/dam/santander-com/en/docum
+ entos/otra-informacion-relevante/2026/08/hr-2026-08-20-conclusion-of-the-w
+ ebster-acquisition-and-execution-of-the-related-capital-increase-en.pdf
+URL:https://top100marketcap.com/unlocks/#on-2026-08-20
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -373,9 +421,9 @@ DTSTART;VALUE=DATE:20260820
 DTEND;VALUE=DATE:20260821
 SUMMARY:SpaceX: 319 million shares unlock
 DESCRIPTION:Timed release\, day 70.\nAn unlock is the most that can be sold
-  from this day.\nSize and value: https://top100marketcap.com/#unlocks\nSou
- rce: https://orbiteconomics.com/spacex-lockup-schedule/
-URL:https://top100marketcap.com/#unlocks
+  from this day.\nSize and value: https://top100marketcap.com/unlocks/#on-2
+ 026-08-20\nSource: https://orbiteconomics.com/spacex-lockup-schedule/
+URL:https://top100marketcap.com/unlocks/#on-2026-08-20
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -386,9 +434,9 @@ DTSTART;VALUE=DATE:20260826
 DTEND;VALUE=DATE:20260827
 SUMMARY:CXMT: 1 billion new shares
 DESCRIPTION:Underwriters' extra shares\, used in full.\nSize and value: htt
- ps://top100marketcap.com/#unlocks\nSource: https://stock.10jqka.com.cn/202
- 60827/c679322188.shtml
-URL:https://top100marketcap.com/#unlocks
+ ps://top100marketcap.com/unlocks/#on-2026-08-26\nSource: https://stock.10j
+ qka.com.cn/20260827/c679322188.shtml
+URL:https://top100marketcap.com/unlocks/#on-2026-08-26
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -399,9 +447,22 @@ DTSTART;VALUE=DATE:20260826
 DTEND;VALUE=DATE:20260827
 SUMMARY:Alibaba: 710 million new shares
 DESCRIPTION:New shares placed in Hong Kong at HK$112.70 to pay for AI spend
- ing.\nSize and value: https://top100marketcap.com/#unlocks\nSource: https:
- //www.alibabagroup.com/zh-HK/document-2028384807859257344
-URL:https://top100marketcap.com/#unlocks
+ ing.\nSize and value: https://top100marketcap.com/unlocks/#on-2026-08-26\n
+ Source: https://www.alibabagroup.com/zh-HK/document-2028384807859257344
+URL:https://top100marketcap.com/unlocks/#on-2026-08-26
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:wdc-issue-fec44a23eb@top100marketcap.com
+DTSTAMP:20261231T000000Z
+DTSTART;VALUE=DATE:20260902
+DTEND;VALUE=DATE:20260903
+SUMMARY:Western Digital: 4.7 million new shares
+DESCRIPTION:Shares issued in exchange for convertible notes.\nSize and valu
+ e: https://top100marketcap.com/unlocks/#on-2026-09-02\nSource: https://www
+ .sec.gov/Archives/edgar/data/106040/000119312526365796/d376254d8k.htm
+URL:https://top100marketcap.com/unlocks/#on-2026-09-02
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -412,10 +473,10 @@ DTSTART;VALUE=DATE:20260903
 DTEND;VALUE=DATE:20260904
 SUMMARY:Shell: 228 million new shares
 DESCRIPTION:Shares issued to ARC Resources holders as part of the purchase 
- price.\nSize and value: https://top100marketcap.com/#unlocks\nSource: http
- s://www.investegate.co.uk/announcement/gnw/shell--shel/admission-to-tradin
- g/9749933
-URL:https://top100marketcap.com/#unlocks
+ price.\nSize and value: https://top100marketcap.com/unlocks/#on-2026-09-03
+ \nSource: https://www.investegate.co.uk/announcement/gnw/shell--shel/admis
+ sion-to-trading/9749933
+URL:https://top100marketcap.com/unlocks/#on-2026-09-03
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -426,10 +487,10 @@ DTSTART;VALUE=DATE:20260908
 DTEND;VALUE=DATE:20260909
 SUMMARY:Seagate Technology: 1.65 million new shares
 DESCRIPTION:Shares and cash given for the last $150.7 million of exchangeab
- le notes.\nSize and value: https://top100marketcap.com/#unlocks\nSource: h
- ttps://investors.seagate.com/news/news-details/2026/Seagate-Completes-Rede
- mption-of-Exchangeable-Notes/default.aspx
-URL:https://top100marketcap.com/#unlocks
+ le notes.\nSize and value: https://top100marketcap.com/unlocks/#on-2026-09
+ -08\nSource: https://investors.seagate.com/news/news-details/2026/Seagate-
+ Completes-Redemption-of-Exchangeable-Notes/default.aspx
+URL:https://top100marketcap.com/unlocks/#on-2026-09-08
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -440,9 +501,9 @@ DTSTART;VALUE=DATE:20260909
 DTEND;VALUE=DATE:20260910
 SUMMARY:SpaceX: 319 million shares unlock
 DESCRIPTION:Timed release\, day 90.\nAn unlock is the most that can be sold
-  from this day.\nSize and value: https://top100marketcap.com/#unlocks\nSou
- rce: https://orbiteconomics.com/spacex-lockup-schedule/
-URL:https://top100marketcap.com/#unlocks
+  from this day.\nSize and value: https://top100marketcap.com/unlocks/#on-2
+ 026-09-09\nSource: https://orbiteconomics.com/spacex-lockup-schedule/
+URL:https://top100marketcap.com/unlocks/#on-2026-09-09
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -454,8 +515,9 @@ DTEND;VALUE=DATE:20260911
 SUMMARY:SpaceX: 59.1 million shares unlock
 DESCRIPTION:Affiliates' part of the earlier releases.\nAn unlock is the mos
  t that can be sold from this day.\nSize and value: https://top100marketcap
- .com/#unlocks\nSource: https://orbiteconomics.com/spacex-lockup-schedule/
-URL:https://top100marketcap.com/#unlocks
+ .com/unlocks/#on-2026-09-10\nSource: https://orbiteconomics.com/spacex-loc
+ kup-schedule/
+URL:https://top100marketcap.com/unlocks/#on-2026-09-10
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -466,9 +528,9 @@ DTSTART;VALUE=DATE:20260924
 DTEND;VALUE=DATE:20260925
 SUMMARY:SpaceX: 328 million shares unlock
 DESCRIPTION:Timed release\, day 105.\nAn unlock is the most that can be sol
- d from this day.\nSize and value: https://top100marketcap.com/#unlocks\nSo
- urce: https://orbiteconomics.com/spacex-lockup-schedule/
-URL:https://top100marketcap.com/#unlocks
+ d from this day.\nSize and value: https://top100marketcap.com/unlocks/#on-
+ 2026-09-24\nSource: https://orbiteconomics.com/spacex-lockup-schedule/
+URL:https://top100marketcap.com/unlocks/#on-2026-09-24
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -480,9 +542,9 @@ DTEND;VALUE=DATE:20261009
 SUMMARY:China Shenhua Energy: 458 million shares unlock
 DESCRIPTION:The A shares sold in April leave their six-month lockup.\nAn un
  lock is the most that can be sold from this day.\nSize and value: https://
- top100marketcap.com/#unlocks\nSource: https://pdf.dfcfw.com/pdf/H2_AN20260
- 9231829808381_1.pdf
-URL:https://top100marketcap.com/#unlocks
+ top100marketcap.com/unlocks/#on-2026-10-08\nSource: https://pdf.dfcfw.com/
+ pdf/H2_AN202609231829808381_1.pdf
+URL:https://top100marketcap.com/unlocks/#on-2026-10-08
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -493,9 +555,9 @@ DTSTART;VALUE=DATE:20261009
 DTEND;VALUE=DATE:20261010
 SUMMARY:SpaceX: 328 million shares unlock
 DESCRIPTION:Timed release\, day 120.\nAn unlock is the most that can be sol
- d from this day.\nSize and value: https://top100marketcap.com/#unlocks\nSo
- urce: https://orbiteconomics.com/spacex-lockup-schedule/
-URL:https://top100marketcap.com/#unlocks
+ d from this day.\nSize and value: https://top100marketcap.com/unlocks/#on-
+ 2026-10-09\nSource: https://orbiteconomics.com/spacex-lockup-schedule/
+URL:https://top100marketcap.com/unlocks/#on-2026-10-09
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -507,9 +569,9 @@ DTEND;VALUE=DATE:20261023
 SUMMARY:SpaceX: 1.3 billion shares unlock
 DESCRIPTION:Release after Q3 results. The number is rounded.\nAn unlock is 
  the most that can be sold from this day.\nSize and value: https://top100ma
- rketcap.com/#unlocks\nSource: https://leverageshares.com/us/insights/space
- x-q3-2026-earnings/
-URL:https://top100marketcap.com/#unlocks
+ rketcap.com/unlocks/#on-2026-10-22\nSource: https://leverageshares.com/us/
+ insights/spacex-q3-2026-earnings/
+URL:https://top100marketcap.com/unlocks/#on-2026-10-22
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -520,10 +582,10 @@ DTSTART;VALUE=DATE:20261022
 DTEND;VALUE=DATE:20261023
 SUMMARY:Schneider Electric: 25 million new shares
 DESCRIPTION:New shares sold at €240 to help pay for PTC.\nSize and value:
-  https://top100marketcap.com/#unlocks\nSource: https://www.ideal-investiss
- eur.fr/en/stock-news/schneider-electric-raises-approximately-6-billion-eur
- os-in-equity-to-finance-ptc-acquisition/27469.html
-URL:https://top100marketcap.com/#unlocks
+  https://top100marketcap.com/unlocks/#on-2026-10-22\nSource: https://www.i
+ deal-investisseur.fr/en/stock-news/schneider-electric-raises-approximately
+ -6-billion-euros-in-equity-to-finance-ptc-acquisition/27469.html
+URL:https://top100marketcap.com/unlocks/#on-2026-10-22
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -534,9 +596,10 @@ DTSTART;VALUE=DATE:20261026
 DTEND;VALUE=DATE:20261027
 SUMMARY:SpaceX: 328 million shares unlock
 DESCRIPTION:Timed release\, day 135.\nAn unlock is the most that can be sol
- d from this day.\nSize and value: https://top100marketcap.com/#unlocks\nSo
- urce: https://www.highwire.news/insights/spacex-lockup-schedule
-URL:https://top100marketcap.com/#unlocks
+ d from this day.\nSize and value: https://top100marketcap.com/unlocks/#on-
+ 2026-10-26\nSource: https://www.highwire.news/insights/spacex-lockup-sched
+ ule
+URL:https://top100marketcap.com/unlocks/#on-2026-10-26
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -547,10 +610,10 @@ DTSTART;VALUE=DATE:20261104
 DTEND;VALUE=DATE:20261105
 SUMMARY:Oracle: 86.2 million new shares
 DESCRIPTION:Public stock offering at $116\, about $10 billion.\nSize and va
- lue: https://top100marketcap.com/#unlocks\nSource: https://investor.oracle
- .com/investor-news/news-details/2026/Oracle-Announces-Pricing-of-20-Billio
- n-of-Common-Stock-and-Senior-Notes/default.aspx
-URL:https://top100marketcap.com/#unlocks
+ lue: https://top100marketcap.com/unlocks/#on-2026-11-04\nSource: https://i
+ nvestor.oracle.com/investor-news/news-details/2026/Oracle-Announces-Pricin
+ g-of-20-Billion-of-Common-Stock-and-Senior-Notes/default.aspx
+URL:https://top100marketcap.com/unlocks/#on-2026-11-04
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -561,9 +624,9 @@ DTSTART;VALUE=DATE:20261113
 DTEND;VALUE=DATE:20261114
 SUMMARY:AMD: 15 million new shares
 DESCRIPTION:Shares issued to the former owners of World Labs.\nSize and val
- ue: https://top100marketcap.com/#unlocks\nSource: https://www.techi.com/am
- d-taalas-world-labs-acquisitions-shares-issued/
-URL:https://top100marketcap.com/#unlocks
+ ue: https://top100marketcap.com/unlocks/#on-2026-11-13\nSource: https://ww
+ w.techi.com/amd-taalas-world-labs-acquisitions-shares-issued/
+URL:https://top100marketcap.com/unlocks/#on-2026-11-13
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -574,10 +637,10 @@ DTSTART;VALUE=DATE:20261119
 DTEND;VALUE=DATE:20261120
 SUMMARY:Anthropic: 293 million new shares
 DESCRIPTION:Convertible notes turned into shares just before the IPO.\nSize
-  and value: https://top100marketcap.com/#unlocks\nSource: https://www.stoc
- ktitan.net/sec-filings/ANT/424b4-anthropic-pbc-prospectus-filed-pursuant-t
- o-rule-424-b-4-8dd06c76cdac.html
-URL:https://top100marketcap.com/#unlocks
+  and value: https://top100marketcap.com/unlocks/#on-2026-11-19\nSource: ht
+ tps://www.stocktitan.net/sec-filings/ANT/424b4-anthropic-pbc-prospectus-fi
+ led-pursuant-to-rule-424-b-4-8dd06c76cdac.html
+URL:https://top100marketcap.com/unlocks/#on-2026-11-19
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -588,9 +651,10 @@ DTSTART;VALUE=DATE:20261119
 DTEND;VALUE=DATE:20261120
 SUMMARY:Anthropic: 956 million new shares
 DESCRIPTION:New shares sold in the IPO at $83. Founders sold another 23.6 m
- illion existing shares.\nSize and value: https://top100marketcap.com/#unlo
- cks\nSource: https://www.anthropic.com/news/ipo-close?format=full
-URL:https://top100marketcap.com/#unlocks
+ illion existing shares.\nSize and value: https://top100marketcap.com/unloc
+ ks/#on-2026-11-19\nSource: https://www.anthropic.com/news/ipo-close?format
+ =full
+URL:https://top100marketcap.com/unlocks/#on-2026-11-19
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -602,8 +666,9 @@ DTEND;VALUE=DATE:20261120
 SUMMARY:Anthropic: 313 million new shares
 DESCRIPTION:Private sale of $26 billion to AMD\, Broadcom\, Google\, Micron
  \, Microsoft\, Nvidia and TSMC.\nSize and value: https://top100marketcap.c
- om/#unlocks\nSource: https://www.anthropic.com/news/ipo-close?format=full
-URL:https://top100marketcap.com/#unlocks
+ om/unlocks/#on-2026-11-19\nSource: https://www.anthropic.com/news/ipo-clos
+ e?format=full
+URL:https://top100marketcap.com/unlocks/#on-2026-11-19
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -615,10 +680,10 @@ DTEND;VALUE=DATE:20261120
 SUMMARY:Anthropic: 315 million shares unlock
 DESCRIPTION:Staff and insiders other than founders could sell up to 10% of 
  their locked shares.\nAn unlock is the most that can be sold from this day
- .\nSize and value: https://top100marketcap.com/#unlocks\nSource: https://s
- ec-api.io/insights/anthropic-ant-ipo-83-00-a-share-81-3bn-offering-and-fir
- st-trading-days-sec-filing-analysis
-URL:https://top100marketcap.com/#unlocks
+ .\nSize and value: https://top100marketcap.com/unlocks/#on-2026-11-19\nSou
+ rce: https://sec-api.io/insights/anthropic-ant-ipo-83-00-a-share-81-3bn-of
+ fering-and-first-trading-days-sec-filing-analysis
+URL:https://top100marketcap.com/unlocks/#on-2026-11-19
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -629,9 +694,9 @@ DTSTART;VALUE=DATE:20261120
 DTEND;VALUE=DATE:20261121
 SUMMARY:Anthropic: 147 million new shares
 DESCRIPTION:Underwriters' extra shares\, used in full.\nSize and value: htt
- ps://top100marketcap.com/#unlocks\nSource: https://www.anthropic.com/news/
- ipo-close?format=full
-URL:https://top100marketcap.com/#unlocks
+ ps://top100marketcap.com/unlocks/#on-2026-11-20\nSource: https://www.anthr
+ opic.com/news/ipo-close?format=full
+URL:https://top100marketcap.com/unlocks/#on-2026-11-20
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -642,9 +707,9 @@ DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:China Shenhua Energy: 177 million new shares
 DESCRIPTION:New H shares sold to investors at HK$38.10.\nSize and value: ht
- tps://top100marketcap.com/#unlocks\nSource: https://www.caiwennews.com/art
- icle/1728526.shtml
-URL:https://top100marketcap.com/#unlocks
+ tps://top100marketcap.com/unlocks/#on-2026-12-01\nSource: https://www.caiw
+ ennews.com/article/1728526.shtml
+URL:https://top100marketcap.com/unlocks/#on-2026-12-01
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -655,9 +720,10 @@ DTSTART;VALUE=DATE:20261208
 DTEND;VALUE=DATE:20261209
 SUMMARY:SpaceX: 798 million shares unlock
 DESCRIPTION:End of the 180-day lockup.\nAn unlock is the most that can be s
- old from this day.\nSize and value: https://top100marketcap.com/#unlocks\n
- Source: https://leverageshares.com/us/insights/spacex-lock-up/
-URL:https://top100marketcap.com/#unlocks
+ old from this day.\nSize and value: https://top100marketcap.com/unlocks/#o
+ n-2026-12-08\nSource: https://leverageshares.com/us/insights/spacex-lock-u
+ p/
+URL:https://top100marketcap.com/unlocks/#on-2026-12-08
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -669,9 +735,9 @@ DTEND;VALUE=DATE:20261216
 SUMMARY:Anthropic: 303 million shares unlock
 DESCRIPTION:First release for other early holders.\nAn unlock is the most t
  hat can be sold from this day.\nSize and value: https://top100marketcap.co
- m/#unlocks\nSource: https://www.sec.gov/Archives/edgar/data/2130357/000162
- 828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ m/unlocks/#on-2026-12-15\nSource: https://www.sec.gov/Archives/edgar/data/
+ 2130357/000162828026074944/anthropicpbc-424b4.htm
+URL:https://top100marketcap.com/unlocks/#on-2026-12-15
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -683,9 +749,9 @@ DTEND;VALUE=DATE:20270106
 SUMMARY:Anthropic: 303 million shares unlock
 DESCRIPTION:Second release for other early holders.\nAn unlock is the most 
  that can be sold from this day.\nSize and value: https://top100marketcap.c
- om/#unlocks\nSource: https://www.sec.gov/Archives/edgar/data/2130357/00016
- 2828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ om/unlocks/#on-2027-01-05\nSource: https://www.sec.gov/Archives/edgar/data
+ /2130357/000162828026074944/anthropicpbc-424b4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-01-05
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -697,9 +763,9 @@ DTEND;VALUE=DATE:20270120
 SUMMARY:Anthropic: 353 million shares unlock
 DESCRIPTION:Third release for other early holders.\nAn unlock is the most t
  hat can be sold from this day.\nSize and value: https://top100marketcap.co
- m/#unlocks\nSource: https://www.sec.gov/Archives/edgar/data/2130357/000162
- 828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ m/unlocks/#on-2027-01-19\nSource: https://www.sec.gov/Archives/edgar/data/
+ 2130357/000162828026074944/anthropicpbc-424b4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-01-19
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -711,9 +777,9 @@ DTEND;VALUE=DATE:20270128
 SUMMARY:CXMT: 1.52 billion shares unlock
 DESCRIPTION:IPO shares held by institutions\, six months after listing.\nAn
   unlock is the most that can be sold from this day.\nSize and value: https
- ://top100marketcap.com/#unlocks\nSource: https://finance.sina.com.cn/roll/
- 2026-07-20/doc-iniikpet3250241.shtml
-URL:https://top100marketcap.com/#unlocks
+ ://top100marketcap.com/unlocks/#on-2027-01-27\nSource: https://finance.sin
+ a.com.cn/roll/2026-07-20/doc-iniikpet3250241.shtml
+URL:https://top100marketcap.com/unlocks/#on-2027-01-27
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -725,9 +791,9 @@ DTEND;VALUE=DATE:20270203
 SUMMARY:Anthropic: 353 million shares unlock
 DESCRIPTION:Fourth release for other early holders.\nAn unlock is the most 
  that can be sold from this day.\nSize and value: https://top100marketcap.c
- om/#unlocks\nSource: https://www.sec.gov/Archives/edgar/data/2130357/00016
- 2828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ om/unlocks/#on-2027-02-02\nSource: https://www.sec.gov/Archives/edgar/data
+ /2130357/000162828026074944/anthropicpbc-424b4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-02-02
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -739,9 +805,10 @@ DTEND;VALUE=DATE:20270216
 SUMMARY:SpaceX: 352 million shares unlock (after Q4 2026 results)
 DESCRIPTION:Longer lockup\, first release\, two trading days after Q4 resul
  ts.\nThis day is an estimate and can move.\nAn unlock is the most that can
-  be sold from this day.\nSize and value: https://top100marketcap.com/#unlo
- cks\nSource: https://orbiteconomics.com/spacex-lockup-schedule/
-URL:https://top100marketcap.com/#unlocks
+  be sold from this day.\nSize and value: https://top100marketcap.com/unloc
+ ks/#on-2027-02-15\nSource: https://orbiteconomics.com/spacex-lockup-schedu
+ le/
+URL:https://top100marketcap.com/unlocks/#on-2027-02-15
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -753,9 +820,10 @@ DTEND;VALUE=DATE:20270219
 SUMMARY:Anthropic: 1.7 billion shares unlock (about Feb 18\, 2027)
 DESCRIPTION:Release after full-year 2026 results.\nThis day is an estimate 
  and can move.\nAn unlock is the most that can be sold from this day.\nSize
-  and value: https://top100marketcap.com/#unlocks\nSource: https://www.sec.
- gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+  and value: https://top100marketcap.com/unlocks/#on-2027-02-18\nSource: ht
+ tps://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropic
+ pbc-424b4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-02-18
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -767,9 +835,10 @@ DTEND;VALUE=DATE:20270302
 SUMMARY:Anthropic: 480 million shares unlock (about Mar 1\, 2027)
 DESCRIPTION:Step 1 of 5 after full-year results.\nThis day is an estimate a
  nd can move.\nAn unlock is the most that can be sold from this day.\nSize 
- and value: https://top100marketcap.com/#unlocks\nSource: https://www.sec.g
- ov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ and value: https://top100marketcap.com/unlocks/#on-2027-03-01\nSource: htt
+ ps://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicp
+ bc-424b4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-03-01
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -781,9 +850,10 @@ DTEND;VALUE=DATE:20270316
 SUMMARY:Anthropic: 480 million shares unlock (about Mar 15\, 2027)
 DESCRIPTION:Step 2 of 5 after full-year results.\nThis day is an estimate a
  nd can move.\nAn unlock is the most that can be sold from this day.\nSize 
- and value: https://top100marketcap.com/#unlocks\nSource: https://www.sec.g
- ov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ and value: https://top100marketcap.com/unlocks/#on-2027-03-15\nSource: htt
+ ps://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicp
+ bc-424b4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-03-15
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -794,9 +864,10 @@ DTSTART;VALUE=DATE:20270318
 DTEND;VALUE=DATE:20270319
 SUMMARY:SpaceX: 176 million shares unlock
 DESCRIPTION:Longer lockup\, day 280.\nAn unlock is the most that can be sol
- d from this day.\nSize and value: https://top100marketcap.com/#unlocks\nSo
- urce: https://www.highwire.news/insights/spacex-lockup-schedule
-URL:https://top100marketcap.com/#unlocks
+ d from this day.\nSize and value: https://top100marketcap.com/unlocks/#on-
+ 2027-03-18\nSource: https://www.highwire.news/insights/spacex-lockup-sched
+ ule
+URL:https://top100marketcap.com/unlocks/#on-2027-03-18
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -808,9 +879,10 @@ DTEND;VALUE=DATE:20270330
 SUMMARY:Anthropic: 480 million shares unlock (about Mar 29\, 2027)
 DESCRIPTION:Step 3 of 5 after full-year results.\nThis day is an estimate a
  nd can move.\nAn unlock is the most that can be sold from this day.\nSize 
- and value: https://top100marketcap.com/#unlocks\nSource: https://www.sec.g
- ov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ and value: https://top100marketcap.com/unlocks/#on-2027-03-29\nSource: htt
+ ps://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicp
+ bc-424b4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-03-29
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -822,9 +894,10 @@ DTEND;VALUE=DATE:20270413
 SUMMARY:Anthropic: 480 million shares unlock (about Apr 12\, 2027)
 DESCRIPTION:Step 4 of 5 after full-year results.\nThis day is an estimate a
  nd can move.\nAn unlock is the most that can be sold from this day.\nSize 
- and value: https://top100marketcap.com/#unlocks\nSource: https://www.sec.g
- ov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ and value: https://top100marketcap.com/unlocks/#on-2027-04-12\nSource: htt
+ ps://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicp
+ bc-424b4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-04-12
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -836,9 +909,10 @@ DTEND;VALUE=DATE:20270427
 SUMMARY:Anthropic: 480 million shares unlock (about Apr 26\, 2027)
 DESCRIPTION:Step 5 of 5 after full-year results.\nThis day is an estimate a
  nd can move.\nAn unlock is the most that can be sold from this day.\nSize 
- and value: https://top100marketcap.com/#unlocks\nSource: https://www.sec.g
- ov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ and value: https://top100marketcap.com/unlocks/#on-2027-04-26\nSource: htt
+ ps://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicp
+ bc-424b4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-04-26
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -850,9 +924,9 @@ DTEND;VALUE=DATE:20270502
 SUMMARY:SpaceX: 352 million shares unlock (after Q1 2027 results)
 DESCRIPTION:Longer lockup\, two trading days after Q1 results.\nThis day is
   an estimate and can move.\nAn unlock is the most that can be sold from th
- is day.\nSize and value: https://top100marketcap.com/#unlocks\nSource: htt
- ps://orbiteconomics.com/spacex-lockup-schedule/
-URL:https://top100marketcap.com/#unlocks
+ is day.\nSize and value: https://top100marketcap.com/unlocks/#on-2027-05-0
+ 1\nSource: https://orbiteconomics.com/spacex-lockup-schedule/
+URL:https://top100marketcap.com/unlocks/#on-2027-05-01
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -865,9 +939,9 @@ SUMMARY:Anthropic: 3 billion shares unlock (by May 17\, 2027)
 DESCRIPTION:Founders' first release and the rest for other insiders. It com
  es sooner if Q1 results do.\nThis day is an estimate and can move.\nAn unl
  ock is the most that can be sold from this day.\nSize and value: https://t
- op100marketcap.com/#unlocks\nSource: https://www.sec.gov/Archives/edgar/da
- ta/2130357/000162828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ op100marketcap.com/unlocks/#on-2027-05-17\nSource: https://www.sec.gov/Arc
+ hives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-05-17
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -878,9 +952,10 @@ DTSTART;VALUE=DATE:20270517
 DTEND;VALUE=DATE:20270518
 SUMMARY:SpaceX: 176 million shares unlock
 DESCRIPTION:Longer lockup\, day 340.\nAn unlock is the most that can be sol
- d from this day.\nSize and value: https://top100marketcap.com/#unlocks\nSo
- urce: https://www.highwire.news/insights/spacex-lockup-schedule
-URL:https://top100marketcap.com/#unlocks
+ d from this day.\nSize and value: https://top100marketcap.com/unlocks/#on-
+ 2027-05-17\nSource: https://www.highwire.news/insights/spacex-lockup-sched
+ ule
+URL:https://top100marketcap.com/unlocks/#on-2027-05-17
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -892,9 +967,9 @@ DTEND;VALUE=DATE:20270615
 SUMMARY:SpaceX: 6.4 billion shares unlock
 DESCRIPTION:Elon Musk's lockup ends. The number is rounded and includes 350
   million shares under options.\nAn unlock is the most that can be sold fro
- m this day.\nSize and value: https://top100marketcap.com/#unlocks\nSource:
-  https://orbiteconomics.com/spacex-lockup-schedule/
-URL:https://top100marketcap.com/#unlocks
+ m this day.\nSize and value: https://top100marketcap.com/unlocks/#on-2027-
+ 06-14\nSource: https://orbiteconomics.com/spacex-lockup-schedule/
+URL:https://top100marketcap.com/unlocks/#on-2027-06-14
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -905,9 +980,9 @@ DTSTART;VALUE=DATE:20270614
 DTEND;VALUE=DATE:20270615
 SUMMARY:SpaceX: 352 million shares unlock
 DESCRIPTION:Longer lockup\, day 366.\nAn unlock is the most that can be sol
- d from this day.\nSize and value: https://top100marketcap.com/#unlocks\nSo
- urce: https://orbiteconomics.com/spacex-lockup-schedule/
-URL:https://top100marketcap.com/#unlocks
+ d from this day.\nSize and value: https://top100marketcap.com/unlocks/#on-
+ 2027-06-14\nSource: https://orbiteconomics.com/spacex-lockup-schedule/
+URL:https://top100marketcap.com/unlocks/#on-2027-06-14
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -919,10 +994,10 @@ DTEND;VALUE=DATE:20270621
 SUMMARY:Anthropic: 447 million shares unlock (about Jun 20\, 2027)
 DESCRIPTION:Step 1 of 4 for large investors after Q1 results.\nThis day is 
  an estimate and can move.\nAn unlock is the most that can be sold from thi
- s day.\nSize and value: https://top100marketcap.com/#unlocks\nSource: http
- s://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpb
- c-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ s day.\nSize and value: https://top100marketcap.com/unlocks/#on-2027-06-20
+ \nSource: https://www.sec.gov/Archives/edgar/data/2130357/0001628280260749
+ 44/anthropicpbc-424b4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-06-20
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -934,10 +1009,10 @@ DTEND;VALUE=DATE:20270705
 SUMMARY:Anthropic: 447 million shares unlock (about Jul 4\, 2027)
 DESCRIPTION:Step 2 of 4 for large investors after Q1 results.\nThis day is 
  an estimate and can move.\nAn unlock is the most that can be sold from thi
- s day.\nSize and value: https://top100marketcap.com/#unlocks\nSource: http
- s://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpb
- c-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ s day.\nSize and value: https://top100marketcap.com/unlocks/#on-2027-07-04
+ \nSource: https://www.sec.gov/Archives/edgar/data/2130357/0001628280260749
+ 44/anthropicpbc-424b4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-07-04
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -949,10 +1024,10 @@ DTEND;VALUE=DATE:20270719
 SUMMARY:Anthropic: 447 million shares unlock (about Jul 18\, 2027)
 DESCRIPTION:Step 3 of 4 for large investors after Q1 results.\nThis day is 
  an estimate and can move.\nAn unlock is the most that can be sold from thi
- s day.\nSize and value: https://top100marketcap.com/#unlocks\nSource: http
- s://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpb
- c-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ s day.\nSize and value: https://top100marketcap.com/unlocks/#on-2027-07-18
+ \nSource: https://www.sec.gov/Archives/edgar/data/2130357/0001628280260749
+ 44/anthropicpbc-424b4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-07-18
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -964,9 +1039,9 @@ DTEND;VALUE=DATE:20270728
 SUMMARY:CXMT: 22.3 billion shares unlock
 DESCRIPTION:Most early shareholders\, 12 months after listing. The number i
  s a third-party estimate.\nAn unlock is the most that can be sold from thi
- s day.\nSize and value: https://top100marketcap.com/#unlocks\nSource: http
- s://caifuhao.eastmoney.com/news/20261017111951174634350
-URL:https://top100marketcap.com/#unlocks
+ s day.\nSize and value: https://top100marketcap.com/unlocks/#on-2027-07-27
+ \nSource: https://caifuhao.eastmoney.com/news/20261017111951174634350
+URL:https://top100marketcap.com/unlocks/#on-2027-07-27
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -978,10 +1053,10 @@ DTEND;VALUE=DATE:20270802
 SUMMARY:Anthropic: 447 million shares unlock (about Aug 1\, 2027)
 DESCRIPTION:Step 4 of 4 for large investors after Q1 results.\nThis day is 
  an estimate and can move.\nAn unlock is the most that can be sold from thi
- s day.\nSize and value: https://top100marketcap.com/#unlocks\nSource: http
- s://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpb
- c-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ s day.\nSize and value: https://top100marketcap.com/unlocks/#on-2027-08-01
+ \nSource: https://www.sec.gov/Archives/edgar/data/2130357/0001628280260749
+ 44/anthropicpbc-424b4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-08-01
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -993,9 +1068,10 @@ DTEND;VALUE=DATE:20270802
 SUMMARY:SpaceX: 352 million shares unlock (after Q2 2027 results)
 DESCRIPTION:Longer lockup\, last release\, two trading days after Q2 result
  s.\nThis day is an estimate and can move.\nAn unlock is the most that can 
- be sold from this day.\nSize and value: https://top100marketcap.com/#unloc
- ks\nSource: https://www.highwire.news/insights/spacex-lockup-schedule
-URL:https://top100marketcap.com/#unlocks
+ be sold from this day.\nSize and value: https://top100marketcap.com/unlock
+ s/#on-2027-08-01\nSource: https://www.highwire.news/insights/spacex-lockup
+ -schedule
+URL:https://top100marketcap.com/unlocks/#on-2027-08-01
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -1007,9 +1083,10 @@ DTEND;VALUE=DATE:20270818
 SUMMARY:Anthropic: 558 million shares unlock (about Aug 17\, 2027)
 DESCRIPTION:Release after Q2 results.\nThis day is an estimate and can move
  .\nAn unlock is the most that can be sold from this day.\nSize and value: 
- https://top100marketcap.com/#unlocks\nSource: https://www.sec.gov/Archives
- /edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ https://top100marketcap.com/unlocks/#on-2027-08-17\nSource: https://www.se
+ c.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.ht
+ m
+URL:https://top100marketcap.com/unlocks/#on-2027-08-17
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -1021,9 +1098,10 @@ DTEND;VALUE=DATE:20270912
 SUMMARY:Anthropic: 502 million shares unlock (about Sep 11\, 2027)
 DESCRIPTION:Step 1 of 5 after Q2 results.\nThis day is an estimate and can 
  move.\nAn unlock is the most that can be sold from this day.\nSize and val
- ue: https://top100marketcap.com/#unlocks\nSource: https://www.sec.gov/Arch
- ives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ ue: https://top100marketcap.com/unlocks/#on-2027-09-11\nSource: https://ww
+ w.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b
+ 4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-09-11
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -1035,9 +1113,10 @@ DTEND;VALUE=DATE:20270926
 SUMMARY:Anthropic: 502 million shares unlock (about Sep 25\, 2027)
 DESCRIPTION:Step 2 of 5 after Q2 results.\nThis day is an estimate and can 
  move.\nAn unlock is the most that can be sold from this day.\nSize and val
- ue: https://top100marketcap.com/#unlocks\nSource: https://www.sec.gov/Arch
- ives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ ue: https://top100marketcap.com/unlocks/#on-2027-09-25\nSource: https://ww
+ w.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b
+ 4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-09-25
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -1049,9 +1128,10 @@ DTEND;VALUE=DATE:20271010
 SUMMARY:Anthropic: 502 million shares unlock (about Oct 9\, 2027)
 DESCRIPTION:Step 3 of 5 after Q2 results.\nThis day is an estimate and can 
  move.\nAn unlock is the most that can be sold from this day.\nSize and val
- ue: https://top100marketcap.com/#unlocks\nSource: https://www.sec.gov/Arch
- ives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ ue: https://top100marketcap.com/unlocks/#on-2027-10-09\nSource: https://ww
+ w.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b
+ 4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-10-09
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -1063,9 +1143,10 @@ DTEND;VALUE=DATE:20271024
 SUMMARY:Anthropic: 502 million shares unlock (about Oct 23\, 2027)
 DESCRIPTION:Step 4 of 5 after Q2 results.\nThis day is an estimate and can 
  move.\nAn unlock is the most that can be sold from this day.\nSize and val
- ue: https://top100marketcap.com/#unlocks\nSource: https://www.sec.gov/Arch
- ives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ ue: https://top100marketcap.com/unlocks/#on-2027-10-23\nSource: https://ww
+ w.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b
+ 4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-10-23
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -1077,9 +1158,10 @@ DTEND;VALUE=DATE:20271107
 SUMMARY:Anthropic: 502 million shares unlock (about Nov 6\, 2027)
 DESCRIPTION:Step 5 of 5 after Q2 results.\nThis day is an estimate and can 
  move.\nAn unlock is the most that can be sold from this day.\nSize and val
- ue: https://top100marketcap.com/#unlocks\nSource: https://www.sec.gov/Arch
- ives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ ue: https://top100marketcap.com/unlocks/#on-2027-11-06\nSource: https://ww
+ w.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b
+ 4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-11-06
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -1092,9 +1174,9 @@ SUMMARY:Anthropic: 1.9 billion shares unlock (by Nov 18\, 2027)
 DESCRIPTION:Last release\, for founders and holders above 0.5%. It comes so
  oner if Q3 results do.\nThis day is an estimate and can move.\nAn unlock i
  s the most that can be sold from this day.\nSize and value: https://top100
- marketcap.com/#unlocks\nSource: https://www.sec.gov/Archives/edgar/data/21
- 30357/000162828026074944/anthropicpbc-424b4.htm
-URL:https://top100marketcap.com/#unlocks
+ marketcap.com/unlocks/#on-2027-11-18\nSource: https://www.sec.gov/Archives
+ /edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
+URL:https://top100marketcap.com/unlocks/#on-2027-11-18
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -1106,9 +1188,9 @@ DTEND;VALUE=DATE:20271201
 SUMMARY:SpaceX: 262 million new shares (about Nov 30\, 2027)
 DESCRIPTION:Shares to be issued to EchoStar when that deal closes.\nThis da
  y is an estimate and can move.\nSize and value: https://top100marketcap.co
- m/#unlocks\nSource: https://sec-api.io/insights/financial-analysis-of-spac
- ex-spcx-q3-2026-earnings
-URL:https://top100marketcap.com/#unlocks
+ m/unlocks/#on-2027-11-30\nSource: https://sec-api.io/insights/financial-an
+ alysis-of-spacex-spcx-q3-2026-earnings
+URL:https://top100marketcap.com/unlocks/#on-2027-11-30
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -1120,10 +1202,10 @@ DTEND;VALUE=DATE:20280120
 SUMMARY:Tesla: 286 million shares unlock
 DESCRIPTION:Shares from the 2018 award vest if Musk stays in service. A fiv
  e-year holding period follows.\nAn unlock is the most that can be sold fro
- m this day.\nSize and value: https://top100marketcap.com/#unlocks\nSource:
-  https://fortune.com/company-assets/1900/quartr/quarterly-report-10-q-88aa
- e9aecf8328f0272a694c029dd4f8-2026-07-23-10-03-56.pdf
-URL:https://top100marketcap.com/#unlocks
+ m this day.\nSize and value: https://top100marketcap.com/unlocks/#on-2028-
+ 01-19\nSource: https://fortune.com/company-assets/1900/quartr/quarterly-re
+ port-10-q-88aae9aecf8328f0272a694c029dd4f8-2026-07-23-10-03-56.pdf
+URL:https://top100marketcap.com/unlocks/#on-2028-01-19
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -1135,9 +1217,9 @@ DTEND;VALUE=DATE:20280728
 SUMMARY:CXMT: 356 million shares unlock
 DESCRIPTION:Shares held by the IPO sponsors' units. The number is a third-p
  arty estimate.\nAn unlock is the most that can be sold from this day.\nSiz
- e and value: https://top100marketcap.com/#unlocks\nSource: https://caifuha
- o.eastmoney.com/news/20261017111951174634350
-URL:https://top100marketcap.com/#unlocks
+ e and value: https://top100marketcap.com/unlocks/#on-2028-07-27\nSource: h
+ ttps://caifuhao.eastmoney.com/news/20261017111951174634350
+URL:https://top100marketcap.com/unlocks/#on-2028-07-27
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -1149,9 +1231,9 @@ DTEND;VALUE=DATE:20290116
 SUMMARY:Oracle: 31.2 million new shares
 DESCRIPTION:Convertible preferred stock turns into common shares. This is t
  he maximum\; the minimum is 25.0 million.\nSize and value: https://top100m
- arketcap.com/#unlocks\nSource: https://fortune.com/company-assets/1744/qua
- rtr/quarterly-report-10-q-656d8-2026-03-11-10-01-40.pdf
-URL:https://top100marketcap.com/#unlocks
+ arketcap.com/unlocks/#on-2029-01-15\nSource: https://fortune.com/company-a
+ ssets/1744/quartr/quarterly-report-10-q-656d8-2026-03-11-10-01-40.pdf
+URL:https://top100marketcap.com/unlocks/#on-2029-01-15
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -1164,9 +1246,9 @@ SUMMARY:China Shenhua Energy: 1.36 billion shares unlock (about Mar 16\, 20
  29)
 DESCRIPTION:China Energy's new shares leave their 36-month lockup.\nThis da
  y is an estimate and can move.\nAn unlock is the most that can be sold fro
- m this day.\nSize and value: https://top100marketcap.com/#unlocks\nSource:
-  https://pdf.dfcfw.com/pdf/H2_AN202604081821072651_1.pdf
-URL:https://top100marketcap.com/#unlocks
+ m this day.\nSize and value: https://top100marketcap.com/unlocks/#on-2029-
+ 03-16\nSource: https://pdf.dfcfw.com/pdf/H2_AN202604081821072651_1.pdf
+URL:https://top100marketcap.com/unlocks/#on-2029-03-16
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -1179,9 +1261,9 @@ SUMMARY:Bank of China: 27.8 billion shares unlock (about Jun 18\, 2030)
 DESCRIPTION:Shares the Finance Ministry bought in June 2025 leave their fiv
  e-year lockup.\nThis day is an estimate and can move.\nAn unlock is the mo
  st that can be sold from this day.\nSize and value: https://top100marketca
- p.com/#unlocks\nSource: https://www1.hkexnews.hk/listedco/listconews/sehk/
- 2025/0618/2025061801465_c.pdf
-URL:https://top100marketcap.com/#unlocks
+ p.com/unlocks/#on-2030-06-18\nSource: https://www1.hkexnews.hk/listedco/li
+ stconews/sehk/2025/0618/2025061801465_c.pdf
+URL:https://top100marketcap.com/unlocks/#on-2030-06-18
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -1195,9 +1277,9 @@ SUMMARY:China Construction Bank: 11.6 billion shares unlock (about Jun 25\,
 DESCRIPTION:Shares the Finance Ministry bought in June 2025 leave their fiv
  e-year lockup.\nThis day is an estimate and can move.\nAn unlock is the mo
  st that can be sold from this day.\nSize and value: https://top100marketca
- p.com/#unlocks\nSource: https://www1.hkexnews.hk/listedco/listconews/sehk/
- 2025/0625/2025062501684_c.pdf
-URL:https://top100marketcap.com/#unlocks
+ p.com/unlocks/#on-2030-06-25\nSource: https://www1.hkexnews.hk/listedco/li
+ stconews/sehk/2025/0625/2025062501684_c.pdf
+URL:https://top100marketcap.com/unlocks/#on-2030-06-25
 STATUS:TENTATIVE
 TRANSP:TRANSPARENT
 END:VEVENT
