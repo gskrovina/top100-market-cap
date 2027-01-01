@@ -45,6 +45,19 @@ The US shares of a company from abroad follow the shares at home. Their price is
 
 The part of the share count is only as good as the stored counts. A count that is wrong for one quarter end moves dollars between the price and the count. `data/shares.json` holds them, and "Stored data" below says where they come from. To correct one, look it up on the balance sheet of the report.
 
+## The market read
+
+The Insights tab opens with one sentence about the market, and it is made from the closes. The question behind it is always the same: does the value gather in the ten largest companies, or does it spread to the 90 behind them? The code stands above `readHtml()` in `data/template.html`, and the reader picks 30 days, 3, 6 or 12 months.
+
+- A group holds the companies that had those ranks on the first day of the period. Today's ten largest are there because they rose, so a look back from today's list makes the top 10 look better than it was. For the 30 days before December 31, 2026 that list gave the top 10 a loss of 0.1%. The ten companies that really led on December 1 lost 3.5%.
+- A move is the price of one share in US dollars, without dividends. A company weighs as much as it was worth on the first day.
+- The share of the top 10 is another measure. It compares the ten largest companies of each day with the 50 and the 100 largest of the same day, so new listings such as SpaceX count.
+- The top 10 leads or trails when it is at least 1 point apart from the 90 behind it (`GAP`). `headline()` turns the signs of the groups into the sentence.
+- `checksOf()` holds the facts for and against the sentence, for example the result without the one company that moved the top 10 the most. Each fact speaks for the giants, for the rest or for neither, and the page counts how many back the sentence. To add one, call `add()` with a name, a side and a text.
+- Every month falls into one of four kinds: the market rises or falls, and the top 10 does better or worse than the 90.
+
+The periods reach back to December 1, 2025, because the ranking is complete from that day on. The cards "Total change", "Breadth" and "What moved the total" use the same groups for periods of 7 days or more.
+
 ## Which companies are followed
 
 The page shows the 100 largest of the companies in `data/data.json`, so a company enters or leaves the list by itself. The run report names the ones that did, and it gives the value at rank 100.
