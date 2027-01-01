@@ -37,6 +37,7 @@ import copy, functools, json, os, sys, datetime as dt
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import counts as COUNTS
 import cutline as CUT
 import filings as FILINGS
 import found as FOUND
@@ -280,11 +281,12 @@ def main(sources=None, now=None):
     shares_path, hist_path = os.path.join(DIR, "shares.json"), os.path.join(DIR, "history.json")
     C, H, F = SHARES.load(shares_path), HIST.load(hist_path), WORTH.load(os.path.join(DIR, "facts.json"))
     B, filed_path = RESULTS.load(os.path.join(DIR, "results.json")), os.path.join(DIR, "filings.json")
-    filed = FILINGS.load(filed_path)
+    filed, printed_path = FILINGS.load(filed_path), os.path.join(DIR, "counts.json")
+    N = COUNTS.load(printed_path)
     if not INTRADAY and sources is None:
-        counts = {}
-        log += FILINGS.refresh(filed, B, FILINGS.load(os.path.join(DIR, "sec.json")), {r["t"]: r["n"] for r in D["rows"]}, now.astimezone(ET).date(), counts=counts)
-        log += SHARES.reported(C, counts)
+        counts, prints = {}, {}
+        log += FILINGS.refresh(filed, B, FILINGS.load(os.path.join(DIR, "sec.json")), {r["t"]: r["n"] for r in D["rows"]}, now.astimezone(ET).date(), counts=counts, prints=prints)
+        log += SHARES.reported(C, counts) + COUNTS.add(N, C, prints)
     B = FILINGS.merge(B, filed)
     members = [r["t"] for r in top(D["rows"])]
     new = WORTH.join(D, C, os.path.join(DIR, "watch.json"))
@@ -462,6 +464,7 @@ def main(sources=None, now=None):
         HIST.save(H, hist_path)
         SHARES.save(C, shares_path)
         FILINGS.save(filed, filed_path)
+        COUNTS.save(N, printed_path)
     else:
         # A name followed since today has no stored closes yet. This page takes them from the series just read.
         HIST.update(H, {t: ser for t, ser in closes.items() if not H["px"].get(t)},
@@ -553,7 +556,7 @@ def main(sources=None, now=None):
     if os.path.exists(os.path.join(DIR, "company.html")):
         try:
             cov["pages"], said = PAGES.build(DIR, SITE, D["rows"], past, C, B, page_hist["sh"], L, marks, snap, clock, why,
-                                            ([start + dt.timedelta(days=i) for i in us_days], order))
+                                            ([start + dt.timedelta(days=i) for i in us_days], order), cov)
         except Exception as e:   # the main page is done, so it goes online without them, and the coverage check of the workflow reports it
             cov["pages"], said = 0, [f"company pages: none, {type(e).__name__}: {e}"]
         log += said

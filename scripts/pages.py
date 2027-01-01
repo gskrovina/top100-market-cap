@@ -7,6 +7,8 @@ refresh.py calls build() at the end of each run. It writes into data/site:
   names.json             [name, address, ticker] of each company, for the search field and the 404 page
   2026-03-31/, 2026/     the page of each US close and of each year (scripts/days.py)
   unlocks/               the page of the unlock calendar (scripts/agenda.py)
+  method/                the page that shows how each number is made (scripts/method.py)
+  data/, llms.txt        the files that anyone may reuse, and the page that describes them (scripts/files.py)
   404.html               sends /NVDA to /nvidia/ and a day without a close to the one before it, and helps out at any other wrong address
   sitemap.xml, robots.txt, and a file named after the key for the search engines of IndexNow (scripts/found.py)
 The folders stay out of the repository (.gitignore), because each run makes them again.
@@ -18,10 +20,15 @@ import base64, datetime as dt, json, math, os, re, unicodedata
 
 import agenda as AGENDA
 import cards as CARDS
+import counts as COUNTS
 import days as DAYS
+import files as FILES
+import filings as FILINGS
 import found as FOUND
 import history as HIST
+import method as METHOD
 import reasons as WHY
+import scan as SCAN
 import shares as SHARES
 from found import HOME
 from parts import called, cap, color, DASH, day, each, esc, fact, fill, fix, growth, join, line_chart, lines, link, long, meta, mil, MINUS, months, \
@@ -250,8 +257,8 @@ def books(r, b, snap):
                    f" <small>12 months to {long(day(r['to']))}</small>")
 
 
-def worked(r, c, past):
-    """Count times price, for each kind of share."""
+def worked(r, c, past, x, at):
+    """Count times price, for each kind of share. `x` holds the counts that its reports print, and `at` is its address."""
     if not c:
         return section(5, "How the value is worked out", '<p class="cap">No source gives a dated count of the shares of this company, so the value follows its price.</p>')
     per = c.get("r", 1)
@@ -268,10 +275,8 @@ def worked(r, c, past):
         note += f" The last price of {esc(r['t'])} was {number(r['rnow'])} {cur}, " + (f"at {number(1 / rate)} {cur} for $1." if rate < 0.05 else f"and 1 {cur} is ${fix(rate, 4)}.")
     if r.get("ls"):
         note += " These shares trade at different prices, so each kind counts at its own price."
-    when = long(day(c["now"][0]))
-    when = f"The count of {when} comes from the company." if c.get("own") else f"The count was read on {when}, from Yahoo Finance and company filings."
     return section(5, "How the value is worked out", table(["Shares", "Count", "Price", "Value"], rows) +
-                   f'<p class="cap">{note} {when}</p>')
+                   f'<p class="cap">{note} {METHOD.source(c, x)} <a href="/method/#{at}">See how each number is made</a></p>')
 
 
 def shares(r, s, snap):
@@ -426,12 +431,13 @@ def shell(folder):
     return tpl.replace("{{HEAD}}", head + "\n" + theme + FOUND.counter()).replace("{{MARK}}", mark), mark
 
 
-def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, why=None, closes=None):
+def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, why=None, closes=None, run=None):
     """Write everything into `site`. Returns (number of company pages, lines for the run report).
 
     `shown` is the part of shares.json that the page gets (shares.page), `log` is data/log.json, and `clock`
     is the time of a run while the market is open, such as "2:15 PM ET". `why` is what reasons.work gives back.
-    `closes` is (days with a US close, a function from a day to [(ticker, value), ...]) for the pages of days and years."""
+    `closes` is (days with a US close, a function from a day to [(ticker, value), ...]) for the pages of days and years.
+    `run` is what coverage.json says about this run."""
     co = sorted((r for r in rows if r["k"] == "co"), key=lambda r: -r["m"])
     at, (tpl, mark), notes, jobs, made = addresses(co), shell(folder), [], [], []
     pic = {t: ("logo.svg" if l.startswith("<") else "logo." + re.match(r"data:image/(\w+)", l)[1]) for t, l in logos.items()}
@@ -439,7 +445,7 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
                       else f'<span class="av" data-l="{esc(r["n"][0])}" aria-hidden="true"></span>')
     pen = CARDS.Pen(os.path.join(folder, "fonts"))
     mark = mark.replace('class="t"', 'fill="#fff"').replace('class="p"', f'fill="{CARDS.MARK}"').replace('class="n"', 'fill="#04140c"')
-    sessions, ranks = [], {}
+    sessions, ranks, N = [], {}, COUNTS.load(os.path.join(folder, "counts.json"))
     if closes:
         sessions = [d for d in closes[0] if DAYS.FIRST <= d <= snap and len(closes[1](d)) >= SIZE]
         for d in sessions:
@@ -448,7 +454,8 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
     foot = ("<p>This page is made again after every US close, and every 15 minutes while the US market is open. Prices, dividends and exchange rates come from "
             '<a href="https://finance.yahoo.com/">Yahoo Finance</a>. Sales and profit come from the reports of the companies. The value at the end of each year before '
             f'{past.start.year} comes from <a href="https://companiesmarketcap.com/">companiesmarketcap.com</a>.</p>'
-            '<p><a href="/#companies">The main page</a> explains each figure and its limits. Nothing here is advice to buy or sell.</p>' + (f"<p>{FOUND.counted()}</p>" if FOUND.COUNTER else ""))
+            '<p><a href="/method/">How each number is made</a> names the sources, the rules and every correction. The ranks, the share counts and the sales are <a href="/data/">files that anyone may reuse</a>. Nothing here is advice to buy or sell.</p>' +
+            (f"<p>{FOUND.counted()}</p>" if FOUND.COUNTER else ""))
     for i, r in enumerate(co):
         t, url = r["t"], f"{HOME}{at[r['t']]}/"
         try:
@@ -470,7 +477,7 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
             hero = (f'<div class="hero"><div class="wrap"><div><div class="who"><span class="plate"><span class="vh">Rank </span>{i + 1}</span>{logo}<div><h1>{esc(r["n"])}</h1><p>{esc(t)}{" on " + esc(r["ex"]) if r.get("ex") else ""}</p></div></div>'
                     f'<p class="worth"><b>{words(r["m"])}</b><span>market cap {when}</span></p><dl class="moves">{moves}</dl><p class="say">{say(r, i, co)}</p></div>{tower(r, i, co, tile, at)}</div></div>')
             left = day_chart(r, days, past.start, past.F["values"].get(t, ())) + reasons(r, (why or {}).get(t), past, C.get(t), snap) + year_chart(r, snap, abroad) + books(r, B.get(t), snap) + shares(r, shown.get(t), snap)
-            right = figures(r, snap) + worked(r, C.get(t), past) + place(r, i, co, past.H, log, past.start, ranks.get(t, []), sessions) + profile(r) + peers(r, co, tile, at)
+            right = figures(r, snap) + worked(r, C.get(t), past, N.get(t), at[t]) + place(r, i, co, past.H, log, past.start, ranks.get(t, []), sessions) + profile(r) + peers(r, co, tile, at)
             body = f'{hero}\n<div class="wrap sheet"><div class="col">{left}</div>\n<div class="col">{right}<section style="--o:10"><a class="go" href="/#d-{address(t.replace(".", "-"))}">Open in the ranking</a></section></div></div>'
             page = fill(tpl, TITLE=esc(title), DESC=esc(desc), META=meta(title, desc, url, "@@CARD@@") + "\n" + known(r, url, snap, pic.get(t)), STYLE="", MAIN=body, FOOT=foot)
             line, under = (days, f"Value since {long(days[0][0])}{', its first day of trading' if new(days[0][0], past.start) else ''}") if len(days) > 4 else \
@@ -498,6 +505,21 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
         notes.append(said)
     except Exception as e:
         notes.append(f"unlock page: none, {type(e).__name__}: {e}")
+    try:
+        there, said = FILES.build(site, tpl, foot, FILES.tables(co, at, sessions, closes[1] if closes else None, SIZE, log, C, B, N), snap, METHOD.look(folder), len(co),
+                                  [u[len(HOME):-1] for u, _ in dated if re.fullmatch(r"\d{4}/", u[len(HOME):])][::-1])
+        dated.append((there, snap))
+        notes.append(said)
+    except Exception as e:
+        notes.append(f"data files: none, {type(e).__name__}: {e}")
+    try:
+        there, more, said = METHOD.build(site, tpl, foot, co, at, past, C, N, B, tile, snap, clock, METHOD.look(folder), METHOD.load(folder), SIZE, mark, pen,
+                                         len(SCAN.load(os.path.join(folder, "scan.json"))["names"]), len(FILINGS.load(os.path.join(folder, "sec.json"))), run)
+        dated.append((there, snap))
+        apart += more
+        notes.append(said)
+    except Exception as e:
+        notes.append(f"method page: none, {type(e).__name__}: {e}")
     jobs += apart
     for path, _ in jobs:
         if os.path.exists(path):
@@ -511,7 +533,7 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
     if drawn < len(made):
         notes.append(f"company pages: {len(made) - drawn} without a picture ({trouble or 'no reason given'}), so their links show og.png")
     gone = [HOME + os.path.relpath(path, site).replace(os.sep, "/") for path, _ in apart if not os.path.exists(path)]
-    for u, _ in dated if gone else ():   # a page of a day, of a year or of the unlocks without its picture shows that of the site as well
+    for u, _ in dated if gone else ():   # another page without its picture shows that of the site as well
         file = os.path.join(site, u[len(HOME):], "index.html")
         page = open(file, encoding="utf-8").read()
         open(file, "w", encoding="utf-8").write(re.sub("(" + "|".join(map(re.escape, gone)) + r")\?[\d-]+", HOME + "og.png", page))

@@ -110,7 +110,7 @@ class Tags(HTMLParser):
 def test_each_page_is_complete(made):
     site, co, said, pages = made
     assert said[0] == f"company pages: {len(co)} of {len(co)}, pictures {len(co)}"
-    assert len(said) == 2 and re.fullmatch(r"unlock page: \d+ events, \d+ still to come", said[1])
+    assert re.fullmatch(r"unlock page: \d+ events, \d+ still to come", said[1]) and [x.split(":")[0] for x in said[2:]] == ["data files", "method page"], said
     for r in co:
         a = PAGES.addresses(co)[r["t"]]
         text = pages[a]
@@ -230,7 +230,7 @@ def test_lists_for_visitors_and_search_engines(made):
     names = json.loads((site / "names.json").read_text(encoding="utf-8"))
     assert [n[2] for n in names] == [r["t"] for r in co]
     urls = re.findall(r"<loc>(.*?)</loc>", (site / "sitemap.xml").read_text())
-    assert urls == [PAGES.HOME] + [f"{PAGES.HOME}{n[1]}/" for n in names] + [PAGES.HOME + "unlocks/"]
+    assert urls == [PAGES.HOME] + [f"{PAGES.HOME}{n[1]}/" for n in names] + [PAGES.HOME + a for a in ("unlocks/", "data/", "method/")]
     assert f"Sitemap: {PAGES.HOME}sitemap.xml" in (site / "robots.txt").read_text()
     lost = (site / "404.html").read_text(encoding="utf-8")
     assert 'id="lost"' in lost and 'content="noindex"' in lost and "{{" not in lost
@@ -255,7 +255,8 @@ def test_a_page_without_a_picture_names_the_one_of_the_site(tmp_path, monkeypatc
     n, said = PAGES.build(DATA, str(tmp_path), **stored())
     assert f'content="{PAGES.HOME}og.png"' in (tmp_path / "apple" / "index.html").read_text(encoding="utf-8")
     assert any("ModuleNotFoundError" in x for x in said) and said[0].endswith("pictures 0")
-    assert f'content="{PAGES.HOME}og.png"' in (tmp_path / "unlocks" / "index.html").read_text(encoding="utf-8")
+    for a in ("unlocks", "method", "data"):
+        assert f'content="{PAGES.HOME}og.png"' in (tmp_path / a / "index.html").read_text(encoding="utf-8"), a
 
 
 def test_a_page_in_market_hours_names_the_time(tmp_path, monkeypatch):
