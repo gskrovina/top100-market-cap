@@ -55,7 +55,7 @@ def read(past, order, days, size):
 
     "d1" is the change of each share price on the day, or None when its exchange was closed. "dc" is its change since the US close before.
     A closed exchange counts as no change there, and a day on which only New York was closed counts at the next US close. "chg" is the
-    change of the 100 companies together, worked out from "dc". The main page does the same in rowAt() and thenOf()."""
+    change of the 100 companies together, worked out from "dc". The main page does the same in dayOf() and chgOf()."""
     held = {t: tuple(zip(*sorted(HIST.decode(x, past.start).items()))) for t, x in past.H["px"].items() if x}
     move = lambda vs, i, j: round((vs[i] / vs[j] - 1) * 100, 2)
     out = {}

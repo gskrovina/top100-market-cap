@@ -1793,10 +1793,10 @@ function renderHero(){
   if (state.view === "companies" && full.length === TOP) $("h-what").innerHTML += '<br><a href="#cutline">It ' + (state.day === null ? "takes " : "took ") + usd1(full[TOP - 1].m) + " B to get in</a>";
   const nx = state.view === "companies" ? nextUnlock(state.day === null ? SNAP : state.day) : null;
   if (nx) $("h-what").innerHTML += '<br><a href="#unlocks">Next unlock: ' + esc(nameOf(nx.list[0].t)) + ", " + usd3(nx.m) + (nx.w ? " " + low1(esc(nx.w)) : " on " + dShort(nx.d)) + "</a>";
-  const have = full.filter(r => r[p] !== null && r[p] !== undefined);
-  const up = have.filter(r => r[p] > 0.004).length, down = have.filter(r => r[p] < -0.004).length;
+  const have = full.filter(r => chgOf(r, p) !== null);
+  const up = have.filter(r => chgOf(r, p) > 0.004).length, down = have.filter(r => chgOf(r, p) < -0.004).length;
   $("h-breadth").innerHTML = '<b class="up">' + up + ' up</b><b class="down">' + down + " down</b><i>" + PLABEL[p] + "</i>";
-  const by = have.slice().sort((a,b) => b[p] - a[p]), best = by[0], worst = by[by.length - 1];
+  const by = have.filter(r => typeof r[p] === "number" && !(p === "d1" && r.dc === 0)).sort((a,b) => b[p] - a[p]), best = by[0], worst = by[by.length - 1];   // none whose exchange was closed
   $("h-best").href = "#" + slug(best.t);
   $("h-best").innerHTML = "<i>Largest rise</i>" + esc(best.n) + ' <b class="up">' + pct(best[p]) + "</b>";
   $("h-worst").href = "#" + slug(worst.t);
@@ -1827,8 +1827,9 @@ function paintTape(){
   $("tape-b").setAttribute("aria-label", off ? "Start the ticker" : "Pause the ticker");
 }
 
-// One day of a total counts from the US close before (see dayOf).
-function thenOf(r, k){ const d = k === "d1" && r.dc !== undefined ? r.dc : r[k]; return (d === null || d === undefined) ? null : r.m / (1 + d / 100); }
+// What a name adds to the change of a group. One day counts from the US close before (see dayOf).
+function chgOf(r, k){ const d = k === "d1" && r.dc !== undefined ? r.dc : r[k]; return d === undefined ? null : d; }
+function thenOf(r, k){ const d = chgOf(r, k); return d === null ? null : r.m / (1 + d / 100); }
 function aggOf(list, k){
   let now = 0, th = 0, miss = 0;
   list.forEach(r => { const t = thenOf(r, k); if (t === null) miss++; else { now += r.m; th += t; } });

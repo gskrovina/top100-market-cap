@@ -156,7 +156,7 @@ These pages come from the stored closes and share counts, and every run works th
 
 A company without a sentence shows only what its price, its share count and the exchange rate did. In a running year the weekly check waits until a company has been on its side of the line for 20 closes. In January it asks for the ones that are left.
 
-The change of a day counts from the US close before. An exchange that was closed adds no change, and a move on a day on which only New York was closed counts at the next US close. Three places follow this rule together: `read()` in `scripts/days.py`, `thenOf()` in `data/template.html` and `since_close()` in `scripts/refresh.py`.
+The change of a day counts from the US close before. An exchange that was closed adds no change, and a move on a day on which only New York was closed counts at the next US close. Three places follow this rule together: `read()` in `scripts/days.py`, `chgOf()` in `data/template.html` and `since_close()` in `scripts/refresh.py`.
 
 The style and the script of these pages are in `data/days.html`. A page of a company shows its past ranks and links to the days, and the date picker on the main page leads to them as well.
 

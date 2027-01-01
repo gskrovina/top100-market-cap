@@ -270,7 +270,7 @@ def since_close(rows, px, start, before, late):
     """Give a company "dc", the change of its price since the US close on `before`, where that differs from "d1", the change on its last day.
 
     It does when the exchange was closed today, or open on a day on which only New York was closed. The total of the list needs "dc",
-    and thenOf() on the page reads it. `late` holds the companies whose newest price is missing."""
+    and chgOf() on the page reads it. `late` holds the companies whose newest price is missing."""
     for r in rows:
         r.pop("dc", None)
         if r["k"] != "co" or r["t"] in late or not r.get("pd") or not before:

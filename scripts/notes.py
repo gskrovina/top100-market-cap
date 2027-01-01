@@ -368,7 +368,7 @@ class Notes:
         c = self.close(i)
         last, out = (sorted(c.rank, key=c.rank.get)[SIZE - 1:SIZE + 1] + [None])[:2]
         lack = 100 * (c.value[last] / c.value[out] - 1) if out else 9
-        return (out, f"by {fix(max(lack, 0.01), 2)}%", "narrowly") if lack < 0.5 else None
+        return (out, f"by {fix(lack, 2)}%" if lack >= 0.005 else "by less than 0.01%", "narrowly") if lack < 0.5 else None
 
     def listed(self, i, lead):
         """What happened at the end of the list: [(text, bare text)] about the companies that came and went, and about the one that missed it by little."""
