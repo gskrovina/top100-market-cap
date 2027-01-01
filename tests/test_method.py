@@ -225,6 +225,7 @@ def test_a_count_of_a_new_report_goes_in_when_it_fits():
     assert N["AAA"] == {"n": [["2026-09-26", "sheet", 100_100_000, 0], ["2026-10-20", "cover", 99_500_000, 0]], "u": [u]} and "BAD" not in N and "NEW" not in N and len(N["TWO"]["n"]) == 1
     assert log[0].startswith("share count BAD: the report prints 9,950,000 for 2026-10-20") and log[1:] == ["printed share counts added: 2: AAA"]
     assert COUNTS.add(N, C, {"AAA": new["AAA"]}) == [] and len(N["AAA"]["n"]) == 2      # the same report once more
+    assert COUNTS.add(N, C, {"AAA": [("2026-12-31", "cover", None, u)]})[0].startswith("share count AAA: not read, TypeError") and len(N["AAA"]["n"]) == 2
 
 
 def test_an_old_count_is_shown_in_shares_of_today():

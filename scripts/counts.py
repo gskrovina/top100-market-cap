@@ -15,7 +15,7 @@ The close run adds the counts of every new report that filings.py reads. A count
 one, because a line of a report can stand for other shares. People enter the rest: the SEC's data has no count for a
 company with several kinds of shares, and none for some foreign ones. todo.py names them when a new report is out.
 """
-import datetime as dt, json, os
+import copy, datetime as dt, json, os
 
 import shares as SHARES
 
@@ -61,27 +61,39 @@ def fits(c, day, place, n):
     return abs(n / held(c, day) - 1) < NEAR
 
 
+def put(x, c, t, rows):
+    """Put the counts of one report into the entry `x` of a company. Returns (how many went in, lines for the run report)."""
+    have, n, log = {(r[0], r[1]) for r in x["n"]}, 0, []
+    for day, place, shares, url in rows:
+        if (day, place) in have:
+            continue
+        if fits(c, day, place, shares):
+            if url not in x["u"]:
+                x["u"].append(url)
+            x["n"] = sorted(x["n"] + [[day, place, shares, x["u"].index(url)]])
+            n += 1
+        elif place == "cover":
+            log.append(f"share count {t}: the report prints {shares:,} for {day}, the stored count is {held(c, day):,.0f}, left out of counts.json")
+    return n, log
+
+
 def add(N, C, printed):
     """Put in the counts of new reports: {ticker: [(day, place, shares, link), ...]}. Returns lines for the run report."""
-    came, log = [], []
+    came, log = {}, []
     for t, rows in sorted(printed.items()):
-        c, x = C.get(t), N.get(t, {"n": [], "u": []})
-        if not c or any(map(kind, x["n"])):
+        x = copy.deepcopy(N.get(t, {"n": [], "u": []}))
+        if t not in C or any(map(kind, x["n"])):
             continue
-        have = {(r[0], r[1]) for r in x["n"]}
-        for day, place, n, url in rows:
-            if (day, place) in have:
-                continue
-            if fits(c, day, place, n):
-                if url not in x["u"]:
-                    x["u"].append(url)
-                x["n"] = sorted(x["n"] + [[day, place, n, x["u"].index(url)]])
-                N[t] = x
-                came.append(t)
-            elif place == "cover":
-                log.append(f"share count {t}: the report prints {n:,} for {day}, the stored count is {held(c, day):,.0f}, left out of counts.json")
+        try:
+            n, said = put(x, C[t], t, rows)
+        except Exception as e:   # an odd count must not stop the run
+            log.append(f"share count {t}: not read, {type(e).__name__}: {e}")
+            continue
+        log += said
+        if n:
+            N[t], came[t] = x, n
     if came:
-        log.append(f"printed share counts added: {len(came)}: " + ", ".join(sorted(set(came))))
+        log.append(f"printed share counts added: {sum(came.values())}: " + ", ".join(came))
     return log
 
 
