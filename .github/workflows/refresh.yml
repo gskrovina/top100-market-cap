@@ -135,7 +135,7 @@ jobs:
         run: python scripts/found.py data/site "$BEFORE"
       - name: Coverage check
         # Fails the run (and GitHub emails the repo owner) when too few names are current, or when company pages, the pages of days,
-        # the files or the method page are missing.
+        # the daily note, the files or the method page are missing.
         # Close runs only, so a bad morning does not send 26 emails.
         if: ${{ inputs.mode != 'intraday' }}
         run: |
@@ -146,7 +146,7 @@ jobs:
           if c["stale"]: print("older close:", ", ".join(c["stale"]))
           print(f"{c['pages']} of {c['followed']} company pages")
           report = open("data/site/report.txt").read().splitlines()
-          made = [next((x for x in report if x.startswith(k + ": ")), k + ": none") for k in ("pages of days", "data files", "method page")]
+          made = [next((x for x in report if x.startswith(k + ": ")), k + ": none") for k in ("pages of days", "daily note", "data files", "method page")]
           print(*made, sep="\n")
           sys.exit(0 if c["pct"] >= c["target"] and c["pages"] == c["followed"] and not any(x.split(": ")[1].startswith("none") for x in made) else 1)
           PY

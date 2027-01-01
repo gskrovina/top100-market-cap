@@ -254,6 +254,7 @@ def guide(xs, years, snap):
         f"The newest close here is {long(snap)}. Market caps are in US dollars. The pages are plain HTML, so a reader without scripts sees everything.", "", "## Pages", "",
         f"- [The ranking]({HOME}): the 100 companies with their values, and definitions of every figure", f"- [How each number is made]({HOME}method/): sources, rules, checks and corrections",
         f"- [Unlock calendar]({HOME}unlocks/): lockup releases and share issues by date",
+        f"- [The daily note]({HOME}daily/): what changed at each of the last closes, in a few sentences. Also as [RSS]({HOME}feed.xml)",
         *[f"- [The year {y}]({HOME}{y}/): gains and losses, companies that came in or dropped out" for y in years],
         f"- One page for each company, such as {HOME}nvidia/. [The list of addresses]({HOME}names.json) gives name, address and ticker", f"- One page for each US close since Dec 1, 2025, such as {HOME}2026-03-31/", "",
         f"## Files, licence {BY}", "", *[f"- [{x.title}]({url}{x.name}.csv): {x.text} Also as [JSON]({url}{x.name}.json)" for x in xs], ""])

@@ -1,9 +1,10 @@
 """A page for every US close since December 1, 2025, and a page for every year.
 
 pages.py calls build() at the end of each run. It writes into data/site:
-  2026-03-31/index.html   the top 100 at that close, with who came in and who dropped out
+  2026-03-31/index.html   the top 100 at that close, with what changed (scripts/notes.py), who came in and who dropped out
+  2026-03-31/card.png     the picture for links to a day of the last weeks, or to one that stood out
   2026/index.html         the year: each close as a lamp, who came in, who dropped out and why, the top ten of every month
-  2026/card.png           the picture for links to that year and to its days (scripts/cards.py)
+  2026/card.png           the picture for links to that year and to its other days (scripts/cards.py)
 
 These pages show closes only. A run while the market is open therefore makes them up to the close before.
 Every run works them out again from data/history.json and data/shares.json, so a share count that is corrected
@@ -29,6 +30,7 @@ from found import HOME
 FIRST = CUT.START              # the closes before this day only feed the first changes
 FULL = 2.0                     # a day that moves the total by this many percent lights its lamp fully
 TEN, MOST = 10, 8              # places in the monthly table, and companies in a list before the rest folds away
+SHOWN = 30                     # the last closes, each with a picture of its own and a lamp on the pictures
 MONTH = "January February March April May June July August September October November December".split()
 WEEK = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split()
 QUARTER = "First Second Third Fourth".split()
@@ -49,38 +51,41 @@ def many(n, one, more=None): return f"{n} {one if n == 1 else more or one + 's'}
 
 
 def read(past, order, days, size):
-    """{day: what the page of that close shows}. order(day) gives [(ticker, value), ...], largest first.
-    "chg" is the change of the 100 companies on the day, worked out like the calendar on the main page does it."""
+    """{day: what the page of that close shows} for the `days` with a US close since FIRST. order(day) gives [(ticker, value), ...], largest first.
+
+    "d1" is the change of each share price on the day, or None when its exchange was closed. "dc" is its change since the US close before.
+    A closed exchange counts as no change there, and a day on which only New York was closed counts at the next US close. "chg" is the
+    change of the 100 companies together, worked out from "dc". The main page does the same in rowAt() and thenOf()."""
     held = {t: tuple(zip(*sorted(HIST.decode(x, past.start).items()))) for t, x in past.H["px"].items() if x}
-
-    def on_day(t, d):
-        ds, vs = held.get(t, ((), ()))
-        i = bisect.bisect_right(ds, d) - 1
-        return round((vs[i] / vs[i - 1] - 1) * 100, 2) if i > 0 and (d - ds[i]).days <= 4 else None
-
+    move = lambda vs, i, j: round((vs[i] / vs[j] - 1) * 100, 2)
     out = {}
-    for d in days:
-        all_, top = order(d), None
-        if d < FIRST or len(all_) < size:
+    for before, d in zip([None, *days], days):
+        if d < FIRST or len(order(d)) < size:
             continue
-        top = all_[:size]
-        d1 = {t: on_day(t, d) for t, _ in top}
-        now = sum(v for t, v in top if d1[t] is not None)
-        then = sum(v / (1 + d1[t] / 100) for t, v in top if d1[t] is not None)
-        out[d] = SimpleNamespace(top=top, value=dict(all_), rank={t: i + 1 for i, (t, _) in enumerate(all_)}, d1=d1,
+        top, d1, dc = order(d)[:size], {}, {}
+        for t, _ in top:
+            ds, vs = held.get(t, ((), ()))
+            i, j = bisect.bisect_right(ds, d) - 1, bisect.bisect_right(ds, before) - 1 if before else -1
+            d1[t] = move(vs, i, i - 1) if i > 0 and ds[i] == d else None
+            dc[t] = move(vs, i, j) if j >= 0 else None
+        now = sum(v for t, v in top if dc[t] is not None)
+        then = sum(v / (1 + dc[t] / 100) for t, v in top if dc[t] is not None)
+        out[d] = SimpleNamespace(top=top, value=dict(order(d)), rank={t: i + 1 for i, (t, _) in enumerate(order(d))}, d1=d1, dc=dc,
                                  sum=sum(v for _, v in top), chg=(now / then - 1) * 100 if then else 0.0)
     return out
 
 
 # Lamps: one for each close, green when the 100 companies gained and red when they lost.
 def lamp(K, d, text="", on=False, place=""):
-    c = K.close.get(d)
+    """`text` stands in the lamp. A lamp without one belongs to the board of a year, where a line above the lamps shows `data-r`."""
+    c, x = K.close.get(d), K.daily and d in K.close and K.daily.note(K.days.index(d))
+    head = esc(K.daily.plain(x.head)) if x else ""
     if not c:
         return f"<i{f' style={chr(34)}{place}{chr(34)}' if place else ''}>{text}</i>"
     p, up = min(1, abs(c.chg) / FULL), c.chg >= 0
     kind = ("g" if up else "r") + (" hot" if p > 0.55 else "") + (" ink" if text and p > (0.45 if up else 0.65) else "")   # dark digits on a bright lamp
     return (f'<a class="{kind}" style="--p:{round(22 + 78 * p)}%{";" + place if place else ""}" href="/{d}/"'
-            + (f' title="{pct(c.chg)}"' if text else f' data-r="{WEEK[d.weekday()][:3]}, {long(d)}|{pct(c.chg)}|{words(c.sum)}"') +
+            + (f' title="{pct(c.chg)}{head and ": " + head}"' if text else f' data-r="{WEEK[d.weekday()][:3]}, {long(d)}|{pct(c.chg)}|{words(c.sum)}|{head}"') +
             f' aria-label="{long(d)}, {pct(c.chg)}"{" aria-current=" + chr(34) + "page" + chr(34) if on else ""}>{text}</a>')
 
 
@@ -147,26 +152,51 @@ def full_table(K, d, before):
             f'<th class="hn">Rank now</th></tr></thead><tbody>{"".join(out)}</tbody></table>')
 
 
+def told(N, x):
+    """(headline, paragraphs) of a note as HTML."""
+    return N.shown(x.head), "".join(f'<p class="say">{N.linked(p)}</p>' for p in x.text)
+
+
+def summary(N, x, most=230):
+    """The start of a note for search engines and shared links: the headline and as many whole sentences as fit."""
+    out = N.plain(x.head) + "."
+    for s in re.split(r"(?<=\.) (?=[A-Z{])", " ".join(x.text)):
+        s = N.plain(s)
+        if s[:-1] in out or len(out) + len(s) >= most:
+            break
+        out += " " + s
+    return out
+
+
+def share(N, x):
+    """A button that copies the note. A phone offers its own list of apps instead."""
+    return f'<button type="button" data-copy="{esc(N.plain(" ".join([x.head + "."] + x.text)))}" data-url="{HOME}{x.day}/">Share this note</button>'
+
+
+def stats(K, d):
+    c, end = K.close[d], next((x for x in reversed(K.days) if x.year < d.year), None)
+    rows = [("All 100 together", cap(c.sum)), ("On the day", move(c.chg))] + ([(f"Since the end of {end.year}", move(100 * (c.sum / K.close[end].sum - 1)))] if end else []) + [("Rank 100", cap(c.top[-1][1]))]
+    return "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows)
+
+
 def day_page(K, d):
+    """(title, description, body, title for shared links)"""
     c, i = K.close[d], K.days.index(d)
     before, after = K.days[i - 1] if i else None, K.days[i + 1] if i + 1 < len(K.days) else None
-    (one, most), (last, least) = c.top[0], c.top[-1]
     came, left = crossed(K, d, before) if before else ([], [])
-    name = lambda t: P.called(K.row[t])
-    end = next((x for x in reversed(K.days) if x.year < d.year), None)
-    ups = sum((v or 0) > 0 for v in c.d1.values())
-    text = [f"{name(one)} was the largest company in the world, with {words(most)}."]
-    if came:
-        text.append(f"{P.join([name(t) for t in came])} came in, and {P.join([name(t) for t in left])} dropped out.")
-    elif before:
-        text.append(f"The same 100 companies were on the list at the close before, on {long(before)}.")
-    text.append(f"The shares of {ups} of the 100 rose on the day.")
-    stats = [("On the day", move(c.chg))] + ([(f"Since the end of {end.year}", move(100 * (c.sum / K.close[end].sum - 1)))] if end else []) + [("Rank 100", cap(least))]
+    name, (one, most) = lambda t: P.called(K.row[t]), c.top[0]
+    x, title = K.daily and K.daily.note(i), f"The 100 largest companies on {said(d)}, by market cap"
+    if x:
+        head, text = told(K.daily, x)
+        desc, shared = summary(K.daily, x), f"{K.daily.plain(x.head)} ({long(d)})"
+    else:   # the first stored close has nothing to compare it with
+        head, shared = f"{name(one)} was the largest company in the world", title
+        text = f'<p class="say">It had a market cap of {words(most)}.' + (f" {P.join([name(t) for t in came])} came in, and {P.join([name(t) for t in left])} dropped out." if came else "") + "</p>"
+        desc = f"{re.sub('&amp;', '&', name(one))} led the ranking at the close of {said(d)} with {words(most)}. See all 100 companies with their value on that day."
     year = f'<a href="/{d.year}/">The year {d.year}</a>' if d.year in K.years else ""
-    go = "".join([f'<a rel="prev" href="/{before}/">{short(before)}</a>' if before else "", year, f'<a rel="next" href="/{after}/">{short(after)}</a>' if after else ""])
-    hero = (f'<div class="hero"><div class="wrap"><div><h1><small>The 100 largest companies on</small> {said(d)}</h1><p class="worth"><b>{words(c.sum)}</b>'
-            f'<span>all 100 together, at the close of this {WEEK[d.weekday()]}</span></p><dl class="moves">{"".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in stats)}</dl>'
-            f'<p class="say">{" ".join(text)}</p><nav class="step" aria-label="Other days">{go}</nav></div>{month_board(K, d)}</div></div>')
+    go = "".join([f'<a rel="prev" href="/{before}/">{short(before)}</a>' if before else "", f'<a rel="next" href="/{after}/">{short(after)}</a>' if after else "", year, '<a href="/daily/">All notes</a>' + share(K.daily, x) if x else ""])
+    hero = (f'<div class="hero dated"><div class="wrap"><div><h1><small>The 100 largest companies on</small> {said(d)}</h1><p class="news">{head}</p>{text}'
+            f'<dl class="moves four">{stats(K, d)}</dl><nav class="step" aria-label="Other days">{go}</nav></div>{month_board(K, d)}</div></div>')
     who = lambda ts: "".join(line(K, t, f"#{c.rank[t]}", cap(c.value[t])) if t in c.rank else line(K, t, "no price") for t in ts)
     side = [P.section(2, "Came in", who(came)), P.section(3, "Dropped out", who(left))]
     ranked = sorted((t for t in c.d1 if c.d1[t]), key=lambda t: -c.d1[t])
@@ -181,13 +211,10 @@ def day_page(K, d):
     more = lambda rows: P.table(["Country", "Companies", "Share of the value"], rows)
     side.append(P.section(6, "Countries", more(lines[:MOST]) + (f"<details><summary>Show {len(lines) - MOST} more</summary>{more(lines[MOST:])}</details>" if len(lines) > MOST else "")))
     note = (f'<p class="cap">Each value is the closing price of that day times the number of shares on that day, in US dollars. Exchanges in Asia and Europe closed some hours before New York. '
-            f'The change on one day is that of the share price in the currency of its exchange. The last column is the rank at the latest reading. The ranks of every close are in <a href="/data/#top-100-by-day">one file</a>.</p>')
+            f'The change on one day is that of the share price in the currency of its exchange, and a dash marks an exchange that was closed. The last column is the rank at the latest reading. The ranks of every close are in <a href="/data/#top-100-by-day">one file</a>.</p>')
     left_col = P.section(1, "The ranking", full_table(K, d, before) + note, f" <small>{long(d)}</small>")
     body = f'{hero}\n<div class="wrap sheet"><div class="col">{left_col}</div>\n<div class="col">{"".join(side)}<section style="--o:7"><a class="go" href="/#{d}">Open this day in the ranking</a></section></div></div>'
-    title = f"The 100 largest companies on {said(d)}, by market cap"
-    desc = (f"{re.sub('&amp;', '&', name(one))} led the ranking at the close of {said(d)} with {words(most)}. "
-            f"See all 100 companies with their value on that day, who came in and who dropped out.")
-    return title, desc, body
+    return title, desc, body, shared
 
 
 # The page of a year.
@@ -339,7 +366,7 @@ def big_days(K, days):
     """The days with the largest changes, and the company that moved the total most on each."""
     def row(d):
         c = K.close[d]
-        by = {t: v - v / (1 + c.d1[t] / 100) for t, v in c.top if c.d1[t]}
+        by = {t: v - v / (1 + c.dc[t] / 100) for t, v in c.top if c.dc[t]}
         t = max(by, key=lambda t: by[t] * (1 if c.chg > 0 else -1), default=None)
         return [f'<a href="/{d}/">{short(d)}</a>', move(c.chg), f"{P.called(K.row[t])} {P.sign(by[t])}{cap(abs(by[t]))}" if t else P.DASH]
     order = sorted(days, key=lambda d: K.close[d].chg)
@@ -369,7 +396,7 @@ def year_page(K, y):
              ("Rank 100 then", f"{cap(a.top[-1][1])}<small>end of {first.year}</small>"), ("Rank 100 now" if not done else "Rank 100 at the end", f"{cap(b.top[-1][1])}<small>{short(last)}</small>")]
     rest = "Each lamp is one US close. A green one marks a gain of the 100 companies on that day, a red one a loss."
     hero = (f'<div class="hero annual"><div class="wrap"><div><h1><small>The top 100 in</small> {y}</h1><p class="worth"><b>{P.sign(by)}{words(abs(by))}</b>'
-            f"<span>{'a rise' if by > 0 else 'a fall'} of {fix(100 * abs(by) / a.sum, 1)}%, from {words(a.sum)} at the end of {first.year} to {words(b.sum)} at the close of {long(last)}</span></p></div>"
+            f"<span>{'a rise' if by > 0 else 'a fall'} of {fix(100 * abs(by) / a.sum, 1 if abs(by) >= a.sum / 100 else 2)}%, from {words(a.sum)} at the end of {first.year} to {words(b.sum)} at the close of {long(last)}</span></p></div>"
             f'<div><dl class="moves">{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in stats)}</dl><p class="say">{" ".join(text)}</p></div>'
             f'<div class="board"><p id="ro-b" data-d="{rest}">{rest}</p>{year_board(K, y, first)}</div></div></div>')
     notes = K.notes.get(str(y), {})
@@ -412,27 +439,28 @@ def method(K, y, first, last, done):
     return "".join(f"<p>{x}</p>" for x in p if x)
 
 
-def build(site, tpl, foot, tile, at, rows, now, past, closes, snap, size, notes, look, brand, pen):
-    """Write the pages. Returns ([(address, day of its last close)], the days, [(file, picture)], lines for the run report).
+def build(site, tpl, foot, tile, at, rows, now, past, closes, snap, size, notes, look, brand, pen, daily=None, logos=None):
+    """Write the pages. Returns ([(address, day of its last close)], the days, [(file, picture)], lines for the run report, K).
 
-    `closes` is (days with a US close, order), `now` the present rank of each company, `look` the text of data/days.html."""
+    `closes` is (days with a US close, order), `now` the present rank of each company, `look` the text of data/days.html, and
+    `daily` what notes.work() gives back. K is what these pages know, for the page of the daily note."""
     days, order = closes
-    close = read(past, order, [d for d in days if FIRST <= d <= snap], size)
+    close = daily.K.close if daily else read(past, order, [d for d in days if d <= snap], size)
     if not close:
-        return [], [], [], []
+        return [], [], [], [], None
     style, script = re.fullmatch(r"\s*(<style>.*?</style>)\s*(<script>.*?</script>)\s*", look, re.S).groups()
-    K = SimpleNamespace(close=close, days=sorted(close), row={r["t"]: r for r in rows if r["k"] == "co"}, at=at, tile=tile, now=now, past=past, size=size, notes=notes, held={})
+    K = SimpleNamespace(close=close, days=sorted(close), row={r["t"]: r for r in rows if r["k"] == "co"}, at=at, tile=tile, now=now, past=past, size=size, notes=notes, held={}, daily=daily)
     K.years = sorted({d.year for d in K.days if any(x.year < d.year for x in K.days)})
     # A year is over once a later close is stored, or on its last day. The last US session of a year can fall on Dec 29 at the earliest.
     K.over = lambda y: K.days[-1].year > y or not weekdays(K.days[-1] + ONE, dt.date(y, 12, 31))
     out, jobs, said_ = [], [], []
 
-    def put(address, title, desc, body, picture, day):
+    def put(address, picture, day, title, desc, body, shared=""):
         url = f"{HOME}{address}/"
         os.makedirs(os.path.join(site, address), exist_ok=True)
         trail = [(FOUND.NAME, HOME)] + ([(f"The year {day.year}", f"{HOME}{day.year}/")] if day.year in K.years and address != str(day.year) else []) + [(title.split(",")[0].split(":")[0], url)]
         crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(trail)]}
-        head = P.meta(title, desc, url, picture) + "\n" + FOUND.script(crumbs)
+        head = P.meta(shared or title, desc, url, picture) + "\n" + FOUND.script(crumbs)
         with open(os.path.join(site, address, "index.html"), "w", encoding="utf-8") as f:
             f.write(P.fill(tpl, TITLE=esc(title), DESC=esc(desc), META=head, STYLE=style + "\n", MAIN=body, FOOT=foot + script))
         out.append((url, day))
@@ -441,13 +469,18 @@ def build(site, tpl, foot, tile, at, rows, now, past, closes, snap, size, notes,
         jobs.append((os.path.join(site, str(y), "card.png"), CARDS.annual(pen, y, *card(K, y), brand)))
     pic = lambda y: f"{HOME}{y}/card.png?{K.days[-1]}" if y in K.years else HOME + "og.png"
     for y in K.years:
-        put(str(y), *year_page(K, y), pic(y), max(d for d in K.days if d.year == y))
-    for d in K.days:
-        put(str(d), *day_page(K, d), pic(d.year), d)
+        put(str(y), pic(y), max(d for d in K.days if d.year == y), *year_page(K, y))
+    own = {*K.days[1:][-SHOWN:], *(x.day for x in daily.rare())} if daily else ()
+    for i, d in enumerate(K.days):
+        put(str(d), f"{HOME}{d}/card.png?{d}" if d in own else pic(d.year), d, *day_page(K, d))
+        if d in own:
+            x = daily.note(i)
+            jobs.append((os.path.join(site, str(d), "card.png"), CARDS.news(pen, f"{WEEK[d.weekday()]}, {long(d)}", daily.plain(x.head), [(logos or {}).get(t) or K.row[t]["n"][0] for t in x.who],
+                                                                            words(K.close[d].sum), K.close[d].chg, [K.close[y].chg for y in K.days[max(0, i + 1 - SHOWN):i + 1]], brand)))
     said_.append(f"pages of days: {len(K.days)}, from {K.days[0]} to {K.days[-1]}, and of years: {', '.join(map(str, K.years)) or 'none'}")
     if K.years and os.environ.get("GITHUB_EVENT_NAME") == "push":   # the run of a branch has no page to look at
         said_ += report(K, K.years[-1])
-    return out, K.days, jobs, said_
+    return out, K.days, jobs, said_, K
 
 
 def card(K, y):

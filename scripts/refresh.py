@@ -39,9 +39,11 @@ from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import counts as COUNTS
 import cutline as CUT
+import daily as DAILY
 import filings as FILINGS
 import found as FOUND
 import history as HIST
+import notes as NOTES
 import pages as PAGES
 import profiles as PROFILES
 import ratios as RATIOS
@@ -262,6 +264,22 @@ def look_around(path, order, snap, sessions, fx, srcs, now):
         log += SCAN.lookback(W, got, lambda t: S.closed_only(S.yahoo_chart(t) or S.yahoo_chart(t, "query2"), t, now), rate, order,
                              [d for d in sessions if CUT.START <= d <= snap], SIZE)
     return log
+
+
+def since_close(rows, px, start, before, late):
+    """Give a company "dc", the change of its price since the US close on `before`, where that differs from "d1", the change on its last day.
+
+    It does when the exchange was closed today, or open on a day on which only New York was closed. The total of the list needs "dc",
+    and thenOf() on the page reads it. `late` holds the companies whose newest price is missing."""
+    for r in rows:
+        r.pop("dc", None)
+        if r["k"] != "co" or r["t"] in late or not r.get("pd") or not before:
+            continue
+        ser = sorted((d, v) for d, v in HIST.decode(px.get(r["t"], ""), start).items() if d.isoformat() <= r["pd"])
+        ref = at_or_before(ser, before)
+        dc = round((ser[-1][1] / ref[1] - 1) * 100, 2) if ref else None
+        if dc is not None and (r.get("d1") is None or abs(dc - r["d1"]) > 0.02):   # the rest is rounding
+            r["dc"] = dc
 
 
 def main(sources=None, now=None):
@@ -485,6 +503,8 @@ def main(sources=None, now=None):
     # An intraday run leaves the stored closes alone, so the prices of this moment go into a copy.
     live = past if not INTRADAY else WORTH.Past(HIST.update(copy.deepcopy(H), closes, {c: ser for c, ser in fx.items() if ser and c not in S.PEGGED}), C, F, cur_of, S.PEGGED)
     why = WHY.work(D["rows"], live, F["home"], snap, log)
+    since_close(D["rows"], live.H["px"], start, max((d for d in (start + dt.timedelta(days=i) for i in us_days) if d < snap), default=None),
+                {r["t"] for r in D["rows"] if not r.get("pd") or r["pd"] < newest[S.suffix(syms[r["t"]])]})
     if D.get("agg"):   # the total of all listed companies, read by hand
         D["agg"] = {"asof": LIST_READ, **{k: D["agg"][k] for k in ("asof", "all") if k in D["agg"]}}
     cur = {t: cur_of(t) for t in syms if cur_of(t) not in ("USD", *S.PEGGED)}
@@ -501,8 +521,14 @@ def main(sources=None, now=None):
     try:
         plain = FOUND.plain(D["rows"], SIZE, order, [start + dt.timedelta(days=i) for i in us_days], snap, CUT.START, clock, L)
     except Exception as e:   # the script of the page draws everything without them
-        plain = FOUND.NOTHING
+        plain = dict(FOUND.NOTHING)
         log.append(f"plain text of the main page: none, {type(e).__name__}: {e}")
+    sessions, daily, plain["N"] = [start + dt.timedelta(days=i) for i in us_days], None, ""
+    try:
+        daily = NOTES.work(D["rows"], at, past, (sessions, order), snap, NOTES.load(DIR))
+        plain["N"] = DAILY.teaser(daily)
+    except Exception as e:
+        log.append(f"daily note: none, {type(e).__name__}: {e}")
     html = tpl
     for k, v in {"P": PAGES.listed(D["rows"]), **plain}.items():
         html = html.replace(f"@@{k}@@", v)
@@ -523,14 +549,15 @@ def main(sources=None, now=None):
 
     co = top(D["rows"])
     def ch(k):
-        rows = [r for r in co if r.get(k) is not None]
+        by = {r["t"]: r["dc"] if k == "d1" and "dc" in r else r.get(k) for r in co}
+        rows = [r for r in co if by[r["t"]] is not None]
         if not rows: return None
-        n = sum(r["m"] for r in rows); t0 = sum(r["m"] / (1 + r[k] / 100) for r in rows)
-        ten = [r for r in co[:10] if r.get(k) is not None]
-        n10 = sum(r["m"] for r in ten); t10 = sum(r["m"] / (1 + r[k] / 100) for r in ten)
+        n = sum(r["m"] for r in rows); t0 = sum(r["m"] / (1 + by[r["t"]] / 100) for r in rows)
+        ten = [r for r in co[:10] if by[r["t"]] is not None]
+        n10 = sum(r["m"] for r in ten); t10 = sum(r["m"] / (1 + by[r["t"]] / 100) for r in ten)
         return {"all": round((n / t0 - 1) * 100, 2), "top10": round((n10 / t10 - 1) * 100, 2) if ten else None,
                 "rest": round(((n - n10) / (t0 - t10) - 1) * 100, 2) if len(rows) > len(ten) else None, "shareThen": round(t10 / t0 * 100, 2),
-                "shareNow": round(n10 / n * 100, 2), "up": sum(1 for r in rows if r[k] > 0), "count": len(rows)}
+                "shareNow": round(n10 / n * 100, 2), "up": sum(1 for r in rows if by[r["t"]] > 0), "count": len(rows)}
     names = {"Alphabet (Google)": "Alphabet", "Meta Platforms": "Meta", "Berkshire Hathaway": "Berkshire"}
     w = {"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "close": snap.isoformat(),
          "totalT": round(sum(r["m"] for r in co) / 1e12, 2), "top10T": round(sum(r["m"] for r in co[:10]) / 1e12, 2),
@@ -556,7 +583,7 @@ def main(sources=None, now=None):
     if os.path.exists(os.path.join(DIR, "company.html")):
         try:
             cov["pages"], said = PAGES.build(DIR, SITE, D["rows"], past, C, B, page_hist["sh"], L, marks, snap, clock, why,
-                                            ([start + dt.timedelta(days=i) for i in us_days], order), cov)
+                                            (sessions, order), cov, daily)
         except Exception as e:   # the main page is done, so it goes online without them, and the coverage check of the workflow reports it
             cov["pages"], said = 0, [f"company pages: none, {type(e).__name__}: {e}"]
         log += said

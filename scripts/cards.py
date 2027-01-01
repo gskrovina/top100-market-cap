@@ -109,16 +109,71 @@ def svg(pen, name, sub, place, value, when, moves, days, since, logo, brand):
             f'<g transform="translate({W - EDGE - 178} {EDGE + 4}) scale(.8) translate(-3.2 0)">{mark}</g>' + "".join(out) + "</svg>")
 
 
+def glow(v):
+    """The color of a lamp for a change of the total in percent, and a dark one for None."""
+    if v is None:
+        return "#10241b"
+    a, b, p = "#0a1c14", "#38dd92" if v >= 0 else "#ff6f55", 0.22 + 0.78 * min(1, abs(v) / 2)
+    return "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - p) + int(b[i:i + 2], 16) * p):02x}" for i in (1, 3, 5))
+
+
+def wrap(pen, s, size, room, font="Anybody-900-italic"):
+    """Lines of about the same length, as few as fit into `room`. No line is wider, except for a single long word."""
+    words, best = s.split(), None
+    for n in range(1, len(words) + 1):
+        lo, hi = max(pen.width(w, size, font) for w in words), room
+        def fill(wide):
+            lines = [words[0]]
+            for w in words[1:]:
+                if pen.width(lines[-1] + " " + w, size, font) <= wide:
+                    lines[-1] += " " + w
+                else:
+                    lines.append(w)
+            return lines
+        if len(fill(room)) <= n or n == len(words):
+            while hi - lo > size / 8:   # the narrowest column that still needs n lines
+                mid = (lo + hi) / 2
+                lo, hi = (lo, mid) if len(fill(mid)) <= n else (mid, hi)
+            return fill(hi)
+
+
 def annual(pen, year, value, under, cells, brand):
     """The picture of a year. `cells` is [(week, weekday, change of the total in percent)], with None for a day without a close."""
     step, top, out = (W - 2 * EDGE) / (cells[-1][0] + 1), 452, []
-    mix = lambda a, b, p: "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - p) + int(b[i:i + 2], 16) * p):02x}" for i in (1, 3, 5))
     for week, row, v in cells:
-        c = "#10241b" if v is None else mix("#0a1c14", "#38dd92" if v >= 0 else "#ff6f55", 0.22 + 0.78 * min(1, abs(v) / 2))
-        out.append(f'<circle cx="{EDGE + step * (week + 0.5):.1f}" cy="{top + step * (row + 0.5):.1f}" r="{step * 0.41:.1f}" fill="{c}"/>')
+        out.append(f'<circle cx="{EDGE + step * (week + 0.5):.1f}" cy="{top + step * (row + 0.5):.1f}" r="{step * 0.41:.1f}" fill="{glow(v)}"/>')
     size = min(84, 84 * (W - 2 * EDGE) / pen.width(value, 84))
     out += [text(EDGE, EDGE + 26, 32, "The top 100 in", MUTED), text(EDGE - 6, EDGE + 154, 156, str(year), INK, 900),
             text(EDGE - 3, 336, size, value, INK, 900), text(EDGE, 392, 30, under, MUTED)]
+    mark = re.sub(r"^<svg[^>]*>|</svg>$", "", brand)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="#000"/>' + dots() +
+            f'<g transform="translate({W - EDGE - 178} {EDGE + 4}) scale(.8) translate(-3.2 0)">{mark}</g>' + "".join(out) + "</svg>")
+
+
+def news(pen, when, head, logos, total, chg, lamps, brand):
+    """The picture of one close: the headline of its note, the logos of up to four companies in it, the total, and a lamp for each of
+    the last closes. A company without a logo has its first letter in `logos`. `chg` and `lamps` are changes of the total in percent,
+    and the last lamp is the one of this day."""
+    out, x, room = [text(EDGE, EDGE + 30, 32, when, MUTED)], EDGE, W - 2 * EDGE
+    for logo in logos[:4]:
+        src = "data:image/svg+xml;base64," + base64.b64encode(logo.encode()).decode() if logo.startswith("<") else logo
+        out.append(f'<rect x="{x}" y="{EDGE + 62}" width="88" height="88" rx="13" fill="#fff"/>' + (f'<image x="{x + 11}" y="{EDGE + 73}" width="66" height="66" href="{esc(src)}"/>' if len(logo) > 1 else
+                   text(x + 42 - pen.width(logo, 54) / 2, EDGE + 125, 54, logo, "#06170e", 900)))
+        x += 104
+    top, low = (238, 430) if logos else (150, 430)
+    size = next(z for z in range(96, 30, -2) if len(wrap(pen, head, z, room)) * z * 1.06 <= low - top)
+    lines = wrap(pen, head, size, room)
+    y = top + (low - top - len(lines) * size * 1.06) / 2 + size * 0.8
+    for i, l in enumerate(lines):
+        out.append(text(EDGE - 4, y + i * size * 1.06, size, l, INK, 900))
+    x = EDGE
+    for s, fill, weight in (("All 100 together", MUTED, 500), (total, INK, 700), (("+" if chg > 0 else "\u2212" if chg < 0 else "") + fix(abs(chg), 2) + "%", UP if chg > 0 else DOWN if chg < 0 else MUTED, 700), ("on the day", MUTED, 500)):
+        out.append(text(x, 490, 30, s, fill, weight)); x += pen.width(s, 30, f"Archivo-{weight}") + 16
+    out.append(text(W - EDGE, 490, 24, f"The last {len(lamps)} closes", MUTED, end=True))
+    step = room / len(lamps)
+    for i, v in enumerate(lamps):
+        cx, r = EDGE + step * (i + 0.5), min(15, step * 0.4)
+        out.append(f'<circle cx="{cx:.1f}" cy="548" r="{r:.1f}" fill="{glow(v)}"/>' + (f'<circle cx="{cx:.1f}" cy="548" r="{r + 5.5:.1f}" fill="none" stroke="{MARK}" stroke-width="4"/>' if i == len(lamps) - 1 else ""))
     mark = re.sub(r"^<svg[^>]*>|</svg>$", "", brand)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="#000"/>' + dots() +
             f'<g transform="translate({W - EDGE - 178} {EDGE + 4}) scale(.8) translate(-3.2 0)">{mark}</g>' + "".join(out) + "</svg>")
