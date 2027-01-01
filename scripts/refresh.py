@@ -39,6 +39,7 @@ from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cutline as CUT
 import filings as FILINGS
+import found as FOUND
 import history as HIST
 import pages as PAGES
 import profiles as PROFILES
@@ -494,7 +495,14 @@ def main(sources=None, now=None):
     for r in D["rows"]:
         if r["t"] in at:
             r["page"] = at[r["t"]]
-    html = tpl.replace("@@P@@", PAGES.listed(D["rows"]))
+    try:
+        plain = FOUND.plain(D["rows"], SIZE, order, [start + dt.timedelta(days=i) for i in us_days], snap, CUT.START, clock, L)
+    except Exception as e:   # the script of the page draws everything without them
+        plain = FOUND.NOTHING
+        log.append(f"plain text of the main page: none, {type(e).__name__}: {e}")
+    html = tpl
+    for k, v in {"P": PAGES.listed(D["rows"]), **plain}.items():
+        html = html.replace(f"@@{k}@@", v)
     html = html.replace("@@D@@", json.dumps(D, separators=(",", ":"), ensure_ascii=False))
     html = html.replace("@@H@@", json.dumps(page_hist, separators=(",", ":")))
     logos = os.path.join(DIR, "logos.json")   # one picture per ticker; a name without one shows its first letter

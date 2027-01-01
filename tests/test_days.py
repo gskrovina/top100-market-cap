@@ -7,6 +7,7 @@ from test_pages import DATA, Tags, fake_draw, line_of, read, stored   # this imp
 import cards as CARDS
 import cutline as CUT
 import days as DAYS
+import found as FOUND
 import history as HIST
 import pages as PAGES
 import parts as P
@@ -70,6 +71,14 @@ def test_pages_are_well_formed_and_their_links_lead_somewhere(made):
         if a[0] == "2":
             x = re.search(r'<script type="application/ld\+json">(.*?)</script>', text)[1]
             assert json.loads(x)["itemListElement"][-1]["item"] == f"{DAYS.HOME}{a}/"
+
+
+def test_the_text_on_the_main_page_agrees_with_the_year(made):
+    site, w, _ = made
+    text = FOUND.brief(w["rows"], 100, w["closes"][1], w["closes"][0], w["snap"], None, w["log"])
+    hit = re.search(r"([\d.]+)% (more|less) than at the end of " + str(w["snap"].year - 1), text)
+    said = f"a {'rise' if hit[2] == 'more' else 'fall'} of {hit[1]}%" if hit else " of 0.0%"
+    assert said in page(site, str(w["snap"].year)), text
 
 
 def test_a_company_page_shows_its_past_ranks(made):

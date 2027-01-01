@@ -20,12 +20,13 @@ from types import SimpleNamespace
 
 import cards as CARDS
 import cutline as CUT
+import found as FOUND
 import history as HIST
 import parts as P
 import reasons as WHY
+from found import HOME
 
 FIRST = CUT.START              # the closes before this day only feed the first changes
-HOME = "https://top100marketcap.com/"
 FULL = 2.0                     # a day that moves the total by this many percent lights its lamp fully
 TEN, MOST = 10, 8              # places in the monthly table, and companies in a list before the rest folds away
 MONTH = "January February March April May June July August September October November December".split()
@@ -429,9 +430,9 @@ def build(site, tpl, foot, tile, at, rows, now, past, closes, snap, size, notes,
     def put(address, title, desc, body, picture, day):
         url = f"{HOME}{address}/"
         os.makedirs(os.path.join(site, address), exist_ok=True)
-        trail = [("Top 100 by market cap", HOME)] + ([(f"The year {day.year}", f"{HOME}{day.year}/")] if day.year in K.years and address != str(day.year) else []) + [(title.split(",")[0].split(":")[0], url)]
+        trail = [(FOUND.NAME, HOME)] + ([(f"The year {day.year}", f"{HOME}{day.year}/")] if day.year in K.years and address != str(day.year) else []) + [(title.split(",")[0].split(":")[0], url)]
         crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(trail)]}
-        head = P.meta(title, desc, url, picture) + '\n<script type="application/ld+json">' + json.dumps(crumbs, separators=(",", ":")).replace("</", "<\\/") + "</script>"
+        head = P.meta(title, desc, url, picture) + "\n" + FOUND.script(crumbs)
         with open(os.path.join(site, address, "index.html"), "w", encoding="utf-8") as f:
             f.write(P.fill(tpl, TITLE=esc(title), DESC=esc(desc), META=head, STYLE=style + "\n", MAIN=body, FOOT=foot + script))
         out.append((url, day))

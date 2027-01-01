@@ -12,7 +12,7 @@ The 100 largest companies and the top assets by market cap, rebuilt every evenin
 
 ## How the refresh works
 
-`.github/workflows/refresh.yml` runs `scripts/refresh.py`. `.github/workflows/clock.yml` (see `scripts/clock.py`) starts it on time through `workflow_dispatch`: `mode=close` at 4:31 PM New York time, and `mode=intraday` every 15 minutes in market hours. If GitHub starts a kick after 4:31 PM and the close has not run, the clock runs it at once. Each kick stays awake for 340 minutes and then starts the next one, so the clock runs around the clock and mornings don't wait on GitHub's schedule. That is 4 to 5 kicks a day. Schedules every 2 hours restart it if the chain ever breaks. Five scheduled evening passes (21:40, 22:30, 00:10, 02:00 and 04:00 UTC) are a backup, because GitHub often starts scheduled runs late. Each pass is safe to repeat.
+`.github/workflows/refresh.yml` runs `scripts/refresh.py`. `.github/workflows/clock.yml` (see `scripts/clock.py`) starts it on time through `workflow_dispatch`: `mode=close` at 4:31 PM New York time, and `mode=intraday` every 15 minutes in market hours. On a holiday in New York those runs show closes only. If GitHub starts a kick after 4:31 PM and the close has not run, the clock runs it at once. Each kick stays awake for 340 minutes and then starts the next one, so the clock runs around the clock and mornings don't wait on GitHub's schedule. That is 4 to 5 kicks a day. Schedules every 2 hours restart it if the chain ever breaks. Five scheduled evening passes (21:40, 22:30, 00:10, 02:00 and 04:00 UTC) are a backup, because GitHub often starts scheduled runs late. Each pass is safe to repeat.
 
 Each name is read on its own from a chain of sources, and the first source with the latest closed session wins:
 
@@ -148,6 +148,14 @@ These pages come from the stored closes and share counts, and every run works th
 A company without a sentence shows only what its price, its share count and the exchange rate did. In a running year the weekly check waits until a company has been on its side of the line for 20 closes. In January it asks for the ones that are left.
 
 The style and the script of these pages are in `data/days.html`. A page of a company shows its past ranks and links to the days, and the date picker on the main page leads to them as well.
+
+## Search engines and assistants
+
+The main page draws its table with a script. Most assistants and some search engines run no scripts, so every run also writes the 100 rows, a short text about them and a few facts for search engines into the page (see `scripts/found.py`). The script then draws over those rows. When you change a column in `renderTable()` of `data/template.html`, change `table()` in `scripts/found.py` too.
+
+When a new close is online, the close run sends the addresses of the pages that it changed to IndexNow. That service passes them on to Bing, Yandex, Naver and others, so they read the new pages soon. The message holds no other data. It carries a key, and the search engines compare it with the file of the same name at the top of the site. Google takes no part in IndexNow and reads `sitemap.xml`.
+
+`COUNTER` in `scripts/found.py` turns on a visitor counter. Put the name of an account at goatcounter.com there, and every page loads its script and says so. Nobody is counted while it is empty.
 
 ## Design
 
