@@ -1,6 +1,6 @@
 {
  "close": "2026-12-31",
- "at": "2026-12-31T21:31:36Z",
+ "at": "2027-01-01T02:09:33Z",
  "mode": "close",
  "total": 100,
  "fresh": 99,
@@ -10,16 +10,13 @@
  "updated": 154,
  "rows": 155,
  "sources": {
-  "yahoo": 154
+  "yahoo": 153,
+  "coingecko": 1
  },
  "target": 95,
  "pct": 99.0,
  "followed": 144,
- "entered": [
-  "T-Mobile US"
- ],
- "left": [
-  "KLA"
- ],
+ "entered": [],
+ "left": [],
  "pages": 144
 }

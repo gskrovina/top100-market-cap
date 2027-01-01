@@ -1,22 +1,18 @@
-close 2026-12-31, read 2026-12-31T21:31+00:00
+close 2026-12-31, read 2027-01-01T02:09+00:00
 updated 154 of 155
-sources: yahoo 154
+sources: yahoo 153, coingecko 1
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
 not re-read this run but still current: 0
 older close kept: 1: International Holding Company
 history: 154 names, 293 US sessions from 2025-10-31
-top 100 total $61.8 T, 1-day -0.88%
-followed: 144 companies. Number 100 is T-Mobile US at $178.8 B, the smallest followed is China Life Insurance at $131.9 B
-entered the top 100: T-Mobile US
-left the top 100: KLA
+top 100 total $61.79 T, 1-day -0.89%
+followed: 144 companies. Number 100 is T-Mobile US at $178.8 B, the smallest followed is China Life Insurance at $131.0 B
+entered the top 100: none
+left the top 100: none
 2026-12-31: in T-Mobile US (#100, $178.8 B), out KLA (#103, $174.9 B)
 gap filled: GOLD (yahoo had no close for 2026-12-27)
 gap filled: SILVER (yahoo had no close for 2026-12-27)
 gap filled: PLAT (yahoo had no close for 2026-12-27)
 no data: IHC.AE International Holding Company (tried yahoo none, yahoo2 none, yfinance none, nasdaq none, coingecko none, frankfurter none)
 share counts read: 1 of 1 due
-value LLY: $1248.1 B from count and price, $1181.8 B before
-value ASML: $510.8 B from count and price, $522.0 B before
-value SAP: $234.4 B from count and price, $236.9 B before
-end of 2025 from count and price: 2 values moved by more than 2%, the most LLY $1015.4 B, before $961.6 B, T $174.8 B, before $170.9 B
 company pages: 144 of 144, pictures 144
