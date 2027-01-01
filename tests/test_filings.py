@@ -265,13 +265,16 @@ def test_the_list_for_the_weekly_check(tmp_path, capsys):
     assert lists[3] == ["Soon Co: Shares of the founders. Estimated for 2026-04-05"]
     assert lists[4] == ["Old Co: 384.5 million shares, entered for 2025-12-20, https://example.com/shares"]
     # Nobody sends the closes of the first one, so a person renews its value every two weeks.
-    old = lambda pd: list(todo.todo([{**rows[1], "pd": pd}], B, {}, C, [], dt.date(2026, 3, 30), F={"values": {"OUT": []}}).values())[5]
+    old = lambda pd: list(todo.todo([{**rows[1], "pd": pd}], B, {}, C, [], dt.date(2026, 3, 30), F={"values": {"OUT": []}}).values())[6]
     assert old("2026-03-16") == [] and old("2026-03-15") == ["Out Co (OUT): the value here is that of 2026-03-15"]
+    # A company with several kinds of shares: the SEC's data has no count for it, so a person copies the new one.
+    N = {"OUT": {"n": [["2025-06-30", "cover", 5, 0, "Class A"], ["2025-09-30", "cover", 5, 1, "Class A"]], "u": ["https://example.com/q2", "https://example.com/q3"]}}
+    assert list(todo.todo(rows, B, {}, C, [], dt.date(2026, 3, 30), N=N).values())[5] == ["Out Co (OUT): the newest count here is that of 2025-09-30, https://example.com/q3"]
     # A sentence for these 12 months is there already.
     B["LOSS"]["why"], B["DEAR"]["why"] = ["2025-12-31", "It paid a fine."], ["2025-09-30", "An older one."]
     assert [x.split(" (")[0] for x in list(todo.todo(rows, B, {"US": NAMES}, C, [], dt.date(2026, 3, 30)).values())[2]] == ["Dear Co"]
     # With the stored data, and with a report of the run that names a company.
-    for f in ("data.json", "results.json", "shares.json", "sec.json", "filings.json", "scan.json", "log.json", "facts.json"):
+    for f in ("data.json", "results.json", "shares.json", "sec.json", "filings.json", "scan.json", "log.json", "facts.json", "counts.json"):
         shutil.copy(os.path.join(ROOT, "data", f), tmp_path / f)
     os.mkdir(tmp_path / "site")
     (tmp_path / "site" / "report.txt").write_text("Top 100\n  a person has to enter these reports: 1: Odd Co (to 2026-03-31, no figure for the sales)\n")

@@ -256,7 +256,7 @@ def page(K, snap, clock):
     out.append('<div class="pair">' + P.section(3, "Follow these dates in your calendar",
         "<p>Your calendar app can show every unlock and share issue that has a day. When a day moves or a new one comes in, your calendar changes with it.</p>"
         f'<p><a class="go" href="{feed.replace("https:", "webcal:")}">Open in Apple Calendar</a></p><p>For Google Calendar, use a computer: next to Other calendars select +, then From URL, and paste this address.</p><p><code>{feed}</code></p>'
-        '<p class="cap">The calendar holds dates, share counts and sources, and no prices.</p>', at="calendar") + P.section(4, "How an unlock works",
+        '<p class="cap">The calendar holds dates, share counts and sources, and no prices. The same events are in <a href="/data/#share-events">a file for Excel and other programs</a>.</p>', at="calendar") + P.section(4, "How an unlock works",
         "<p>Before a company goes public, the people who already own its shares often agree to keep them for a set time. That agreement is the lockup, and the day on which it ends is the unlock. From then on the holders may sell. "
         "The amounts on this page are the most that can be sold.</p>"
         "<p>Many lockups end in steps. A step can have a fixed day, or it can follow an earnings report. In the second case the day on this page is an estimate until the company names the day of its report.</p>"

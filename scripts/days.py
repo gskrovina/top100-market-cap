@@ -181,7 +181,7 @@ def day_page(K, d):
     more = lambda rows: P.table(["Country", "Companies", "Share of the value"], rows)
     side.append(P.section(6, "Countries", more(lines[:MOST]) + (f"<details><summary>Show {len(lines) - MOST} more</summary>{more(lines[MOST:])}</details>" if len(lines) > MOST else "")))
     note = (f'<p class="cap">Each value is the closing price of that day times the number of shares on that day, in US dollars. Exchanges in Asia and Europe closed some hours before New York. '
-            f'The change on one day is that of the share price in the currency of its exchange. The last column is the rank at the latest reading.</p>')
+            f'The change on one day is that of the share price in the currency of its exchange. The last column is the rank at the latest reading. The ranks of every close are in <a href="/data/#top-100-by-day">one file</a>.</p>')
     left_col = P.section(1, "The ranking", full_table(K, d, before) + note, f" <small>{long(d)}</small>")
     body = f'{hero}\n<div class="wrap sheet"><div class="col">{left_col}</div>\n<div class="col">{"".join(side)}<section style="--o:7"><a class="go" href="/#{d}">Open this day in the ranking</a></section></div></div>'
     title = f"The 100 largest companies on {said(d)}, by market cap"

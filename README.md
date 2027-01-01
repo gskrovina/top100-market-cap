@@ -7,6 +7,8 @@ The 100 largest companies and the top assets by market cap, rebuilt every evenin
 - The year 2026 on one page: https://top100marketcap.com/2026/
 - The top 100 at each US close since December 1, 2025, for example: https://top100marketcap.com/2026-03-31/
 - The unlock calendar: https://top100marketcap.com/unlocks/, and for a calendar app: https://top100marketcap.com/unlocks.ics
+- How each number is made, with every correction: https://top100marketcap.com/method/
+- Files that anyone may reuse: https://top100marketcap.com/data/
 - Widget feed: https://top100marketcap.com/widget-data.json
 - Backup copy of the same files (works even if Pages is down): https://raw.githubusercontent.com/gskrovina/top100-market-cap/main/data/site/
 
@@ -94,6 +96,7 @@ The other 74 companies need a person. Most of them report outside the United Sta
 - unlock days that were estimates and are now less than two weeks away
 - share counts that a person entered more than 92 days ago
 - the value of International Holding Company, once it is more than two weeks old
+- companies with a new report whose printed share count is not in `data/counts.json` yet
 - companies that nobody follows yet and that came close to rank 100
 - companies that came into the top 100 this year or dropped out, as long as `data/years.json` has no sentence about them
 
@@ -105,9 +108,11 @@ Work through it in this order:
 4. Write the sentences for `why` from what the report says.
 5. Compare each estimated unlock day with the company's own report, then correct it in `data/shares.json`.
 6. Look up the newest count of each company on the list of share counts. Put it and its day into `now`, and the source into `own`. For a company without daily closes, add its newest value to `values` in `data/facts.json`.
-7. Add the companies that came close, as "Which companies are followed" describes.
-8. Find out why each company on the last list moved, and write one sentence with its source into `data/years.json`.
-9. Run `python -m pytest -q tests`, push a branch and read the figures of these companies in the run report.
+7. Copy the share count from the first page of each new report on that list into `data/counts.json`, as "How each number is made" describes.
+8. Add the companies that came close, as "Which companies are followed" describes.
+9. Find out why each company on the last list moved, and write one sentence with its source into `data/years.json`.
+10. If a figure on the site was wrong, add a line to `data/corrections.json`.
+11. Run `python -m pytest -q tests`, push a branch and read the figures of these companies in the run report.
 
 ## The cut line and its log
 
@@ -151,6 +156,31 @@ A company without a sentence shows only what its price, its share count and the 
 
 The style and the script of these pages are in `data/days.html`. A page of a company shows its past ranks and links to the days, and the date picker on the main page leads to them as well.
 
+## How each number is made
+
+https://top100marketcap.com/method/ writes out the calculation of every company that is followed: share count, price, exchange rate and market cap, each with its source (see `scripts/method.py`). `/method/#nvidia` opens with NVIDIA. Below it stand the rules, the sources, the schedule, the corrections and the limits. Their texts are in `scripts/method.py`, so a change to a rule of the site belongs there too. The style and the script are in `data/method.html`.
+
+`data/corrections.json` lists every correction, the newest one first. Add one when a figure on the site was wrong and is now right:
+
+```json
+{"d": "2026-12-24", "t": "Bitcoin", "x": "What was wrong, and why.",
+ "what": "Price at the close of Dec 23, 2026", "r": [["Bitcoin", "$48,306", "$46,999"]]}
+```
+
+`d` is the day on which the right figure went online. `what` and `r` can stay out. A row of `r` holds a ticker or a plain name, the old figure and the right one.
+
+`data/counts.json` holds the share counts as the companies print them, with the day, the place in the report and the link (see `scripts/counts.py`). The ranking does not use them. The page of a company puts the newest one next to the count that the ranking uses, so a reader can compare the two. The close run adds the counts of every new report that it reads at the SEC, and it leaves out a count that does not fit the stored one. A person enters the rest, for example those of a company with several kinds of shares.
+
+## Files to reuse
+
+https://top100marketcap.com/data/ offers six tables as CSV and as JSON (see `scripts/files.py`): the ranks of every US close, the entries and exits, the printed share counts, sales and profit, the share events, and facts about each company. Every run writes them again under the same addresses. `tables()` describes each table once, and the files, the page, `datapackage.json` and the facts for search engines all follow from there. Keep the names of the files and of the columns, because other people build on them. A new column goes to the end.
+
+The files are under the licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Anyone may copy, change and sell them when they name top100marketcap.com, link to it and say what they changed. The licence holds for these files only. It does not cover the code, the logos or the prices on the pages.
+
+No file holds a price or a value in dollars, because Yahoo does not let others pass its data on. For the same reason the share counts in the files come from `data/counts.json`, and the float stays out. Before you add a column, check where its figures come from.
+
+The same run writes `llms.txt`, a short map of the site for AI assistants.
+
 ## Search engines and assistants
 
 The main page draws its table with a script. Most assistants and some search engines run no scripts, so every run also writes the 100 rows, a short text about them and a few facts for search engines into the page (see `scripts/found.py`). The script then draws over those rows. When you change a column in `renderTable()` of `data/template.html`, change `table()` in `scripts/found.py` too.
@@ -185,6 +215,6 @@ Checks:
 - When a source skips a session, the stored close fills the gap, so a 1-day move never covers two days.
 - A move is measured inside one source, so two providers' price levels never mix.
 - A move above 25% needs a second source to agree within 2%. An exchange rate that moves more than 3% needs one too. A jump that lasts for a second session is used without one. The price of a second listing, such as ICBC in Shanghai, always waits for that second session.
-- `data/site/coverage.json` records how many of the top 100 are current. A close run fails, and GitHub emails you, when fewer than 95 are or when pages of companies or of days are missing.
+- `data/site/coverage.json` records how many of the top 100 are current. A close run fails, and GitHub emails you, when fewer than 95 are or when pages of companies or of days, the files or the method page are missing.
 
 Tests: `python -m pytest tests` (offline, no network). A push to any branch other than `main` runs the tests and then a dry run against the live sources. A failed test stops that run. The dry run publishes nothing, so its annotations list the P/E ratio, the yield and the beta of every name. In a daily run a failed test only warns, because some tests read the stored data, which changes every day. `REFRESH_SKIP=yahoo,yahoo2` rehearses an outage.
