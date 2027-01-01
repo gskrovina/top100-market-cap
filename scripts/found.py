@@ -18,7 +18,9 @@ HOME, NAME = "https://top100marketcap.com/", "Top 100 by market cap"
 KEY = "57ac8fbcee8fc4608634e17aa85530a3"
 ENGINES = "https://api.indexnow.org/indexnow"   # passes the message on to Bing, Yandex, Naver and the others
 MOST = 10000
-COUNTER = ""   # the name of an account at goatcounter.com. With an empty name the pages count nobody.
+COUNTER = "top100"   # the name of the account at goatcounter.com. With an empty name the pages count nobody.
+SCRIPT = "https://gc.zgo.at/count.v5.js"   # its versions and their fingerprints: https://www.goatcounter.com/help/countjs-versions
+PRINT = "sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"
 LAND = {"USA": "the United States", "UK": "the United Kingdom", "UAE": "the United Arab Emirates", "Netherlands": "the Netherlands"}
 
 
@@ -93,14 +95,21 @@ def script(data):
 
 
 def counter():
-    """The script that counts a visit. It comes from goatcounter.com, sets no cookies and keeps no IP address."""
-    return f'<script data-goatcounter="https://{COUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if COUNTER else ""
+    """Loads the script of goatcounter.com that counts a visit. It runs on the site itself, and copies of a page elsewhere count nobody.
+    A browser refuses the script when its text does not match the fingerprint."""
+    return ('<script>if (location.hostname === "' + HOME.split("/")[2] + '") { const s = document.createElement("script"); '
+            f's.dataset.goatcounter = "https://{COUNTER}.goatcounter.com/count"; s.crossOrigin = "anonymous"; s.integrity = "{PRINT}"; s.src = "{SCRIPT}"; '
+            "document.head.append(s); }</script>") if COUNTER else ""
 
 
-def counted():
-    """What the page says about it."""
-    return ('<a href="https://www.goatcounter.com/">GoatCounter</a> counts the visits to this site. It keeps the address of the page, the kind of browser and the country of the visitor. '
-            "It sets no cookies, and it does not store IP addresses.") if COUNTER else ""
+def counted(full=False):
+    """What the page says about it. The main page names everything that is kept."""
+    if not COUNTER:
+        return ""
+    name = '<a href="https://www.goatcounter.com/">GoatCounter</a>'
+    return (f"{name} counts the visits to top100marketcap.com. It adds up which pages were opened in each hour and which sites led there. "
+            "It also counts the browsers, systems, screen widths, languages and locations of the visitors. The counter works without cookies and stores no IP addresses."
+            if full else f"{name} counts the visits to this site. It works without cookies and stores no IP addresses.")
 
 
 NOTHING = dict.fromkeys("TRBJV", "")
@@ -109,7 +118,7 @@ NOTHING = dict.fromkeys("TRBJV", "")
 def plain(rows, size, order, days, snap, first, clock=None, log=None):
     """What refresh.py puts into template.html: {"R": the text for @@R@@, ...}."""
     return {"T": f"${fix(sum(r['m'] for r in largest(rows)[:size]) / 1e12, 1)} trillion", "R": table(rows, size), "B": brief(rows, size, order, days, snap, clock, log),
-            "J": facts(snap, first, size) + counter(), "V": f'<h2>Visits</h2>\n  <p class="wide">{counted()}</p>' if COUNTER else ""}
+            "J": facts(snap, first, size) + counter(), "V": f'<h2>Visits</h2>\n  <p class="wide">{counted(full=True)}</p>' if COUNTER else ""}
 
 
 def changed(folder):

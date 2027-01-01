@@ -524,5 +524,5 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
     open(os.path.join(site, "sitemap.xml"), "w", encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"<url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in [(u, snap) for u in [HOME] + [url for _, url, *_ in made]] + dated) + "</urlset>\n")
     open(os.path.join(site, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {HOME}sitemap.xml\n")
-    open(os.path.join(site, FOUND.KEY + ".txt"), "w").write(FOUND.KEY + "\n")
+    open(os.path.join(site, FOUND.KEY + ".txt"), "w").write(FOUND.KEY)   # the key alone, because a search engine may compare the whole file
     return len(made), [f"company pages: {len(made)} of {len(co)}, pictures {drawn}"] + notes

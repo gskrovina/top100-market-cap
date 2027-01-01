@@ -157,7 +157,9 @@ The main page draws its table with a script. Most assistants and some search eng
 
 When a new close is online, the close run sends the addresses of the pages that it changed to IndexNow. That service passes them on to Bing, Yandex, Naver and others, so they read the new pages soon. The message holds no other data. It carries a key, and the search engines compare it with the file of the same name at the top of the site. Google takes no part in IndexNow and reads `sitemap.xml`.
 
-`COUNTER` in `scripts/found.py` turns on a visitor counter. Put the name of an account at goatcounter.com there, and every page loads its script and says so. Nobody is counted while it is empty.
+GoatCounter counts the visits. `COUNTER` in `scripts/found.py` is the name of the account, and the numbers are at https://top100.goatcounter.com. Every page says at its end that it counts. With an empty name the pages count nobody.
+
+The script of the counter is pinned to one version by its fingerprint (`SCRIPT` and `PRINT`), and a browser refuses the file when somebody has changed it. It runs on top100marketcap.com only, so a copy of a page elsewhere counts nobody. Each tab and each company that a visitor opens on the main page counts under an address such as `/#unlocks`.
 
 ## Design
 

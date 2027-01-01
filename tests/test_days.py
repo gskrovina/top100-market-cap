@@ -66,6 +66,7 @@ def test_pages_are_well_formed_and_their_links_lead_somewhere(made):
         tags = Tags()
         tags.feed(main + "</main>")
         assert not tags.wrong and not tags.open, (a, tags.wrong, tags.open)
+        assert text.count(".goatcounter.com/count") == text.count("stores no IP addresses") == bool(FOUND.COUNTER), a
         for u in set(re.findall(r'(?:href|src)="/([^"#?]*)"', text)):
             assert (site / u).exists(), (a, u)
         if a[0] == "2":

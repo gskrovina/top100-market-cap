@@ -2439,7 +2439,7 @@ function start(saved){
   window.addEventListener("hashchange", () => {
     route();
     const g = window.goatcounter, h = location.hash.slice(1);   // with a counter in the page, each tab and each company counts as a page (found.py)
-    if (g && g.count && h) g.count({path:"/#" + h, title:h});
+    if (g && g.count && h) g.count({path:"/#" + h, title:h, referrer:""});
   });
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { if (Math.abs(($("map").clientWidth || 0) - mapW) > 2) renderMap(false); }).observe($("map"));
   if (D.ctx && D.ctx.gdp) $("src-gdp").hidden = false;

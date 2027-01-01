@@ -70,7 +70,7 @@ def test_the_text_fits_the_stored_data(real):
 
 
 def test_facts_for_search_engines(real):
-    site, data = json.loads(re.fullmatch(r'<script type="application/ld\+json">(.*)</script>', told(real)["J"])[1])["@graph"]
+    site, data = json.loads(re.match(r'<script type="application/ld\+json">(.*?)</script>', told(real)["J"])[1])["@graph"]
     assert site["@type"] == "WebSite" and site["url"] == data["url"] == "https://top100marketcap.com/"
     assert data["temporalCoverage"] == f"2025-12-01/{real['snap']}" and data["dateModified"] == str(real["snap"]) and 50 < len(data["description"]) < 5000
     assert "distribution" not in data   # prices and values stay out of downloads
@@ -90,12 +90,21 @@ def test_the_letter_of_a_name_without_a_logo_is_no_text(real, tmp_path, monkeypa
     page = (tmp_path / bare["page"] / "index.html").read_text(encoding="utf-8")
     assert f'<span class="av" data-l="{bare["n"][0]}" aria-hidden="true"></span><b>{P.esc(bare["n"])}</b>' in page and ".av[data-l]::before{content:attr(data-l)}" in page
     # A counter is on every page, and the page says so.
-    assert page.count("https://example.goatcounter.com/count") == 1 and "It sets no cookies" in page
-    assert (tmp_path / f"{FOUND.KEY}.txt").read_text() == FOUND.KEY + "\n" and re.fullmatch(r"[0-9a-f]{32}", FOUND.KEY)
+    for name in (bare["page"], "unlocks"):
+        page = (tmp_path / name / "index.html").read_text(encoding="utf-8")
+        assert page.count('"https://example.goatcounter.com/count"') == 1 and "It works without cookies" in page, name
+    assert (tmp_path / f"{FOUND.KEY}.txt").read_bytes() == FOUND.KEY.encode() and re.fullmatch(r"[0-9a-f]{32}", FOUND.KEY)
 
 
-def test_nobody_is_counted_without_an_account(real):
-    assert FOUND.COUNTER or "goatcounter" not in json.dumps([told(real), FOUND.counter(), FOUND.counted()])
+def test_the_counter_runs_on_the_site_only_and_from_a_pinned_script(real, monkeypatch):
+    for name, n in (("example", 1), ("", 0)):
+        monkeypatch.setattr(FOUND, "COUNTER", name)
+        said = told(real)
+        assert said["J"].count("goatcounter.com/count") == n and said["V"].count("stores no IP addresses") == n
+        assert ("goatcounter" in json.dumps([said, FOUND.counter(), FOUND.counted()]).lower()) == bool(n)   # nobody is counted without an account
+        if n:
+            assert said["J"].count('if (location.hostname === "top100marketcap.com")') == 1 and "<script src" not in said["J"] and "<script async" not in said["J"]
+    assert re.fullmatch(r"https://gc\.zgo\.at/count\.v\d+\.js", FOUND.SCRIPT) and re.fullmatch(r"sha384-[A-Za-z0-9+/]{64}", FOUND.PRINT)
 
 
 def test_search_engines_hear_about_a_close_once(tmp_path):
