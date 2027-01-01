@@ -149,6 +149,23 @@ def gates(pen, day, value, under, bars, months, top, brand):
             f'<g transform="translate({W - EDGE - 178} {EDGE + 4}) scale(.8) translate(-3.2 0)">{mark}</g>' + "".join(out) + "</svg>")
 
 
+def equation(pen, name, rows, brand):
+    """The picture of the page with the calculations: how the market cap of one company is made, written out as on paper.
+    `rows` is [(sign, number, words)], and the last one is the market cap."""
+    lines, size = pen.fit(name, W - 2 * EDGE - 220, 62, 44)
+    out, edge, step = [text(EDGE, EDGE + 26, 32, "How each number is made", MUTED)], 742, 78 if len(rows) > 3 else 96
+    out += [text(EDGE - 3, EDGE + 92 + i * size, size, l, INK, 900) for i, l in enumerate(lines)]
+    (sign, total, words), top, last = rows[-1], H - 222 - step * (len(rows) - 2), min(104, 104 * (edge - EDGE - 70) / pen.width(rows[-1][1], 104))
+    for i, (op, n, what) in enumerate(rows[:-1]):
+        y, big = top + i * step, min(64, 64 * (edge - EDGE - 60) / pen.width(n, 64, "Archivo-700"))
+        out += [text(EDGE, y, 56, op, MARK, 700)] * bool(op) + [text(edge, y, big, n, INK, 700, end=True), text(edge + 28, y, 30, what, MUTED)]
+    out += [f'<rect x="{EDGE}" y="{H - 192}" width="{W - 2 * EDGE}" height="5" fill="#fff"/>', text(EDGE, H - 84, 64, sign, MARK, 700),
+            text(edge, H - 84, last, total, INK, 900, end=True), text(edge + 28, H - 84, 30, words, MUTED)]
+    mark = re.sub(r"^<svg[^>]*>|</svg>$", "", brand)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="#000"/>' + dots() +
+            f'<g transform="translate({W - EDGE - 178} {EDGE + 4}) scale(.8) translate(-3.2 0)">{mark}</g>' + "".join(out) + "</svg>")
+
+
 def png(job):
     """Write one file. Returns what went wrong, or None."""
     path, picture, fonts = job

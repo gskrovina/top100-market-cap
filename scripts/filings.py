@@ -16,7 +16,8 @@ data/sec.json, edited by people:
 
 A report goes in only when it passes every check in `doubt`. Otherwise the older rows stay, and the
 report of the run names the company, so that a person enters that one. The number of shares on the last
-day of a report goes to shares.py, which has a check of its own.
+day of a report goes to shares.py, which has a check of its own. Every count that the report prints goes to
+counts.py with its link.
 
 To see what the SEC has for a company: python scripts/filings.py data MU. It writes nothing.
 """
@@ -103,17 +104,30 @@ def pick(L, a, b, first=False, by=None):
     return None
 
 
-def count(files, end):
-    """Millions of shares outstanding on the last day of a report: the line of the balance sheet, or the
+def sheet(files, end):
+    """(shares outstanding on the last day of a report, number of the filing): the line of the balance sheet, or the
     shares issued less the ones that the company holds itself. None when the data has neither."""
     def at(name):
         hits = [f for file in files for f in file["facts"].get("us-gaap", {}).get(name, {}).get("units", {}).get("shares", []) if f["end"] == end and not f.get("start")]
         new = max((f["filed"] for f in hits), default=None)
         # One report can print a figure in full and in millions. The one in full has fewer zeros at its end.
-        return max((f["val"] for f in hits if f["filed"] == new), key=lambda v: len(str(v).rstrip("0")), default=None)
+        return max(((f["val"], f["accn"]) for f in hits if f["filed"] == new), key=lambda x: len(str(x[0]).rstrip("0")), default=None)
     n, issued, own = map(at, ("CommonStockSharesOutstanding", "CommonStockSharesIssued", "TreasuryStockCommonShares"))
-    n = n or (issued - own if issued and own is not None else None)
-    return n and n / 1e6
+    return n if n and n[0] else (issued[0] - own[0], issued[1]) if issued and issued[0] and own else None
+
+
+def count(files, end):
+    """The same in millions, or None."""
+    n = sheet(files, end)
+    return n and n[0] / 1e6
+
+
+def printed(files, listing, end, link):
+    """The counts of shares in the report to the day `end`, for counts.py: [(day, place, shares, link), ...]"""
+    f, n = listing["filings"]["recent"], sheet(files, end)
+    a = next((a for form, day, a in zip(f["form"], f["reportDate"], f["accessionNumber"]) if form in FORMS and day == end), None)
+    cover = {(x["end"], x["val"]) for file in files for x in file["facts"].get("dei", {}).get("EntityCommonStockSharesOutstanding", {}).get("units", {}).get("shares", []) if x["accn"] == a}
+    return ([(end, "sheet", n[0], link(n[1]))] if n else []) + [(day, "cover", v, link(a)) for day, v in sorted(cover)]
 
 
 def millions(f):
@@ -279,9 +293,10 @@ def linker(ciks, listings, old):
     return link
 
 
-def refresh(X, B, S, names, today, get=None, counts=None):
+def refresh(X, B, S, names, today, get=None, counts=None, prints=None):
     """Look for newer reports of the companies in S and put them into X. Returns lines for the report of the run.
-    `counts` takes the number of shares on the last day of the report before and of the new one."""
+    `counts` takes the number of shares on the last day of the report before and of the new one, and `prints` takes
+    every count that the new report prints, with its link."""
     get, log, came, person = get or ask, [], [], []
     for t in [t for t, x in X.items() if t not in B or last(x) <= last(B[t])]:
         del X[t]       # a person has entered this report or a newer one
@@ -303,8 +318,10 @@ def refresh(X, B, S, names, today, get=None, counts=None):
             files = [get(f"api/xbrl/companyfacts/CIK{x:010d}.json") for x in c]
             if counts is not None:
                 counts[t] = [(d, count(files, d)) for d in (ends[t].isoformat(), found[0])]
-            L = lines(files, S[t])
-            new = block(L, R.day(found[0]), linker(c, listings, now[t]))
+            L, link = lines(files, S[t]), linker(c, listings, now[t])
+            if prints is not None:
+                prints[t] = printed(files, listings[c[0]], found[0], link)
+            new = block(L, R.day(found[0]), link)
             why = doubt(now[t], new, L) if new else "its figures are not in the SEC's data"
         except Busy as e:
             log.append(f"the SEC did not answer ({e}), {len(due) - i} of {len(due)} companies wait for the next run")
