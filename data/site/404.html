@@ -21,6 +21,7 @@
   --mp-0:#34463e; --mp-u0:#1d4a34; --mp-d0:#50302b; --mp-up:#0a8a4c; --mp-down:#c93425; --mp-gap:#000000;
   --bg:#eef2ef; --surface:#ffffff; --ink:#06170e; --muted:#53645a; --line:#d5ded8; --mark:#ffd91a; --on-mark:#04140c;
   --up:#067a45; --down:#c22f1c; --hm-0:#dfe7e2; --hm-up:#4cbd84; --hm-down:#ef8a75;
+  --u1:#2563eb; --u2:#d97706; --u3:#7c3aed; --u4:#8a8f84;   /* companies in the charts of unlocks */
   --av-s:60%; --av-l:86%;
   --display:"Anybody","Arial Black",Arial,sans-serif;
   --body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -28,10 +29,12 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#050b08; --surface:#0c1712; --ink:#edf5f0; --muted:#93ab9e; --line:#1f3128; --mark:#ffd91a; --on-mark:#04140c;
-  --up:#4ad295; --down:#ff8d76; --hm-0:#1a3024; --hm-up:#1e8a5b; --hm-down:#b24a39; --av-s:32%; --av-l:27%; color-scheme:dark}}
+  --up:#4ad295; --down:#ff8d76; --hm-0:#1a3024; --hm-up:#1e8a5b; --hm-down:#b24a39; --av-s:32%; --av-l:27%;
+  --u1:#5b8df5; --u2:#d28a12; --u3:#9b7bef; --u4:#8a9085; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#050b08; --surface:#0c1712; --ink:#edf5f0; --muted:#93ab9e; --line:#1f3128; --mark:#ffd91a; --on-mark:#04140c;
-  --up:#4ad295; --down:#ff8d76; --hm-0:#1a3024; --hm-up:#1e8a5b; --hm-down:#b24a39; --av-s:32%; --av-l:27%; color-scheme:dark}
+  --up:#4ad295; --down:#ff8d76; --hm-0:#1a3024; --hm-up:#1e8a5b; --hm-down:#b24a39; --av-s:32%; --av-l:27%;
+  --u1:#5b8df5; --u2:#d28a12; --u3:#9b7bef; --u4:#8a9085; color-scheme:dark}
 *{box-sizing:border-box;font-variant-numeric:tabular-nums!important}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -40,17 +43,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 14.5px/1.5 var(--bo
 a{color:inherit}
 button{font:inherit;color:inherit}
 .up{color:var(--up)} .down{color:var(--down)} .na{color:var(--muted)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.av[data-l]::before{content:attr(data-l)}   /* the first letter is a drawing, so copied text and search engines get the name alone */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>try{const t=localStorage.getItem("mc100-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const t=localStorage.getItem("mc100-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script><script>if (location.hostname === "top100marketcap.com") { const s = document.createElement("script"); s.dataset.goatcounter = "https://top100.goatcounter.com/count"; s.crossOrigin = "anonymous"; s.integrity = "sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"; s.src = "https://gc.zgo.at/count.v5.js"; document.head.append(s); }</script>
 <style>
 /* The colors, the fonts and the mark above come from template.html. This page scrolls as a whole. */
 html,body{height:auto}
 body{display:block;overflow:visible;background:var(--surface);font-size:15px}
 a{text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:3px}
 img{display:block}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .wrap{max-width:1180px;margin-inline:auto;padding-inline:20px}
 
 .bar{background:#000;color:#fff}
@@ -133,7 +137,7 @@ small{font-size:12.5px;line-height:1.35;color:var(--muted)}
 .room{margin-top:26px}
 .tag.a{transform:translateY(-100%)}.tag.z{transform:translate(-100%,-100%)}
 .at{position:absolute;top:0;bottom:0;width:1px;background:var(--ink);opacity:.45}
-#days .pl{touch-action:pan-y;cursor:crosshair}
+.line .pl{touch-action:pan-y;cursor:crosshair}
 .bars .pl{display:flex;height:210px}
 .bars .b{position:relative;flex:1;display:flex;align-items:flex-end;justify-content:center}
 .bars .b i{display:block;width:min(74%,24px);min-height:1px;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--ink) 30%,var(--surface))}
@@ -208,10 +212,10 @@ footer p{max-width:92ch;margin:0 0 8px}
   <form class="find" id="find"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input type="search" list="names" placeholder="Find a company" aria-label="Find a company by name or ticker" autocomplete="off"><datalist id="names"></datalist></form>
 </div></header>
 <main>
-<div class="wrap gone" id="lost"><h1>There is no page at this address</h1><p>Look for a company by name or ticker in the field at the top, or <a href="/">open the ranking</a>.</p></div>
+<div class="wrap gone" id="lost"><h1>There is no page at this address</h1><p>Look for a company by name or ticker in the field at the top, or <a href="/">open the ranking</a>. The pages of past days start on Dec 1, 2025.</p><script type="application/json" id="dates">["2025-12-01","2025-12-02","2025-12-03","2025-12-04","2025-12-05","2025-12-08","2025-12-09","2025-12-10","2025-12-11","2025-12-12","2025-12-15","2025-12-16","2025-12-17","2025-12-18","2025-12-19","2025-12-22","2025-12-23","2025-12-24","2025-12-26","2025-12-29","2025-12-30","2025-12-31","2026-01-02","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-23","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-06","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-01","2026-05-04","2026-05-05","2026-05-06","2026-05-07","2026-05-08","2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-18","2026-05-19","2026-05-20","2026-05-21","2026-05-22","2026-05-26","2026-05-27","2026-05-28","2026-05-29","2026-06-01","2026-06-02","2026-06-03","2026-06-04","2026-06-05","2026-06-08","2026-06-09","2026-06-10","2026-06-11","2026-06-12","2026-06-15","2026-06-16","2026-06-17","2026-06-18","2026-06-22","2026-06-23","2026-06-24","2026-06-25","2026-06-26","2026-06-29","2026-06-30","2026-07-01","2026-07-02","2026-07-06","2026-07-07","2026-07-08","2026-07-09","2026-07-10","2026-07-13","2026-07-14","2026-07-15","2026-07-16","2026-07-17","2026-07-20","2026-07-21","2026-07-22","2026-07-23","2026-07-24","2026-07-27","2026-07-28","2026-07-29","2026-07-30","2026-07-31","2026-08-03","2026-08-04","2026-08-05","2026-08-06","2026-08-07","2026-08-10","2026-08-11","2026-08-12","2026-08-13","2026-08-14","2026-08-17","2026-08-18","2026-08-19","2026-08-20","2026-08-21","2026-08-24","2026-08-25","2026-08-26","2026-08-27","2026-08-28","2026-08-31","2026-09-01","2026-09-02","2026-09-03","2026-09-04","2026-09-08","2026-09-09","2026-09-10","2026-09-11","2026-09-14","2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-19","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-27","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-28","2026-12-29","2026-12-30","2026-12-31"]</script></div>
 </main>
 <footer><div class="wrap">
-<p>This page is made again after every US close, and every 15 minutes while the US market is open. Prices, dividends and exchange rates come from <a href="https://finance.yahoo.com/">Yahoo Finance</a>. Sales and profit come from the reports of the companies. The value at the end of each year before 2025 comes from <a href="https://companiesmarketcap.com/">companiesmarketcap.com</a>.</p><p><a href="/#companies">The main page</a> explains each figure and its limits. Nothing here is advice to buy or sell.</p>
+<p>This page is made again after every US close, and every 15 minutes while the US market is open. Prices, dividends and exchange rates come from <a href="https://finance.yahoo.com/">Yahoo Finance</a>. Sales and profit come from the reports of the companies. The value at the end of each year before 2025 comes from <a href="https://companiesmarketcap.com/">companiesmarketcap.com</a>.</p><p><a href="/method/">How each number is made</a> names the sources, the rules and every correction. The ranks, the share counts and the sales are <a href="/data/">files that anyone may reuse</a>. Nothing here is advice to buy or sell.</p><p><a href="https://www.goatcounter.com/">GoatCounter</a> counts the visits to this site. It works without cookies and stores no IP addresses.</p>
 </div></footer>
 <script>
 (function(){
@@ -219,18 +223,17 @@ footer p{max-width:92ch;margin:0 0 8px}
   // The readout beside a chart's heading follows the pointer and goes back to the latest value.
   const read = (id, t) => { const e = $(id); if (e) e.textContent = t || e.dataset.d; };
   document.querySelectorAll(".bars .b").forEach(b => { b.addEventListener("pointerenter", () => read("ro-y", b.dataset.r)); b.addEventListener("pointerleave", () => read("ro-y")); });
-  const plot = $("days");
-  if (plot){
-    const d = JSON.parse($("d").textContent), box = plot.querySelector(".pl"), at = plot.querySelector(".at"), M = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "), last = d.v[d.v.length - 1][0] || 1;
+  document.querySelectorAll(".plot.line").forEach(plot => {
+    const d = JSON.parse(plot.querySelector("script").textContent), box = plot.querySelector(".pl"), at = plot.querySelector(".at"), M = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "), last = d.v[d.v.length - 1][0] || 1;
     const day = n => { const x = new Date(Date.parse(d.start) + n * 864e5); return M[x.getUTCMonth()] + " " + x.getUTCDate() + ", " + x.getUTCFullYear(); };
     const cap = v => v >= 1e6 ? "$" + (v / 1e6).toFixed(3) + " T" : "$" + (v / 1e3).toFixed(2) + " B";
     box.addEventListener("pointermove", e => {
       const r = box.getBoundingClientRect(), n = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * last;
       const p = d.v.reduce((a, b) => Math.abs(b[0] - n) < Math.abs(a[0] - n) ? b : a);
-      at.hidden = false; at.style.left = 100 * p[0] / last + "%"; read("ro-d", day(p[0]) + ": " + cap(p[1]));
+      at.hidden = false; at.style.left = 100 * p[0] / last + "%"; read("ro-" + plot.id, day(p[0]) + ": " + cap(p[1]));
     });
-    box.addEventListener("pointerleave", () => { at.hidden = true; read("ro-d"); });
-  }
+    box.addEventListener("pointerleave", () => { at.hidden = true; read("ro-" + plot.id); });
+  });
   // names.json holds [name, address, ticker] of every company.
   let names = null;
   const load = () => names = names || fetch("/names.json").then(r => r.json()).then(l => { l.forEach(x => { const o = document.createElement("option"); o.value = x[0]; o.label = x[2]; $("names").append(o); }); return l; });
@@ -239,7 +242,11 @@ footer p{max-width:92ch;margin:0 0 8px}
   field.addEventListener("change", () => go(field.value));
   field.addEventListener("input", () => field.setCustomValidity(""));
   find.addEventListener("submit", e => { e.preventDefault(); if (field.value) go(field.value, true).then(ok => { if (!ok){ field.setCustomValidity("No company here has this name or ticker."); field.reportValidity(); } }); });
-  if ($("lost")) go(decodeURIComponent(location.pathname), true);
+  // A wrong address can be a ticker, or a day without a US close. Such a day leads to the close before it.
+  if ($("lost")){
+    const days = JSON.parse($("dates").textContent), d = (location.pathname.match(/\d{4}-\d\d-\d\d/) || [""])[0], near = days.filter(x => x <= d).pop();
+    if (near && location.pathname !== "/" + near + "/") location.replace("/" + near + "/"); else if (!d) go(decodeURIComponent(location.pathname), true);
+  }
 })();
 </script>
 </body>
