@@ -13,7 +13,9 @@
 "300750.SZ": [["300750.SZ", null, 1, "Shenzhen (A shares)"], ["3750.HK", 218.3003, 1, "Hong Kong (H shares)"]],
 "600036.SS": [["600036.SS", null, 1, "Shanghai (A shares)"], ["3968.HK", 4590.9012, 1, "Hong Kong (H shares)"]],
 "601318.SS": [["601318.SS", null, 1, "Shanghai (A shares)"], ["2318.HK", 7447.5769, 1, "Hong Kong (H shares)"]],
-"601628.SS": [["601628.SS", null, 1, "Shanghai (A shares)"], ["2628.HK", 7441.175, 1, "Hong Kong (H shares)"]]
+"601628.SS": [["601628.SS", null, 1, "Shanghai (A shares)"], ["2628.HK", 7441.175, 1, "Hong Kong (H shares)"]],
+"0883.HK": [["600938.SS", 2990, 1, "Shanghai (A shares)"], ["0883.HK", null, 1, "Hong Kong"]],
+"RIO": [["RIO", null, 1, "London and New York (Rio Tinto plc)"], ["RIO.AX", 371.8212, 1, "Sydney (Rio Tinto Limited)"]]
 },
 "bars": {
 "1398.HK": {"2006": 250.9, "2007": 338.9, "2008": 174.3, "2009": 269.0, "2010": 233.1, "2011": 227.9, "2012": 236.7,
@@ -24,6 +26,14 @@
 "dividends": {"TM": "7203.T", "SONY": "6758.T", "MUFG": "8306.T", "TTE": "TTE.PA", "AZN": "AZN.L", "RO.SW": "ROP.SW"},
 "home": {"TSM": "TWD", "ASML": "EUR", "TCEHY": "HKD", "NVS": "CHF", "SHEL": "GBP", "AZN": "GBP", "HSBC": "GBP", "TM": "JPY",
  "RY": "CAD", "SAP": "EUR", "LIN": "USD", "SHOP": "USD", "MUFG": "JPY", "BABA": "HKD", "BHP": "AUD", "ARM": "USD",
- "TTE": "EUR", "TD": "CAD", "NVO": "DKK", "SAN": "EUR", "SONY": "JPY", "BUD": "EUR", "STX": "USD", "UL": "GBP"},
+ "TTE": "EUR", "TD": "CAD", "NVO": "DKK", "SAN": "EUR", "SONY": "JPY", "BUD": "EUR", "STX": "USD", "UL": "GBP",
+ "ACN": "USD", "PDD": "USD", "RIO": "GBP"},
+"values": {
+ "IHC.AE": [["2025-10-31", 238.9, "https://apigateway.adx.ae/adx/cdn/1.0/content/download/4708118", "Corporate governance report 2025"],
+  ["2025-12-31", 238.6, "https://apigateway.adx.ae/adx/cdn/1.0/content/download/4708118", "Corporate governance report 2025"],
+  ["2026-03-31", 232, "https://www.pwc.co.uk/audit/assets/pdf/global-100/companies/global-top-100-companies-2026.pdf", "PwC, Global Top 100, March 2026"],
+  ["2026-06-30", 229, "https://apigateway.adx.ae/adx/cdn/1.0/content/download/5239930", "Report on the first half of 2026"],
+  ["2026-09-30", 215, "https://apigateway.adx.ae/adx/cdn/1.0/content/download/5922194", "Report on the third quarter of 2026"]]
+},
 "fix": []
 }

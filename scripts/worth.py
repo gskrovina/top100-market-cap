@@ -16,6 +16,9 @@ has none or wrong ones on Yahoo.
 "home": {"SAP": "EUR"} names the currency of the home exchange, for a company that is followed through its
 US shares (see reasons.py).
 
+"values": {"IHC.AE": [["2026-06-30", 229, "https://...", "Report on the first half of 2026"], ...]} holds what a company
+without daily closes was worth, in billions of dollars, oldest first, each with its source. A value stands until the next one.
+
 Two more parts of facts.json correct stored figures:
   "bars": {"1398.HK": {"2019": 294.6}}   year-end values in billions of dollars
   "fix":  [{"t": ticker, "k": field, "old": wrong figure, "new": right figure, "why": "..."}]
@@ -29,7 +32,7 @@ DAY = dt.timedelta(days=1)
 
 
 def load(path):
-    return {"blocks": {}, "bars": {}, "float": {}, "dividends": {}, "home": {}, "fix": [], **(json.load(open(path)) if os.path.exists(path) else {})}
+    return {"blocks": {}, "bars": {}, "float": {}, "dividends": {}, "home": {}, "values": {}, "fix": [], **(json.load(open(path)) if os.path.exists(path) else {})}
 
 
 def fix(rows, F):
@@ -54,6 +57,27 @@ def join(D, C, path):
     for r in new:
         C.setdefault(r["t"], W["shares"][r["t"]])
     return new
+
+
+def typed(F, t, day):
+    """The value in dollars that a person entered for a company without closes: the last one up to `day`, or None."""
+    got = [v for d, v, *_ in F["values"].get(t, []) if d <= day.isoformat()]
+    return got[-1] * 1e9 if got else None
+
+
+def renew(r, F, log):
+    """Put the newest of these values on the page, once it is newer than the one there."""
+    new = F["values"].get(r["t"])
+    if not new or new[-1][0] <= (r.get("pd") or ""):
+        return
+    (day, v, *_), end = new[-1], dt.date(int(new[-1][0][:4]) - 1, 12, 31)
+    k, base = v * 1e9 / r["m"], typed(F, r["t"], end)
+    r.update(m=round(v * 1e9), p=round(r["p"] * k, 4), pd=day, d1=None, d7=None, d30=None, ytd=round((v * 1e9 / base - 1) * 100, 2) if base else None)
+    if r.get("rnow"):
+        now = round(r["rnow"] * k, 2)
+        lo, hi = min(r["rlo"], now), max(r["rhi"], now)
+        r.update(rlo=lo, rhi=hi, rnow=now, rng=f"{lo:.2f} to {hi:.2f}", rp=round((now - lo) / (hi - lo) * 100, 1) if hi > lo else 50.0, off=round((now / hi - 1) * 100, 1))
+    log.append(f"value {r['t']}: ${v:.1f} B entered for {day}")
 
 
 def others(F):

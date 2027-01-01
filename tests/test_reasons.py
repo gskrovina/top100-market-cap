@@ -142,11 +142,12 @@ def test_known_cases(real):
 
 
 def test_every_us_listing_from_abroad_has_a_home_currency():
-    D, home, fx = json.load(open(os.path.join(DATA, "data.json"))), WORTH.load(os.path.join(DATA, "facts.json"))["home"], json.load(open(os.path.join(DATA, "history.json")))["fx"]
-    away = {r["t"] for r in D["rows"] if r["k"] == "co" and refresh.cur_of(r["t"]) == "USD" and r["c"] != "USA"}
+    rows = [r for f in ("data.json", "watch.json") for r in json.load(open(os.path.join(DATA, f), encoding="utf-8"))["rows"]]
+    home, fx = WORTH.load(os.path.join(DATA, "facts.json"))["home"], json.load(open(os.path.join(DATA, "history.json")))["fx"]
+    away = {r["t"] for r in rows if r["k"] == "co" and refresh.cur_of(r["t"]) == "USD" and r["c"] != "USA"}
     assert away == set(home), "a company from abroad with a US listing needs the currency of its home exchange in data/facts.json"
     assert all(c == "USD" or (c in WHY.NAMES and c in fx) for c in home.values())
-    assert {refresh.cur_of(r["t"]) for r in D["rows"]} - {"USD"} <= set(WHY.NAMES)
+    assert {refresh.cur_of(r["t"]) for r in rows} - {"USD"} <= set(WHY.NAMES)
 
 
 def amount(text):

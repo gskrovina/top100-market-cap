@@ -5,83 +5,32 @@ refresh.py calls build() at the end of each run. It writes into data/site:
   <address>/card.png     the picture that a shared link shows (scripts/cards.py)
   <address>/logo.svg     the logo, or logo.webp
   names.json             [name, address, ticker] of each company, for the search field and the 404 page
-  404.html               sends /NVDA to /nvidia/, and helps out at any other wrong address
+  2026-03-31/, 2026/     the page of each US close and of each year (scripts/days.py)
+  404.html               sends /NVDA to /nvidia/ and a day without a close to the one before it, and helps out at any other wrong address
   sitemap.xml, robots.txt
 The folders stay out of the repository (.gitignore), because each run makes them again.
 
 The address of a page is "page" in data/profiles.json. Leave it as it is when a company changes its name,
 because other sites link to it. A company without one gets it from its name.
 """
-import base64, datetime as dt, html, json, math, os, re, unicodedata
+import base64, datetime as dt, json, math, os, re, unicodedata
 
 import cards as CARDS
+import days as DAYS
 import history as HIST
 import reasons as WHY
 import shares as SHARES
+from parts import called, cap, color, DASH, day, each, esc, fact, fill, fix, growth, join, line_chart, lines, link, long, meta, mil, MINUS, months, \
+    nth, number, part, pct, price, readout, section, short, sign, steps, table, words
 
 HOME = "https://top100marketcap.com/"
 SIZE = 100
+CROSSED = 6      # crossings of the cut line that a page shows before the rest folds away
 SHOWN = 8          # events in a table before the rest folds away
 OLD = 240          # days after which a newer report should be out, as in template.html
-MINUS, DASH = "\u2212", "&ndash;"
-MON = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 EVENT = {"issue": "Issuance", "unlock": "Unlock", "buyback": "Buyback"}
 NUMBER = {1: "One", 2: "Two", 3: "Three"}
 TAKEN = {"assets", "companies", "compare", "cutline", "insights", "unlocks", "404", "index", "about", "method", "data"}
-esc, fix = html.escape, CARDS.fix
-
-
-# Words and numbers, written as on the main page.
-def day(s): return dt.date.fromisoformat(s)
-def short(d): return f"{MON[d.month - 1]} {d.day}"
-def long(d): return f"{short(d)}, {d.year}"
-def sign(v): return "+" if v > 0 else MINUS if v < 0 else ""
-def color(v, edge=0.004): return "up" if v > edge else "down" if v < -edge else ""
-def pct(v): return f"{sign(v)}{fix(abs(v), 2)}%"
-def number(v): return fix(v, 0 if v >= 1000 else 2)
-def price(v): return "$" + number(v)
-def join(a): return a[0] if len(a) < 2 else ", ".join(a[:-1]) + " and " + a[-1]
-def link(u, words): return f'<a href="{esc(u)}" rel="noopener">{words}</a>'
-
-
-def cap(v, big=" T", mid=" B", low=" M"):
-    a = abs(v)
-    return (MINUS if v < 0 else "") + "$" + (fix(a / 1e12, 3) + big if a >= 1e12 else fix(a / 1e9, 2) + mid if a >= 1e9 else fix(a / 1e6, 2) + low)
-
-
-def words(v): return cap(v, " trillion", " billion", " million")
-
-
-def each(v): return cap(v) if v >= 1e6 else f"${fix(v / 1e3)},000"
-
-
-def tick(v):
-    a, u = (v / 1e12, "T") if v >= 1e12 else (v / 1e9, "B")
-    return "$" + f"{a:.2f}".rstrip("0").rstrip(".") + u if v else "$0"
-
-
-def mil(v):
-    """A count of shares in millions."""
-    return (fix(v / 1e6, 3) + " T" if v >= 1e6 else fix(v / 1e3, 1 if v >= 1e5 else 2 if v >= 1e4 else 3) + " B" if v >= 1e3
-            else fix(v, 0 if v >= 100 else 1) + " M" if v >= 1 else fix(v * 1e3) + " K" if v >= 0.01 else fix(v * 1e6))
-
-
-def part(v, signed=False):
-    a = abs(v)
-    return (sign(v) if signed else "") + fix(a, 0 if a >= 100 else 1 if a >= 10 else 2) + "%"
-
-
-def growth(v):
-    a = abs(v)
-    return f'<span class="{color(v, 0.04)}">{sign(v)}{fix(a, 0 if a >= 100 else 1)}%</span>'
-
-
-def called(r):
-    """Alphabet for Alphabet (Google), in a sentence."""
-    return esc(re.sub(r"\s*\(.*?\)", "", r["n"]))
-
-
-def nth(n): return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
 def address(name):
@@ -108,19 +57,6 @@ def listed(rows):
     return f'<details class="all"><summary>Show all {len(co)} pages</summary><ul>' + "".join(f'<li><a href="{HOME}{r["page"]}/">{esc(r["n"])}</a></li>' for r in co) + "</ul></details>"
 
 
-def fact(label, value, note=""):
-    return f'<div class="f"><dt>{label}{f"<small>{note}</small>" if note else ""}</dt><dd>{value}</dd></div>' if value else ""
-
-
-def section(order, title, body, side="", at=""):
-    return f'<section{f" id={chr(34)}{at}{chr(34)}" if at else ""} style="--o:{order}"><h2>{title}{side}</h2>{body}</section>' if body else ""
-
-
-def table(head, rows):
-    return ('<div class="roll"><table><thead><tr>' + "".join(f"<th>{h}</th>" for h in head) + "</tr></thead><tbody>" +
-            "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table></div>")
-
-
 def series(r, past):
     """[(day, value in US dollars)] at each stored close. The last one is the value on the page."""
     last, held = day(r["pd"]), sorted(HIST.decode(past.H["px"].get(r["t"], ""), past.start))
@@ -128,72 +64,18 @@ def series(r, past):
     return [(d, v) for d, v in got if v] + [(last, r["m"])]
 
 
-def steps(lo, hi, n=4):
-    """Round numbers that cover lo to hi."""
-    raw = (hi - lo) / n or 1
-    p = 10 ** math.floor(math.log10(raw))
-    st = (1 if raw / p < 1.5 else 2 if raw / p < 3.5 else 5 if raw / p < 7.5 else 10) * p
-    a, b = math.floor(lo / st + 1e-9), math.ceil(hi / st - 1e-9)
-    return [i * st for i in range(a, b + 1)]
-
-
-def lines(ys):
-    return "".join(f'<i class="gl" style="top:{100 * (ys[-1] - y) / (ys[-1] - ys[0]):.2f}%"><span>{tick(y)}</span></i>' for y in ys)
-
-
-def months(first, last):
-    """[(day, words, class)] under a chart: the first days of months on a long one, the first and the last day on a short one.
-    A label that has no room on a phone gets the class hn, and one that has no room on a computer is left out."""
-    span = (last - first).days
-    if span < 100:
-        return [(first, short(first), "a"), (last, short(last), "z")]
-    out, y, m = [(first, f"{MON[first.month - 1]} {first.year}", "a")], first.year, first.month
-    while True:
-        y, m = (y, m + 1) if m < 12 else (y + 1, 1)
-        d = dt.date(y, m, 1)
-        if d > last:
-            break
-        if (m - 1) % (1 if span < 150 else 2 if span < 330 else 3) == 0:
-            out.append((d, MON[m - 1] + (f" {y}" if m == 1 or len(out) == 1 else ""), "z" if (d - first).days / span > 0.97 else ""))
-    def room(width):
-        kept = {}   # labels with a year go first, and the start of the line goes last
-        for d, w, c in sorted(out, key=lambda o: (o[0] == first, " " not in o[1], o[0])):
-            x, wide = width * (d - first).days / span, 6.4 * len(w)
-            left = x if c == "a" else x - wide if c == "z" else x - wide / 2
-            if all(left + wide + 8 < a or left > b + 8 for a, b in kept.values()):
-                kept[d] = (left, left + wide)
-        return kept
-    wide, narrow = room(590), room(270)
-    return [(d, w, c + ("" if d in narrow else " hn")) for d, w, c in out if d in wide]
-
-
-def side(x): return "a" if x < 14 else "z" if x > 86 else ""
-
-
-def day_chart(r, days, start):
+def day_chart(r, days, start, typed=()):
     if len(days) < 5:
+        rows = [(long(day(d)), cap(v * 1e9), link(u, esc(name))) for d, v, u, name in reversed(typed) if d < r["pd"]]
         return section(1, "Value day by day", '<p class="cap">' + ("The chart starts after five closes." if len(days) > 1 else
-                       f"No free source gives the daily closes of this company. The latest one here is that of {long(days[-1][0])}.") + "</p>")
-    first, last = days[0][0], days[-1][0]
-    span, vals = (last - first).days, [v for _, v in days]
-    ys = steps(min(vals), max(vals))
-    X = lambda d: 100 * (d - first).days / span
-    Y = lambda v: 100 * (ys[-1] - v) / (ys[-1] - ys[0])
-    top = max(days, key=lambda x: x[1])
-    path = "M" + "L".join(f"{X(d) * 10:.1f} {Y(v):.2f}" for d, v in days)
-    peak = "" if top[0] == last else (f'<b class="dot hi" style="left:{X(top[0]):.2f}%;top:{Y(top[1]):.2f}%"></b>'
-                                      f'<span class="tag {side(X(top[0]))}" style="left:{X(top[0]):.2f}%;top:{Y(top[1]):.2f}%">{cap(top[1])}</span>')
-    now = f"{long(last)}: {cap(days[-1][1])}"
-    data = json.dumps({"start": first.isoformat(), "v": [[(d - first).days, round(v / 1e6)] for d, v in days]}, separators=(",", ":"))
+                       f"No free source gives the daily closes of this company. The latest one here is that of {long(days[-1][0])}.") +
+                       (" Each earlier value comes from a published document and stands until the next one." if rows else "") + "</p>" +
+                       (table(("Date", "Market cap", "Source"), rows) if rows else ""))
+    first, last, top = days[0][0], days[-1][0], max(days, key=lambda x: x[1])
     note = (f"The line starts on {long(first)}{', the first day of trading' if new(first, start) else ''}. " +
             ("The latest value is the highest one so far." if top[0] == last else f"Its highest point is {words(top[1])}, on {long(top[0])}."))
-    return section(1, "Value day by day",
-        f'<div class="plot{" room" if Y(top[1]) < 9 and peak else ""}" id="days"><div class="pl">{lines(ys)}<svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" '
-        f'aria-label="Market cap of {esc(r["n"])} from {long(first)} to {long(last)}, between {cap(min(vals))} and {cap(max(vals))}"><path d="{path}"/></svg>'
-        f'<i class="at" hidden></i>{peak}<b class="dot" style="left:100%;top:{Y(days[-1][1]):.2f}%"></b>'
-        + "".join(f'<span class="xl {c}" style="left:{X(d):.2f}%">{w}</span>' for d, w, c in months(first, last)) +
-        f'</div></div><p class="cap">{note} Each point is a closing price times the number of shares on that day, in US dollars.</p>'
-        f'<script type="application/json" id="d">{data}</script>', f' <small id="ro-d" data-d="{now}">{now}</small>')
+    return section(1, "Value day by day", line_chart("days", days, f"Market cap of {esc(r['n'])}") +
+                   f'<p class="cap">{note} Each point is a closing price times the number of shares on that day, in US dollars.</p>', readout("days", days))
 
 
 def rate(v, cur):
@@ -379,7 +261,7 @@ def worked(r, c, past):
     if len(rows) > 1:
         rows.append(["<b>Together</b>", "", "", f"<b>{cap(r['m'])}</b>"])
     note, cur, rate = "Prices are in US dollars.", past.cur_of(r["t"]), r["p"] / r["rnow"] if r.get("rnow") else 1
-    if cur != "USD":
+    if cur != "USD" and r.get("rnow"):
         note += f" The last price of {esc(r['t'])} was {number(r['rnow'])} {cur}, " + (f"at {number(1 / rate)} {cur} for $1." if rate < 0.05 else f"and 1 {cur} is ${fix(rate, 4)}.")
     if r.get("ls"):
         note += " These shares trade at different prices, so each kind counts at its own price."
@@ -431,23 +313,36 @@ def shares(r, s, snap):
     return section(6, "Shares, issues and unlocks", body + f'<p class="cap">{" ".join(note)} <a href="/#unlocks">See the unlocks of every company by date</a></p>')
 
 
-def place(r, i, co, H, log, start):
-    """The distance to the cut line and the logged crossings, for a company near rank 100."""
-    if len(co) <= SIZE:
-        return ""
-    to = co[SIZE] if i < SIZE else co[SIZE - 1]
-    gap = 100 * (to["m"] / r["m"] - 1)
-    ev = [(d[0], k == 3, x) for d in (log or {}).get("days", []) for k in (3, 4) for x in d[k] if x[0] == r["t"]][::-1]
-    if not ev and abs(gap) > 10:
-        return ""
-    px = [v for _, v in sorted(HIST.decode(H["px"].get(r["t"], ""), start).items())][-61:]
-    usual = 100 * sum(abs(b / a - 1) for a, b in zip(px, px[1:])) / (len(px) - 1) if len(px) > 20 else None
-    body = "<dl>" + fact(f"Change that takes it {'off' if i < SIZE else 'onto'} the list", pct(gap), f"level with {esc(to['n'])}, number {SIZE + 1 if i < SIZE else SIZE}") + \
-        fact("Normal day", f"\u00b1{fix(usual, 1)}%" if usual else "", "average daily price move, last 60 closes") + "</dl>"
-    if ev:
-        body += table(["At the close of", "Rank", "Value"], [[f"<b>{long(day(d))}</b><em>{'Came in' if came else 'Dropped out'}</em>",
-                      f"#{x[1]}" if len(x) > 1 and x[1] else DASH, f"${fix(x[2], 1)} B" if len(x) > 2 and x[2] else DASH] for d, came, x in ev])
-    return section(7, "Place in the top 100", body + '<p class="cap"><a href="/#cutline">See every company near the cut line</a></p>')
+def place(r, i, co, H, log, start, ranks, sessions):
+    """Its ranks at the closes since December 1, 2025. A company near rank 100 also gets its distance to the cut line and its crossings.
+    `ranks` holds [(day, rank)] of the company, and `sessions` all the days that have a page."""
+    facts, near, body = "", "", ""
+    there = [(k, d) for d, k in ranks if k <= SIZE]
+    if sessions:
+        facts = fact("Closes in the top 100", f"{len(there)} of {len(sessions)}", f"since {long(sessions[0])}")
+        if there:
+            best, on = min(there)
+            facts += fact("Best rank", f'<a href="/{on}/">#{best}</a>', f"first on {long(on)}" if sum(k == best for k, _ in there) > 1 else f"on {long(on)}")
+        end = max((d for d in sessions if d.year < sessions[-1].year), default=None)
+        if end:
+            facts += fact(f"Rank at the end of {end.year}", next((f"#{k}" for d, k in ranks if d == end and k <= SIZE), "below 100" if ranks and ranks[0][0] <= end else "not listed yet"))
+    if len(co) > SIZE:
+        to = co[SIZE] if i < SIZE else co[SIZE - 1]
+        gap = 100 * (to["m"] / r["m"] - 1)
+        ev = [(d[0], k == 3, x) for d in (log or {}).get("days", []) for k in (3, 4) for x in d[k] if x[0] == r["t"]][::-1]
+        if ev or abs(gap) <= 10:
+            px = [v for _, v in sorted(HIST.decode(H["px"].get(r["t"], ""), start).items())][-61:]
+            usual = 100 * sum(abs(b / a - 1) for a, b in zip(px, px[1:])) / (len(px) - 1) if len(px) > 20 else None
+            facts += fact(f"Change that takes it {'off' if i < SIZE else 'onto'} the list", pct(gap), f"level with {esc(to['n'])}, number {SIZE + 1 if i < SIZE else SIZE}") + \
+                fact("Normal day", f"\u00b1{fix(usual, 1)}%" if usual else "", "average daily price move, last 60 closes")
+            near = '<p class="cap"><a href="/#cutline">See every company near the cut line</a></p>'
+        if ev:
+            when = lambda d: f'<a href="/{d}/">{long(day(d))}</a>' if day(d) in sessions else long(day(d))
+            rows = [[f"<b>{when(d)}</b><em>{'Came in' if came else 'Dropped out'}</em>",
+                     f"#{x[1]}" if len(x) > 1 and x[1] else DASH, f"${fix(x[2], 1)} B" if len(x) > 2 and x[2] else DASH] for d, came, x in ev]
+            head = ["At the close of", "Rank", "Value"]
+            body = table(head, rows[:CROSSED]) + (f"<details><summary>Show {len(rows) - CROSSED} earlier crossings</summary>{table(head, rows[CROSSED:])}</details>" if len(rows) > CROSSED else "")
+    return section(7, "Place in the top 100", (f"<dl>{facts}</dl>" if facts else "") + body + near)
 
 
 def profile(r):
@@ -507,11 +402,6 @@ def new(first, start):
     return (first - start).days > 20
 
 
-def meta(title, desc, url, picture):
-    tags = [("og:title", title), ("og:description", desc), ("og:type", "website"), ("og:url", url), ("og:image", picture), ("og:image:width", "1200"), ("og:image:height", "630")]
-    return f'<link rel="canonical" href="{url}">\n' + "\n".join(f'<meta property="{k}" content="{esc(v)}">' for k, v in tags) + '\n<meta name="twitter:card" content="summary_large_image">'
-
-
 def known(r, url, snap, logo):
     """The same facts for search engines (schema.org)."""
     who = {"@type": "Corporation", "name": r["n"], "tickerSymbol": r["t"], "foundingDate": str(r["y"]), "description": r.get("desc"),
@@ -521,10 +411,6 @@ def known(r, url, snap, logo):
     g = [{"@type": "WebPage", "url": url, "name": f"{r['n']} market cap", "dateModified": snap.isoformat(), "about": {k: v for k, v in who.items() if v}},
          {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(trail)]}]
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
-
-
-def fill(tpl, **parts):
-    return re.sub(r"\{\{([A-Z]+)\}\}", lambda m: parts[m[1]], tpl)
 
 
 def shell(folder):
@@ -537,11 +423,12 @@ def shell(folder):
     return tpl.replace("{{HEAD}}", head + "\n" + theme).replace("{{MARK}}", mark), mark
 
 
-def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, why=None):
-    """Write everything into `site`. Returns (number of pages, lines for the run report).
+def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, why=None, closes=None):
+    """Write everything into `site`. Returns (number of company pages, lines for the run report).
 
     `shown` is the part of shares.json that the page gets (shares.page), `log` is data/log.json, and `clock`
-    is the time of a run while the market is open, such as "2:15 PM ET". `why` is what reasons.work gives back."""
+    is the time of a run while the market is open, such as "2:15 PM ET". `why` is what reasons.work gives back.
+    `closes` is (days with a US close, a function from a day to [(ticker, value), ...]) for the pages of days and years."""
     co = sorted((r for r in rows if r["k"] == "co"), key=lambda r: -r["m"])
     at, (tpl, mark), notes, jobs, made = addresses(co), shell(folder), [], [], []
     pic = {t: ("logo.svg" if l.startswith("<") else "logo." + re.match(r"data:image/(\w+)", l)[1]) for t, l in logos.items()}
@@ -549,6 +436,12 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
                       else f'<span class="av" aria-hidden="true">{esc(r["n"][0])}</span>')
     pen = CARDS.Pen(os.path.join(folder, "fonts"))
     mark = mark.replace('class="t"', 'fill="#fff"').replace('class="p"', f'fill="{CARDS.MARK}"').replace('class="n"', 'fill="#04140c"')
+    sessions, ranks = [], {}
+    if closes:
+        sessions = [d for d in closes[0] if DAYS.FIRST <= d <= snap and len(closes[1](d)) >= SIZE]
+        for d in sessions:
+            for i, (t, _) in enumerate(closes[1](d)):
+                ranks.setdefault(t, []).append((d, i + 1))
     foot = ("<p>This page is made again after every US close, and every 15 minutes while the US market is open. Prices, dividends and exchange rates come from "
             '<a href="https://finance.yahoo.com/">Yahoo Finance</a>. Sales and profit come from the reports of the companies. The value at the end of each year before '
             f'{past.start.year} comes from <a href="https://companiesmarketcap.com/">companiesmarketcap.com</a>.</p>'
@@ -573,10 +466,10 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
             logo = f'<span class="tile"><img src="/{at[t]}/{pic[t]}" alt="" width="46" height="46"></span>' if t in pic else ""
             hero = (f'<div class="hero"><div class="wrap"><div><div class="who"><span class="plate"><span class="vh">Rank </span>{i + 1}</span>{logo}<div><h1>{esc(r["n"])}</h1><p>{esc(t)}{" on " + esc(r["ex"]) if r.get("ex") else ""}</p></div></div>'
                     f'<p class="worth"><b>{words(r["m"])}</b><span>market cap {when}</span></p><dl class="moves">{moves}</dl><p class="say">{say(r, i, co)}</p></div>{tower(r, i, co, tile, at)}</div></div>')
-            left = day_chart(r, days, past.start) + reasons(r, (why or {}).get(t), past, C.get(t), snap) + year_chart(r, snap, abroad) + books(r, B.get(t), snap) + shares(r, shown.get(t), snap)
-            right = figures(r, snap) + worked(r, C.get(t), past) + place(r, i, co, past.H, log, past.start) + profile(r) + peers(r, co, tile, at)
+            left = day_chart(r, days, past.start, past.F["values"].get(t, ())) + reasons(r, (why or {}).get(t), past, C.get(t), snap) + year_chart(r, snap, abroad) + books(r, B.get(t), snap) + shares(r, shown.get(t), snap)
+            right = figures(r, snap) + worked(r, C.get(t), past) + place(r, i, co, past.H, log, past.start, ranks.get(t, []), sessions) + profile(r) + peers(r, co, tile, at)
             body = f'{hero}\n<div class="wrap sheet"><div class="col">{left}</div>\n<div class="col">{right}<section style="--o:10"><a class="go" href="/#d-{address(t.replace(".", "-"))}">Open in the ranking</a></section></div></div>'
-            page = fill(tpl, TITLE=esc(title), DESC=esc(desc), META=meta(title, desc, url, "@@CARD@@") + "\n" + known(r, url, snap, pic.get(t)), MAIN=body, FOOT=foot)
+            page = fill(tpl, TITLE=esc(title), DESC=esc(desc), META=meta(title, desc, url, "@@CARD@@") + "\n" + known(r, url, snap, pic.get(t)), STYLE="", MAIN=body, FOOT=foot)
             line, under = (days, f"Value since {long(days[0][0])}{', its first day of trading' if new(days[0][0], past.start) else ''}") if len(days) > 4 else \
                 ([(dt.date(y, 12, 31), v) for y, v in (r.get("h") or [])[:-1]] + days[-1:], f"Value since the end of {(r.get('h') or [[0]])[0][0]}")
             picture = CARDS.svg(pen, r["n"], f"{t} on {r['ex']}" if r.get("ex") else t, str(i + 1) if i < SIZE else "", words(r["m"]),
@@ -586,6 +479,15 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
             made.append((here, url, page, r))
         except Exception as e:   # one bad row must not cost the other pages
             notes.append(f"company pages: {r['n']} failed: {type(e).__name__}: {e}")
+    dated, dates = [], []
+    if closes:
+        try:
+            dated, dates, more, said = DAYS.build(site, tpl, foot, tile, at, rows, {r["t"]: i + 1 for i, r in enumerate(co)}, past, closes, snap, SIZE,
+                                                  DAYS.load(folder), open(os.path.join(folder, "days.html"), encoding="utf-8").read(), mark, pen)
+            jobs += more
+            notes += said
+        except Exception as e:   # the pages of the companies are done, so they go online without these
+            notes.append(f"pages of days: none, {type(e).__name__}: {e}")
     for path, _ in jobs:
         if os.path.exists(path):
             os.remove(path)
@@ -598,11 +500,12 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
     if drawn < len(made):
         notes.append(f"company pages: {len(made) - drawn} without a picture ({trouble or 'no reason given'}), so their links show og.png")
     lost = ('<div class="wrap gone" id="lost"><h1>There is no page at this address</h1><p>Look for a company by name or ticker in the field at the top, '
-            'or <a href="/">open the ranking</a>.</p></div>')
+            'or <a href="/">open the ranking</a>.' + (f' The pages of past days start on {long(dates[0])}.' if dates else "") +
+            f'</p><script type="application/json" id="dates">{json.dumps([str(d) for d in dates], separators=(",", ":"))}</script></div>')
     open(os.path.join(site, "404.html"), "w", encoding="utf-8").write(
-        fill(tpl, TITLE="No page at this address", DESC="Top 100 by market cap", META='<meta name="robots" content="noindex">', MAIN=lost, FOOT=foot))
+        fill(tpl, TITLE="No page at this address", DESC="Top 100 by market cap", META='<meta name="robots" content="noindex">', STYLE="", MAIN=lost, FOOT=foot))
     json.dump([[r["n"], at[r["t"]], r["t"]] for *_, r in made], open(os.path.join(site, "names.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     open(os.path.join(site, "sitemap.xml"), "w", encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-        "".join(f"<url><loc>{u}</loc><lastmod>{snap.isoformat()}</lastmod></url>\n" for u in [HOME] + [url for _, url, *_ in made]) + "</urlset>\n")
+        "".join(f"<url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in [(u, snap) for u in [HOME] + [url for _, url, *_ in made]] + dated) + "</urlset>\n")
     open(os.path.join(site, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {HOME}sitemap.xml\n")
     return len(made), [f"company pages: {len(made)} of {len(co)}, pictures {drawn}"] + notes
