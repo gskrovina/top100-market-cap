@@ -11,6 +11,7 @@ from functools import lru_cache
 
 W, H, EDGE = 1200, 630, 64
 INK, MUTED, UP, DOWN, MARK = "#ffffff", "#97a9bd", "#4ad295", "#ff8d76", "#ffd91a"
+HUES = "#5b8df5", "#d28a12", "#9b7bef", "#8a9085"   # --u1 to --u4 of template.html, on black
 esc = html.escape
 
 
@@ -118,6 +119,31 @@ def annual(pen, year, value, under, cells, brand):
     size = min(84, 84 * (W - 2 * EDGE) / pen.width(value, 84))
     out += [text(EDGE, EDGE + 26, 32, "The top 100 in", MUTED), text(EDGE - 6, EDGE + 154, 156, str(year), INK, 900),
             text(EDGE - 3, 336, size, value, INK, 900), text(EDGE, 392, 30, under, MUTED)]
+    mark = re.sub(r"^<svg[^>]*>|</svg>$", "", brand)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="#000"/>' + dots() +
+            f'<g transform="translate({W - EDGE - 178} {EDGE + 4}) scale(.8) translate(-3.2 0)">{mark}</g>' + "".join(out) + "</svg>")
+
+
+def gates(pen, day, value, under, bars, months, top, brand):
+    """The picture of the unlock calendar: the next day, its value, and twelve months with a bar on each day on which a lockup ends.
+    `bars` is [(place in the year from 0 to 1, height from 0 to 1, number of the color)], `months` [(place, name)], and `top` holds
+    the value and the name of the tallest bar."""
+    foot, tall, X, out = H - 74, 170, lambda p: EDGE + p * (W - 2 * EDGE), []
+    for p, name in months:
+        out.append(f'<rect x="{X(p):.1f}" y="{foot - tall}" width="1.5" height="{tall}" fill="#17382a"/>' + text(X(p) + 1, foot + 30, 21, name, MUTED))
+    out.append(f'<rect x="{EDGE}" y="{foot}" width="{W - 2 * EDGE}" height="2" fill="{MUTED}"/>')
+    for p, v, c in bars:
+        h = max(5, tall * v)
+        out.append(f'<rect x="{X(p) - 6:.1f}" y="{foot - h:.1f}" width="12" height="{h:.1f}" rx="3" fill="{HUES[c]}" stroke="#000" stroke-width="1.5"/>')
+    if top:   # its words stand beside it, where no other tall bar is in the way
+        at, wide = X(max(bars, key=lambda b: b[1])[0]), max(pen.width(top[0], 27, "Archivo-700"), pen.width(top[1], 22, "Archivo-500"))
+        for a in (at + 16, at - 16 - wide):
+            if EDGE <= a and a + wide <= W - EDGE and not any(v > 0.55 and a - 10 < X(p) < a + wide + 10 for p, v, _ in bars):
+                out += [f'<rect x="{a - 4:.1f}" y="{foot - tall}" width="{wide + 8:.1f}" height="62" fill="#000"/>', text(a, foot - tall + 24, 27, top[0], INK, 700), text(a, foot - tall + 53, 22, top[1], MUTED)]
+                break
+    size = min(80, 80 * (W - 2 * EDGE) / pen.width(value, 80), 80 * (W - 2 * EDGE) / pen.width(day, 80))
+    out += [text(EDGE, EDGE + 22, 32, "The next shares unlock on", MUTED), text(EDGE - 6, EDGE + 136, 124, day, INK, 900),
+            text(EDGE - 3, 292, size, value, INK, 900), text(EDGE, 341, 30, under, MUTED)]
     mark = re.sub(r"^<svg[^>]*>|</svg>$", "", brand)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="#000"/>' + dots() +
             f'<g transform="translate({W - EDGE - 178} {EDGE + 4}) scale(.8) translate(-3.2 0)">{mark}</g>' + "".join(out) + "</svg>")

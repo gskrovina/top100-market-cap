@@ -54,12 +54,13 @@ def feed(C, names, day):
             note.append("This day is an estimate and can move.")
         if e["k"] == "unlock":
             note.append("An unlock is the most that can be sold from this day.")
-        note += ["Size and value: " + HOME + "#unlocks", "Source: " + e["u"]]
+        page = f"{HOME}unlocks/#on-{d}"   # the row of this day on the page of the calendar (agenda.py)
+        note += ["Size and value: " + page, "Source: " + e["u"]]
         # The same event keeps its id when its day moves, so the calendar moves it too.
         uid = re.sub(r"[^a-z0-9]+", "-", f"{t}-{e['k']}".lower()) + "-" + hashlib.sha1(e["x"].encode()).hexdigest()[:10]
         out += ["BEGIN:VEVENT", f"UID:{uid}@top100marketcap.com", f"DTSTAMP:{day:%Y%m%d}T000000Z", f"DTSTART;VALUE=DATE:{d:%Y%m%d}",
                 f"DTEND;VALUE=DATE:{d + dt.timedelta(days=1):%Y%m%d}",
                 "SUMMARY:" + text(f"{name}: {WHAT[e['k']].format(count(e['n']))}" + (f" ({w[0].lower() + w[1:]})" if w else "")),
-                "DESCRIPTION:" + text("\n".join(note)), "URL:" + HOME + "#unlocks",
+                "DESCRIPTION:" + text("\n".join(note)), "URL:" + page,
                 "STATUS:" + ("TENTATIVE" if e.get("e") else "CONFIRMED"), "TRANSP:TRANSPARENT", "END:VEVENT"]
     return "\r\n".join(map(fold, out + ["END:VCALENDAR"])) + "\r\n"

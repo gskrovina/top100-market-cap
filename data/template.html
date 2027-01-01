@@ -29,6 +29,7 @@
   --mp-0:#34463e; --mp-u0:#1d4a34; --mp-d0:#50302b; --mp-up:#0a8a4c; --mp-down:#c93425; --mp-gap:#000000;
   --bg:#eef2ef; --surface:#ffffff; --ink:#06170e; --muted:#53645a; --line:#d5ded8; --mark:#ffd91a; --on-mark:#04140c;
   --up:#067a45; --down:#c22f1c; --hm-0:#dfe7e2; --hm-up:#4cbd84; --hm-down:#ef8a75;
+  --u1:#2563eb; --u2:#d97706; --u3:#7c3aed; --u4:#8a8f84;   /* companies in the charts of unlocks */
   --av-s:60%; --av-l:86%;
   --display:"Anybody","Arial Black",Arial,sans-serif;
   --body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -36,10 +37,12 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#050b08; --surface:#0c1712; --ink:#edf5f0; --muted:#93ab9e; --line:#1f3128; --mark:#ffd91a; --on-mark:#04140c;
-  --up:#4ad295; --down:#ff8d76; --hm-0:#1a3024; --hm-up:#1e8a5b; --hm-down:#b24a39; --av-s:32%; --av-l:27%; color-scheme:dark}}
+  --up:#4ad295; --down:#ff8d76; --hm-0:#1a3024; --hm-up:#1e8a5b; --hm-down:#b24a39; --av-s:32%; --av-l:27%;
+  --u1:#5b8df5; --u2:#d28a12; --u3:#9b7bef; --u4:#8a9085; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#050b08; --surface:#0c1712; --ink:#edf5f0; --muted:#93ab9e; --line:#1f3128; --mark:#ffd91a; --on-mark:#04140c;
-  --up:#4ad295; --down:#ff8d76; --hm-0:#1a3024; --hm-up:#1e8a5b; --hm-down:#b24a39; --av-s:32%; --av-l:27%; color-scheme:dark}
+  --up:#4ad295; --down:#ff8d76; --hm-0:#1a3024; --hm-up:#1e8a5b; --hm-down:#b24a39; --av-s:32%; --av-l:27%;
+  --u1:#5b8df5; --u2:#d28a12; --u3:#9b7bef; --u4:#8a9085; color-scheme:dark}
 *{box-sizing:border-box;font-variant-numeric:tabular-nums!important}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -568,9 +571,6 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 .near td.l small{white-space:nowrap}
 @container (max-width:560px){.near .hn,.log .hn{display:none}.near .vn{display:block!important}.near td.go{min-width:0;width:44%}.near td.go small.vn{margin:0}}
 /* Unlocks. The fills are darker than the line colors of Compare in the dark theme, because a bar is a larger area. */
-:root{--u1:#2563eb;--u2:#d97706;--u3:#7c3aed;--u4:#8a8f84}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--u1:#5b8df5;--u2:#d28a12;--u3:#9b7bef;--u4:#8a9085}}
-:root[data-theme="dark"]{--u1:#5b8df5;--u2:#d28a12;--u3:#9b7bef;--u4:#8a9085}
 .ulg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--muted);margin:0 0 4px}
 .ulg i,.evt .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .uch{position:relative;height:214px;margin-left:44px;margin-top:24px}
@@ -631,6 +631,8 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
   @@P@@
   <h2>A page for each day and each year</h2>
   <p class="wide">Every US close since December 1, 2025 has a page with the 100 largest companies of that day, and it names the companies that came in and dropped out. Put the date after the address of this site, as in top100marketcap.com/2026-03-31. A weekend or a holiday leads to the close before it. The page of a year shows each close as a lamp. Below the lamps it lists who came in, who dropped out and why, and the ten largest companies at the end of every month. <a href="https://top100marketcap.com/{{YEAR}}/">Open the year {{YEAR}}</a>.</p>
+  <h2>A page for the unlock calendar</h2>
+  <p class="wide">Before a company goes public, the people who own its shares often agree to keep them for a set time. The calendar shows when such a lockup ends, how many shares it sets free and what they are worth. It lists new shares and large buyback offers as well. <a href="https://top100marketcap.com/unlocks/">Open the unlock calendar</a>.</p>
   <h2>Sources</h2>
   <div class="reft"><table>
     <thead><tr><th>Source</th><th>Used for</th><th>Read on</th></tr></thead>
@@ -1368,7 +1370,7 @@ function renderUnl(){
       (one ? cntW(n) + " " + goTo(x.t) + " shares can trade from that day" + (f ? ", " + pct1(100 * n / f) + " of the shares that trade freely " + (past ? "then" : "now") : "") + "." : "Shares of " + nx.list.map(y => goTo(y.t)).filter((v,i,a) => a.indexOf(v) === i).join(" and ") + " can trade from that day.") +
       " An unlock is the most that can be sold, and the holders may keep their shares. Values are " + close + ".</p>";
   } else h += "<h2>Unlocks and new shares</h2><p>No unlock with a number and a day is stored after " + dLong(at) + ".</p>";
-  h += "</div></div>";
+  h += (past ? "" : '<p><a href="' + SITE + 'unlocks/">Open the calendar as a page that you can share</a></p>') + "</div></div>";
   const ms = unlockMonths(at), tot = ms.reduce((a,m) => a + m.m, 0), hi = ms.reduce((a,m) => m.m > a.m ? m : a, ms[0]);
   const near = days => counted(comingUp(at), at + days);
   const tile = days => { const l = near(days); return "<div><b>" + (l.length ? usd3(worthOf(l, at)) : "$0") + "</b>next " + days + " days<br>" + l.length + (l.length === 1 ? " unlock" : " unlocks") + "</div>"; };

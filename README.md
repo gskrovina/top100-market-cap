@@ -6,7 +6,7 @@ The 100 largest companies and the top assets by market cap, rebuilt every evenin
 - A page for each company, for example: https://top100marketcap.com/nvidia/
 - The year 2026 on one page: https://top100marketcap.com/2026/
 - The top 100 at each US close since December 1, 2025, for example: https://top100marketcap.com/2026-03-31/
-- Calendar of unlocks and share issues: https://top100marketcap.com/unlocks.ics
+- The unlock calendar: https://top100marketcap.com/unlocks/, and for a calendar app: https://top100marketcap.com/unlocks.ics
 - Widget feed: https://top100marketcap.com/widget-data.json
 - Backup copy of the same files (works even if Pages is down): https://raw.githubusercontent.com/gskrovina/top100-market-cap/main/data/site/
 
@@ -120,6 +120,8 @@ The log starts at the Dec 1, 2025 close, and every company that was in the top 1
 ## The unlock calendar
 
 The Unlocks tab puts the share issues and lockup releases of `data/shares.json` in date order and works out what each one is worth. Every run also writes them to `data/site/unlocks.ics` (see `scripts/unlocks.py`), and a calendar app can subscribe to that address. An event goes into the calendar when its day and its number of shares are known. The file holds no market prices, because the price source does not allow a download of them.
+
+The same events have a page of their own at https://top100marketcap.com/unlocks/ (see `scripts/agenda.py`). Every run makes it again, and its text is in the file itself, so that a search engine can read it and a person can share it. The tab can go back to an earlier date, and the page always shows the latest one. Both follow the same rules, so a change to a rule in `renderUnl()` of `data/template.html` belongs into `scripts/agenda.py` as well. Each day has an address, such as `/unlocks/#on-2027-01-05`, and the events in the calendar file link to it.
 
 To add an event, write it into the `ev` list of the company in `data/shares.json`. The top of `scripts/shares.py` explains each field. A day that depends on an earnings report gets `"e": 1` and a label such as "About Feb 18, 2027". When the report is out, enter the true day and take the label and the mark away. Until then the event stays on top of the Unlocks list, and its shares count in the float from the estimated day on.
 

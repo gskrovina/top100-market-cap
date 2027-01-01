@@ -1,0 +1,66 @@
+<style>
+/* The page of the unlock calendar (scripts/agenda.py). The rest of the style comes from template.html, company.html and days.html. */
+.g1{--tint:var(--u1)}.g2{--tint:var(--u2)}.g3{--tint:var(--u3)}.g4{--tint:var(--u4)}
+.gate{--u1:#5b8df5;--u2:#d28a12;--u3:#9b7bef;--u4:#8a9085}   /* the top of the page is black in both themes */
+.gate h1{font-size:clamp(66px,10.8vw,128px);white-space:nowrap;overflow-wrap:normal}
+.gate h1 small{white-space:normal}
+.over{grid-column:1/-1;min-width:0}
+#ro-g{min-height:1.5em;margin:0;font-size:14.5px;line-height:1.5;color:var(--race-mut)}
+
+/* A bar stands on the day on which a lockup ends. */
+.gates{padding:30px 0 34px}
+.gates>div{position:relative;height:200px;border-bottom:1px solid var(--race-mut)}
+.gates i{position:absolute;top:0;bottom:0;width:1px;background:var(--race-3)}
+.gates i span{position:absolute;top:calc(100% + 10px);left:0;font:400 12.5px/1 var(--num);color:var(--race-mut);white-space:nowrap}
+.gates i small{font-size:1em;line-height:1;color:inherit}
+.gates a{position:absolute;bottom:0;display:flex;flex-direction:column;width:10px;min-height:4px;margin-left:-5px}
+.gates a::before{content:"";position:absolute;left:-5px;right:-5px;bottom:0;height:200px}   /* the pointer finds a low bar as easily as a tall one */
+.gates u{flex:none;background:var(--tint);box-shadow:0 0 0 1.5px #000}
+.gates u:first-child{border-radius:4px 4px 0 0}
+.gates a:hover u,.gates a:focus-visible u{background:#fff}
+.gates .tag{transform:translateX(-50%);margin:0 0 7px;padding:0;background:none;color:var(--race-mut);pointer-events:none}
+.gates .tag.a{transform:none}.gates .tag.z{transform:translateX(-100%)}
+.gates .tag b{font-weight:600;color:#fff}
+
+.dates td{line-height:28px}   /* the height of a logo, so that the first line of each cell stands level with the name */
+.dates td:first-child{width:1%;min-width:112px;padding-right:12px;white-space:nowrap;font-weight:500;font-size:13.5px}
+.dates td:nth-child(2),.dates th:nth-child(2){text-align:left;white-space:normal}
+.dates td:nth-child(2)>a,.held td:first-child>a{display:inline-flex;align-items:center;gap:10px;margin-right:10px;vertical-align:top;line-height:1.3;color:var(--ink);text-decoration:none}
+.dates td>a:hover b,.held td>a:hover b{text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:3px}
+.dates em{margin:4px 0;line-height:18px;vertical-align:top}
+.dates td:nth-child(4){font-weight:600}
+.dates td small{max-width:78ch;margin-top:4px;font-weight:400}
+.dates .mo th{padding:24px 0 7px;font:600 15px/1.2 var(--body);color:var(--ink);text-align:left;white-space:normal}
+.dates .mo td{padding-top:24px;padding-bottom:7px;line-height:1.2;vertical-align:bottom;border-color:var(--ink)}
+.dates thead+tbody .mo:first-child>*{padding-top:12px}
+.dates tr:target td{background:color-mix(in srgb,var(--mark) 32%,transparent)}
+.held td{vertical-align:middle}
+.held td:nth-child(2){width:30%}
+.held td:nth-child(5){font-weight:600}
+.held td:nth-child(6),.held td:nth-child(7){white-space:normal}
+.mt{display:block;height:10px;border-radius:0 4px 4px 0;overflow:hidden;background:color-mix(in srgb,var(--ink) 9%,var(--surface))}
+.mt i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--tint)}
+.vn{display:none!important}
+code{padding:3px 6px;border-radius:5px;background:var(--bg);font:500 13px/1.4 var(--num);overflow-wrap:anywhere}
+
+@media (max-width:640px){.gates>div,.gates a::before{height:160px}.gates a{width:6px;margin-left:-3px}.gates a::before{left:-4px;right:-4px}.gates i span{font-size:10.5px}.gates i small{display:block;margin-top:4px}
+  #ro-g{min-height:4.5em}.dates td{line-height:24px}.dates td:first-child{width:66px;min-width:66px;padding:12px 6px 8px 0;white-space:normal;font-size:12.5px;line-height:17px}.dates td:nth-child(2)>a{gap:8px}.dates .av{width:24px;height:24px}.dates em{margin:2px 0}
+  .vn{display:block!important}.held .mt{height:7px;margin:3px 8px 0 0}}
+</style>
+<script>
+(function(){
+  // The words above the bars follow the pointer and the keyboard.
+  const words = document.getElementById("ro-g"), bars = document.querySelectorAll(".gates a");
+  // A bar leads to its row. A row in a closed list opens the list first.
+  function show(){
+    const row = /^#on-/.test(location.hash) && document.getElementById(location.hash.slice(1)), box = row && row.closest("details");
+    if (box && !box.open){ box.open = true; row.scrollIntoView(); }
+  }
+  bars.forEach(a => {
+    const on = () => { words.textContent = a.dataset.r; }, off = () => { words.textContent = words.dataset.d; };
+    a.addEventListener("pointerenter", on); a.addEventListener("pointerleave", off); a.addEventListener("focus", on); a.addEventListener("blur", off);
+    a.addEventListener("click", () => setTimeout(show));
+  });
+  addEventListener("hashchange", show); show();
+})();
+</script>

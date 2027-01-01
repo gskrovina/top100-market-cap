@@ -6,6 +6,7 @@ refresh.py calls build() at the end of each run. It writes into data/site:
   <address>/logo.svg     the logo, or logo.webp
   names.json             [name, address, ticker] of each company, for the search field and the 404 page
   2026-03-31/, 2026/     the page of each US close and of each year (scripts/days.py)
+  unlocks/               the page of the unlock calendar (scripts/agenda.py)
   404.html               sends /NVDA to /nvidia/ and a day without a close to the one before it, and helps out at any other wrong address
   sitemap.xml, robots.txt, and a file named after the key for the search engines of IndexNow (scripts/found.py)
 The folders stay out of the repository (.gitignore), because each run makes them again.
@@ -15,6 +16,7 @@ because other sites link to it. A company without one gets it from its name.
 """
 import base64, datetime as dt, json, math, os, re, unicodedata
 
+import agenda as AGENDA
 import cards as CARDS
 import days as DAYS
 import found as FOUND
@@ -311,7 +313,7 @@ def shares(r, s, snap):
         note.append("FDV is the value at the fully diluted count.")
     if any(e["k"] == "unlock" for e in ev):
         note.append("An unlock is the most that can be sold from that day on.")
-    return section(6, "Shares, issues and unlocks", body + f'<p class="cap">{" ".join(note)} <a href="/#unlocks">See the unlocks of every company by date</a></p>')
+    return section(6, "Shares, issues and unlocks", body + f'<p class="cap">{" ".join(note)} <a href="/unlocks/">See the unlocks of every company by date</a></p>')
 
 
 def place(r, i, co, H, log, start, ranks, sessions):
@@ -459,7 +461,7 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
             when = f"read at {clock} on {long(snap)}" if clock else f"at the close of {long(day(r['pd']))}"
             rank = f", number {i + 1} in the world" if i < SIZE else ""
             title = f"{r['n']}{'' if '(' in r['n'] else f' ({t})'} market cap: {words(r['m'])}{rank}"
-            desc = f"{r['n']} is worth {words(r['m'])}{',' if clock else ''} {when}. See the value day by day, why it changed, sales and profit, share count, unlocks, and the source of each figure."
+            desc = f"{r['n']} is worth {words(r['m'])}{',' if clock else ''} {when}.{AGENDA.soon(shown.get(t), snap)} See the value day by day, why it changed, sales and profit, share count, unlocks, and the source of each figure."
             cur, abroad = past.cur_of(t), any(past.cur_of(s) not in ("USD", *past.pegs) for s in [t] + [x[0] for x in r.get("ls") or []])
             now = price(r["p"]) if cur == "USD" or not r.get("rnow") else f"{number(r['rnow'])} {cur}"
             moves = f"<div><dt>Share price</dt><dd>{now}</dd></div>" + "".join(f"<div><dt>{w}</dt><dd" + (f' class="{color(v)}">{pct(v)}' if v is not None else f' title="{esc(gone or "No earlier price")}">{DASH}') + "</dd></div>" for w, v, gone in
@@ -480,15 +482,23 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
             made.append((here, url, page, r))
         except Exception as e:   # one bad row must not cost the other pages
             notes.append(f"company pages: {r['n']} failed: {type(e).__name__}: {e}")
-    dated, dates = [], []
+    dated, dates, apart = [], [], []
     if closes:
         try:
             dated, dates, more, said = DAYS.build(site, tpl, foot, tile, at, rows, {r["t"]: i + 1 for i, r in enumerate(co)}, past, closes, snap, SIZE,
                                                   DAYS.load(folder), open(os.path.join(folder, "days.html"), encoding="utf-8").read(), mark, pen)
-            jobs += more
+            apart += more
             notes += said
         except Exception as e:   # the pages of the companies are done, so they go online without these
             notes.append(f"pages of days: none, {type(e).__name__}: {e}")
+    try:
+        there, more, said = AGENDA.build(site, tpl, foot, tile, at, rows, past, shown, snap, [open(os.path.join(folder, f), encoding="utf-8").read() for f in ("days.html", "unlocks.html")], mark, pen, clock)
+        dated += [(there, snap)] if there else []
+        apart += more
+        notes.append(said)
+    except Exception as e:
+        notes.append(f"unlock page: none, {type(e).__name__}: {e}")
+    jobs += apart
     for path, _ in jobs:
         if os.path.exists(path):
             os.remove(path)
@@ -500,6 +510,11 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
         open(os.path.join(here, "index.html"), "w", encoding="utf-8").write(page.replace("@@CARD@@", f"{url}card.png?{snap.isoformat()}" if got else HOME + "og.png"))
     if drawn < len(made):
         notes.append(f"company pages: {len(made) - drawn} without a picture ({trouble or 'no reason given'}), so their links show og.png")
+    gone = [HOME + os.path.relpath(path, site).replace(os.sep, "/") for path, _ in apart if not os.path.exists(path)]
+    for u, _ in dated if gone else ():   # a page of a day, of a year or of the unlocks without its picture shows that of the site as well
+        file = os.path.join(site, u[len(HOME):], "index.html")
+        page = open(file, encoding="utf-8").read()
+        open(file, "w", encoding="utf-8").write(re.sub("(" + "|".join(map(re.escape, gone)) + r")\?[\d-]+", HOME + "og.png", page))
     lost = ('<div class="wrap gone" id="lost"><h1>There is no page at this address</h1><p>Look for a company by name or ticker in the field at the top, '
             'or <a href="/">open the ranking</a>.' + (f' The pages of past days start on {long(dates[0])}.' if dates else "") +
             f'</p><script type="application/json" id="dates">{json.dumps([str(d) for d in dates], separators=(",", ":"))}</script></div>')
