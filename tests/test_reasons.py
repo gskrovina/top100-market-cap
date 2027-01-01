@@ -92,6 +92,9 @@ def test_periods():
     assert WHY.starts(day(2026, 6, 12), day(2026, 12, 30), day(2026, 12, 30)) == [("d7", day(2026, 12, 23)), ("d30", day(2026, 11, 30)), ("new", day(2026, 6, 12))]
     assert WHY.starts(day(2026, 12, 29), day(2026, 12, 30), day(2026, 12, 30)) == [("new", day(2026, 12, 29))]
     assert WHY.starts(day(2026, 12, 30), day(2026, 12, 30), day(2026, 12, 30)) == []
+    # At the last close of a year the 12 months would repeat the year. 2032 has 366 days, and January 1 takes the close of the day before.
+    for end in (day(2026, 12, 31), day(2032, 12, 31), day(2032, 12, 30)):
+        assert [k for k, _ in WHY.starts(START, end, end)] == ["d7", "d30", "ytd"]
     # A market that was closed since Dec 31 has no 2027 yet. A company listed last year keeps its whole life next to the new year.
     assert [k for k, _ in WHY.starts(START, day(2026, 12, 31), day(2027, 1, 4))] == ["d7", "d30", "y1"]
     assert [k for k, _ in WHY.starts(day(2026, 6, 12), day(2027, 1, 8), day(2027, 1, 8))] == ["d7", "d30", "ytd", "new"]
@@ -110,7 +113,7 @@ def test_every_company_with_closes_has_its_parts(real):
             assert r["t"] not in W
             continue
         one = W[r["t"]]
-        assert "y1" in one or "new" in one, r["t"]
+        assert {"ytd", "y1", "new"} & set(one), r["t"]
         for k in one["from"]:
             (start, *parts), (p, n, x, whole) = one[k]["v"], one[k]["p"]
             assert start + sum(parts) == WHY.step(r["m"]), (r["t"], k)

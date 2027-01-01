@@ -6,8 +6,9 @@ refresh.py calls build() at the end of each run. It writes into data/site:
   <address>/logo.svg     the logo, or logo.webp
   names.json             [name, address, ticker] of each company, for the search field and the 404 page
   2026-03-31/, 2026/     the page of each US close and of each year (scripts/days.py)
+  unlocks/               the page of the unlock calendar (scripts/agenda.py)
   404.html               sends /NVDA to /nvidia/ and a day without a close to the one before it, and helps out at any other wrong address
-  sitemap.xml, robots.txt
+  sitemap.xml, robots.txt, and a file named after the key for the search engines of IndexNow (scripts/found.py)
 The folders stay out of the repository (.gitignore), because each run makes them again.
 
 The address of a page is "page" in data/profiles.json. Leave it as it is when a company changes its name,
@@ -15,15 +16,17 @@ because other sites link to it. A company without one gets it from its name.
 """
 import base64, datetime as dt, json, math, os, re, unicodedata
 
+import agenda as AGENDA
 import cards as CARDS
 import days as DAYS
+import found as FOUND
 import history as HIST
 import reasons as WHY
 import shares as SHARES
+from found import HOME
 from parts import called, cap, color, DASH, day, each, esc, fact, fill, fix, growth, join, line_chart, lines, link, long, meta, mil, MINUS, months, \
     nth, number, part, pct, price, readout, section, short, sign, steps, table, words
 
-HOME = "https://top100marketcap.com/"
 SIZE = 100
 CROSSED = 6      # crossings of the cut line that a page shows before the rest folds away
 SHOWN = 8          # events in a table before the rest folds away
@@ -310,7 +313,7 @@ def shares(r, s, snap):
         note.append("FDV is the value at the fully diluted count.")
     if any(e["k"] == "unlock" for e in ev):
         note.append("An unlock is the most that can be sold from that day on.")
-    return section(6, "Shares, issues and unlocks", body + f'<p class="cap">{" ".join(note)} <a href="/#unlocks">See the unlocks of every company by date</a></p>')
+    return section(6, "Shares, issues and unlocks", body + f'<p class="cap">{" ".join(note)} <a href="/unlocks/">See the unlocks of every company by date</a></p>')
 
 
 def place(r, i, co, H, log, start, ranks, sessions):
@@ -407,10 +410,10 @@ def known(r, url, snap, logo):
     who = {"@type": "Corporation", "name": r["n"], "tickerSymbol": r["t"], "foundingDate": str(r["y"]), "description": r.get("desc"),
            "url": f"https://{r['web']}" if r.get("web") else None, "address": r.get("hq"), "logo": url + logo if logo else None,
            "numberOfEmployees": {"@type": "QuantitativeValue", "value": r["emp"]} if r.get("emp") else None}
-    trail = [("Top 100 by market cap", HOME), (r["n"], url)]
+    trail = [(FOUND.NAME, HOME), (r["n"], url)]
     g = [{"@type": "WebPage", "url": url, "name": f"{r['n']} market cap", "dateModified": snap.isoformat(), "about": {k: v for k, v in who.items() if v}},
          {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(trail)]}]
-    return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
+    return FOUND.script({"@context": "https://schema.org", "@graph": g})
 
 
 def shell(folder):
@@ -420,7 +423,7 @@ def shell(folder):
     head = re.search(r'<link rel="icon".*?>', main)[0] + "\n" + "\n".join(re.findall(r'<link [^>]*https://fonts\.[^>]*>', main)) + "\n" + re.search(r"<style>.*?</style>", main, re.S)[0]
     mark = re.search(r'<h1 class="brand">.*?(<svg.*?</svg>)', main, re.S)[1]
     theme = '<script>try{const t=localStorage.getItem("mc100-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>'
-    return tpl.replace("{{HEAD}}", head + "\n" + theme).replace("{{MARK}}", mark), mark
+    return tpl.replace("{{HEAD}}", head + "\n" + theme + FOUND.counter()).replace("{{MARK}}", mark), mark
 
 
 def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, why=None, closes=None):
@@ -433,7 +436,7 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
     at, (tpl, mark), notes, jobs, made = addresses(co), shell(folder), [], [], []
     pic = {t: ("logo.svg" if l.startswith("<") else "logo." + re.match(r"data:image/(\w+)", l)[1]) for t, l in logos.items()}
     tile = lambda r: (f'<span class="av"><img src="/{at[r["t"]]}/{pic[r["t"]]}" alt="" width="28" height="28" loading="lazy"></span>' if r["t"] in pic
-                      else f'<span class="av" aria-hidden="true">{esc(r["n"][0])}</span>')
+                      else f'<span class="av" data-l="{esc(r["n"][0])}" aria-hidden="true"></span>')
     pen = CARDS.Pen(os.path.join(folder, "fonts"))
     mark = mark.replace('class="t"', 'fill="#fff"').replace('class="p"', f'fill="{CARDS.MARK}"').replace('class="n"', 'fill="#04140c"')
     sessions, ranks = [], {}
@@ -445,7 +448,7 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
     foot = ("<p>This page is made again after every US close, and every 15 minutes while the US market is open. Prices, dividends and exchange rates come from "
             '<a href="https://finance.yahoo.com/">Yahoo Finance</a>. Sales and profit come from the reports of the companies. The value at the end of each year before '
             f'{past.start.year} comes from <a href="https://companiesmarketcap.com/">companiesmarketcap.com</a>.</p>'
-            '<p><a href="/#companies">The main page</a> explains each figure and its limits. Nothing here is advice to buy or sell.</p>')
+            '<p><a href="/#companies">The main page</a> explains each figure and its limits. Nothing here is advice to buy or sell.</p>' + (f"<p>{FOUND.counted()}</p>" if FOUND.COUNTER else ""))
     for i, r in enumerate(co):
         t, url = r["t"], f"{HOME}{at[r['t']]}/"
         try:
@@ -458,7 +461,7 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
             when = f"read at {clock} on {long(snap)}" if clock else f"at the close of {long(day(r['pd']))}"
             rank = f", number {i + 1} in the world" if i < SIZE else ""
             title = f"{r['n']}{'' if '(' in r['n'] else f' ({t})'} market cap: {words(r['m'])}{rank}"
-            desc = f"{r['n']} is worth {words(r['m'])}{',' if clock else ''} {when}. See the value day by day, why it changed, sales and profit, share count, unlocks, and the source of each figure."
+            desc = f"{r['n']} is worth {words(r['m'])}{',' if clock else ''} {when}.{AGENDA.soon(shown.get(t), snap)} See the value day by day, why it changed, sales and profit, share count, unlocks, and the source of each figure."
             cur, abroad = past.cur_of(t), any(past.cur_of(s) not in ("USD", *past.pegs) for s in [t] + [x[0] for x in r.get("ls") or []])
             now = price(r["p"]) if cur == "USD" or not r.get("rnow") else f"{number(r['rnow'])} {cur}"
             moves = f"<div><dt>Share price</dt><dd>{now}</dd></div>" + "".join(f"<div><dt>{w}</dt><dd" + (f' class="{color(v)}">{pct(v)}' if v is not None else f' title="{esc(gone or "No earlier price")}">{DASH}') + "</dd></div>" for w, v, gone in
@@ -479,15 +482,23 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
             made.append((here, url, page, r))
         except Exception as e:   # one bad row must not cost the other pages
             notes.append(f"company pages: {r['n']} failed: {type(e).__name__}: {e}")
-    dated, dates = [], []
+    dated, dates, apart = [], [], []
     if closes:
         try:
             dated, dates, more, said = DAYS.build(site, tpl, foot, tile, at, rows, {r["t"]: i + 1 for i, r in enumerate(co)}, past, closes, snap, SIZE,
                                                   DAYS.load(folder), open(os.path.join(folder, "days.html"), encoding="utf-8").read(), mark, pen)
-            jobs += more
+            apart += more
             notes += said
         except Exception as e:   # the pages of the companies are done, so they go online without these
             notes.append(f"pages of days: none, {type(e).__name__}: {e}")
+    try:
+        there, more, said = AGENDA.build(site, tpl, foot, tile, at, rows, past, shown, snap, [open(os.path.join(folder, f), encoding="utf-8").read() for f in ("days.html", "unlocks.html")], mark, pen, clock)
+        dated += [(there, snap)] if there else []
+        apart += more
+        notes.append(said)
+    except Exception as e:
+        notes.append(f"unlock page: none, {type(e).__name__}: {e}")
+    jobs += apart
     for path, _ in jobs:
         if os.path.exists(path):
             os.remove(path)
@@ -499,13 +510,19 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
         open(os.path.join(here, "index.html"), "w", encoding="utf-8").write(page.replace("@@CARD@@", f"{url}card.png?{snap.isoformat()}" if got else HOME + "og.png"))
     if drawn < len(made):
         notes.append(f"company pages: {len(made) - drawn} without a picture ({trouble or 'no reason given'}), so their links show og.png")
+    gone = [HOME + os.path.relpath(path, site).replace(os.sep, "/") for path, _ in apart if not os.path.exists(path)]
+    for u, _ in dated if gone else ():   # a page of a day, of a year or of the unlocks without its picture shows that of the site as well
+        file = os.path.join(site, u[len(HOME):], "index.html")
+        page = open(file, encoding="utf-8").read()
+        open(file, "w", encoding="utf-8").write(re.sub("(" + "|".join(map(re.escape, gone)) + r")\?[\d-]+", HOME + "og.png", page))
     lost = ('<div class="wrap gone" id="lost"><h1>There is no page at this address</h1><p>Look for a company by name or ticker in the field at the top, '
             'or <a href="/">open the ranking</a>.' + (f' The pages of past days start on {long(dates[0])}.' if dates else "") +
             f'</p><script type="application/json" id="dates">{json.dumps([str(d) for d in dates], separators=(",", ":"))}</script></div>')
     open(os.path.join(site, "404.html"), "w", encoding="utf-8").write(
-        fill(tpl, TITLE="No page at this address", DESC="Top 100 by market cap", META='<meta name="robots" content="noindex">', STYLE="", MAIN=lost, FOOT=foot))
+        fill(tpl, TITLE="No page at this address", DESC=FOUND.NAME, META='<meta name="robots" content="noindex">', STYLE="", MAIN=lost, FOOT=foot))
     json.dump([[r["n"], at[r["t"]], r["t"]] for *_, r in made], open(os.path.join(site, "names.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     open(os.path.join(site, "sitemap.xml"), "w", encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"<url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in [(u, snap) for u in [HOME] + [url for _, url, *_ in made]] + dated) + "</urlset>\n")
     open(os.path.join(site, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {HOME}sitemap.xml\n")
+    open(os.path.join(site, FOUND.KEY + ".txt"), "w").write(FOUND.KEY)   # the key alone, because a search engine may compare the whole file
     return len(made), [f"company pages: {len(made)} of {len(co)}, pictures {drawn}"] + notes

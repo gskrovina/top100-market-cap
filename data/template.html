@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Top 100 by market cap</title>
+<title>Top 100 companies in the world by market cap, updated daily</title>
 <meta name="description" content="The 100 largest companies in the world by market cap, ranked again after every US close. See who moves up, who is close to getting in, and which shares unlock next.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://top100marketcap.com/">
-<meta property="og:title" content="Top 100 by market cap">
+<meta property="og:title" content="Top 100 companies in the world by market cap">
 <meta property="og:description" content="The 100 largest companies in the world, ranked again after every US close.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://top100marketcap.com/">
 <meta property="og:image" content="https://top100marketcap.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
+@@J@@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23000%22/%3E%3Cpath fill=%22%23FFD91A%22 d=%22M6.5 15H64V15L61.5 49H0V49Z%22/%3E%3Cpath fill=%22%2304140c%22 d=%22M5.1 39.9H21.6L22.2 36.1H17L19.1 24.4H14.4L7.5 26.2L6.8 30.3L12.5 29L11.2 36.1H5.8ZM30.4 40.1Q34.7 40.1 37 38.8Q39.3 37.5 39.9 34.6L40.8 29.8Q41.3 26.9 39.5 25.6Q37.7 24.3 33.4 24.3Q29.2 24.3 26.8 25.6Q24.5 26.9 23.9 29.8L23.1 34.6Q22.5 37.5 24.3 38.8Q26.1 40.1 30.4 40.1ZM31.2 36.3Q29.7 36.3 29.2 35.8Q28.7 35.4 28.9 34.4L29.7 29.9Q29.9 29 30.6 28.5Q31.3 28.1 32.7 28.1Q34.1 28.1 34.6 28.6Q35.1 29 34.9 29.9L34.1 34.4Q33.9 35.3 33.2 35.8Q32.5 36.3 31.2 36.3ZM48.4 40.1Q52.7 40.1 55 38.8Q57.3 37.5 57.9 34.6L58.8 29.8Q59.3 26.9 57.5 25.6Q55.7 24.3 51.4 24.3Q47.2 24.3 44.8 25.6Q42.5 26.9 41.9 29.8L41.1 34.6Q40.5 37.5 42.3 38.8Q44.1 40.1 48.4 40.1ZM49.1 36.3Q47.7 36.3 47.2 35.8Q46.7 35.4 46.9 34.4L47.7 29.9Q47.9 29 48.6 28.5Q49.2 28.1 50.7 28.1Q52.1 28.1 52.6 28.6Q53.1 29 52.9 29.9L52.1 34.4Q51.9 35.3 51.2 35.8Q50.5 36.3 49.1 36.3Z%22/%3E%3C/svg%3E">
 <meta name="claude:search" content="A market cap board of the 100 largest public companies and the 100 largest assets in the world, as a snapshot at one close. A heat map sizes each name by value and colors it by its change, with a sortable list, search, filters, stars and a details pane with history, valuation, growth, margins and sources. A Cut line view shows which companies are close to entering or leaving the top 100 and logs every entry and exit with its date. An Insights view adds up the group: concentration, breadth, sectors, countries and valuation. Each change is split into share price, share count and exchange rate. A Compare view puts up to six names side by side. A black and emerald studio look with yellow marks, like a live broadcast, with a timing tower of the first ten. Similar to companiesmarketcap or a stock screener.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,6 +29,7 @@
   --mp-0:#34463e; --mp-u0:#1d4a34; --mp-d0:#50302b; --mp-up:#0a8a4c; --mp-down:#c93425; --mp-gap:#000000;
   --bg:#eef2ef; --surface:#ffffff; --ink:#06170e; --muted:#53645a; --line:#d5ded8; --mark:#ffd91a; --on-mark:#04140c;
   --up:#067a45; --down:#c22f1c; --hm-0:#dfe7e2; --hm-up:#4cbd84; --hm-down:#ef8a75;
+  --u1:#2563eb; --u2:#d97706; --u3:#7c3aed; --u4:#8a8f84;   /* companies in the charts of unlocks */
   --av-s:60%; --av-l:86%;
   --display:"Anybody","Arial Black",Arial,sans-serif;
   --body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -35,10 +37,12 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#050b08; --surface:#0c1712; --ink:#edf5f0; --muted:#93ab9e; --line:#1f3128; --mark:#ffd91a; --on-mark:#04140c;
-  --up:#4ad295; --down:#ff8d76; --hm-0:#1a3024; --hm-up:#1e8a5b; --hm-down:#b24a39; --av-s:32%; --av-l:27%; color-scheme:dark}}
+  --up:#4ad295; --down:#ff8d76; --hm-0:#1a3024; --hm-up:#1e8a5b; --hm-down:#b24a39; --av-s:32%; --av-l:27%;
+  --u1:#5b8df5; --u2:#d28a12; --u3:#9b7bef; --u4:#8a9085; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#050b08; --surface:#0c1712; --ink:#edf5f0; --muted:#93ab9e; --line:#1f3128; --mark:#ffd91a; --on-mark:#04140c;
-  --up:#4ad295; --down:#ff8d76; --hm-0:#1a3024; --hm-up:#1e8a5b; --hm-down:#b24a39; --av-s:32%; --av-l:27%; color-scheme:dark}
+  --up:#4ad295; --down:#ff8d76; --hm-0:#1a3024; --hm-up:#1e8a5b; --hm-down:#b24a39; --av-s:32%; --av-l:27%;
+  --u1:#5b8df5; --u2:#d28a12; --u3:#9b7bef; --u4:#8a9085; color-scheme:dark}
 *{box-sizing:border-box;font-variant-numeric:tabular-nums!important}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -47,6 +51,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 14.5px/1.5 var(--bo
 a{color:inherit}
 button{font:inherit;color:inherit}
 .up{color:var(--up)} .down{color:var(--down)} .na{color:var(--muted)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.av[data-l]::before{content:attr(data-l)}   /* the first letter is a drawing, so copied text and search engines get the name alone */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -350,7 +356,7 @@ sup.dd{font:600 .78em/1 var(--body);color:var(--muted);margin-left:2px;cursor:he
 @media (max-width:600px){.map{height:300px}.legend em{margin-left:0}}
 </style>
 <section class="hero" id="hero" aria-label="Overview">
-  <p class="lede"><b id="h-total"></b><span id="h-what"></span></p>
+  <p class="lede"><b id="h-total">@@T@@</b><span id="h-what">in the 100 largest public companies</span></p>
   <div class="hrow">
     <div class="pills"><span class="pill" id="h-breadth"></span>
     <a class="pill" id="h-best" href="#companies"></a>
@@ -461,7 +467,9 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 @container (max-width:470px){.c-rank{display:none}.rkp{display:block}td.c-name{min-width:0}.tbl .av{width:28px;height:28px}.nmw{gap:8px}.tbl td{padding:9px 6px}.tbl th button{padding:11px 6px}.tbl .chg{min-width:0}.tbl[data-x] .c-cap,.tbl[data-x] .c-trend{padding-left:0}.tbl[data-x] .c-trend .chg{padding:0;background:none}}
 </style>
 <section class="tbl" id="tbl">
+  <!-- found.py writes these rows for readers that run no scripts. renderTable() draws over them. -->
   <table>
+    <caption class="vh" id="cap">The 100 largest public companies in the world by market cap, {{SNAPLONG}}{{SNAPWORD}}</caption>
     <thead>
       <tr>
         <th class="c-star"><span class="rkp">#</span></th>
@@ -477,7 +485,9 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
         <th class="c-yr" data-s="y"><button type="button">Founded</button></th>
       </tr>
     </thead>
-    <tbody id="rows"></tbody>
+    <tbody id="rows">
+@@R@@
+</tbody>
   </table>
 </section>
 
@@ -561,9 +571,6 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 .near td.l small{white-space:nowrap}
 @container (max-width:560px){.near .hn,.log .hn{display:none}.near .vn{display:block!important}.near td.go{min-width:0;width:44%}.near td.go small.vn{margin:0}}
 /* Unlocks. The fills are darker than the line colors of Compare in the dark theme, because a bar is a larger area. */
-:root{--u1:#2563eb;--u2:#d97706;--u3:#7c3aed;--u4:#8a8f84}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--u1:#5b8df5;--u2:#d28a12;--u3:#9b7bef;--u4:#8a9085}}
-:root[data-theme="dark"]{--u1:#5b8df5;--u2:#d28a12;--u3:#9b7bef;--u4:#8a9085}
 .ulg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--muted);margin:0 0 4px}
 .ulg i,.evt .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .uch{position:relative;height:214px;margin-left:44px;margin-top:24px}
@@ -612,6 +619,8 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 <section class="ins" id="unl" hidden></section>
 <section class="ins" id="cmp" hidden></section>
 <section class="notes" id="notes">
+  <h2>The top 100 in words</h2>
+  <p class="wide">@@B@@</p>
   <h2>How to use this page</h2>
   <p>Select any row or map block to open its details beside the list. With details open, <kbd>&uarr;</kbd> and <kbd>&darr;</kbd> move through the list and <kbd>Esc</kbd> closes them. Press <kbd>/</kbd> to search by name, ticker, sector or country, and <kbd>Enter</kbd> to open the first match. Stars are saved in this browser only.</p>
   <p>The Extra column menu swaps the last number column. Choosing a column also sorts the list by it. Copy as CSV copies the rows you see, with every column. The Cut line tab shows who is close to entering or leaving the top 100, and it logs every entry and exit. The Unlocks tab puts lockup releases and share issues in date order, and a calendar app can follow them. The Insights tab adds up the 100 companies, and it shows how much of their change came from share prices, share counts and exchange rates. The Compare tab puts up to 6 columns side by side, and each column has its own date. A small arrow under a rank shows places gained or lost over the chosen period, among all the names followed here. A search also finds the followed names below rank 100.</p>
@@ -622,6 +631,8 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
   @@P@@
   <h2>A page for each day and each year</h2>
   <p class="wide">Every US close since December 1, 2025 has a page with the 100 largest companies of that day, and it names the companies that came in and dropped out. Put the date after the address of this site, as in top100marketcap.com/2026-03-31. A weekend or a holiday leads to the close before it. The page of a year shows each close as a lamp. Below the lamps it lists who came in, who dropped out and why, and the ten largest companies at the end of every month. <a href="https://top100marketcap.com/{{YEAR}}/">Open the year {{YEAR}}</a>.</p>
+  <h2>A page for the unlock calendar</h2>
+  <p class="wide">Before a company goes public, the people who own its shares often agree to keep them for a set time. The calendar shows when such a lockup ends, how many shares it sets free and what they are worth. It lists new shares and large buyback offers as well. <a href="https://top100marketcap.com/unlocks/">Open the unlock calendar</a>.</p>
   <h2>Sources</h2>
   <div class="reft"><table>
     <thead><tr><th>Source</th><th>Used for</th><th>Read on</th></tr></thead>
@@ -681,6 +692,7 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
     <li>World GDP is one year of output and market cap is a stock of value. Their ratio shows scale only.</li>
     <li>The one-line descriptions were written for this page. A fact is left out where the source did not show it.</li>
   </ul>
+  @@V@@
 </section>
 
 </div>
@@ -782,7 +794,7 @@ const slug = t => "d-" + t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-
 const shortT = t => t.split(".")[0];
 const hue = r => r.k === "metal" ? 45 : r.k === "crypto" ? 30 : r.k === "etf" ? 255 : (HUE[r.sec] === undefined ? 210 : HUE[r.sec]);
 // A real logo on a white tile, or the first letter of the name where no free logo is stored (data/logos.json).
-const av = r => LOGO[r.t] ? '<span class="av lg" aria-hidden="true"><img alt="" src="' + (LOGO[r.t].charAt(0) === "<" ? "data:image/svg+xml," + encodeURIComponent(LOGO[r.t]).replace(/'/g, "%27") : LOGO[r.t]) + '"></span>' : '<span class="av" style="--h:' + hue(r) + '" aria-hidden="true">' + esc(r.n.charAt(0)) + "</span>";
+const av = r => LOGO[r.t] ? '<span class="av lg" aria-hidden="true"><img alt="" src="' + (LOGO[r.t].charAt(0) === "<" ? "data:image/svg+xml," + encodeURIComponent(LOGO[r.t]).replace(/'/g, "%27") : LOGO[r.t]) + '"></span>' : '<span class="av" style="--h:' + hue(r) + '" data-l="' + esc(r.n.charAt(0)) + '" aria-hidden="true"></span>';
 
 const SY = +D.meta.snap.slice(0, 4), Y5 = SY - 5, Y10 = SY - 10;   // the year of the snapshot, and the two older base years
 function prep(r){
@@ -1358,7 +1370,7 @@ function renderUnl(){
       (one ? cntW(n) + " " + goTo(x.t) + " shares can trade from that day" + (f ? ", " + pct1(100 * n / f) + " of the shares that trade freely " + (past ? "then" : "now") : "") + "." : "Shares of " + nx.list.map(y => goTo(y.t)).filter((v,i,a) => a.indexOf(v) === i).join(" and ") + " can trade from that day.") +
       " An unlock is the most that can be sold, and the holders may keep their shares. Values are " + close + ".</p>";
   } else h += "<h2>Unlocks and new shares</h2><p>No unlock with a number and a day is stored after " + dLong(at) + ".</p>";
-  h += "</div></div>";
+  h += (past ? "" : '<p><a href="' + SITE + 'unlocks/">Open the calendar as a page that you can share</a></p>') + "</div></div>";
   const ms = unlockMonths(at), tot = ms.reduce((a,m) => a + m.m, 0), hi = ms.reduce((a,m) => m.m > a.m ? m : a, ms[0]);
   const near = days => counted(comingUp(at), at + days);
   const tile = days => { const l = near(days); return "<div><b>" + (l.length ? usd3(worthOf(l, at)) : "$0") + "</b>next " + days + " days<br>" + l.length + (l.length === 1 ? " unlock" : " unlocks") + "</div>"; };
@@ -1719,6 +1731,7 @@ function renderTable(){
   $("tbl").dataset.p = state.period;
   $("tbl").toggleAttribute("data-x", state.extra !== "trend");
   const full = R[state.view], rows = visible(), max = full[0].m, mv = rankMoves(ALL[state.view], state.period);
+  $("cap").textContent = (state.view === "companies" ? "The largest public companies in the world" : "The largest assets in the world") + " by market cap, " + (state.day === null ? "{{SNAPLONG}}{{SNAPWORD}}" : dLong(state.day) + " close");
   $("rows").innerHTML = rows.length ? rows.map(r => {
     const on = stars.has(r.t);
     return '<tr data-go="' + slug(r.t) + '"' + (state.sel === r.t ? ' class="sel"' : "") + ">" +
@@ -2423,7 +2436,11 @@ function start(saved){
     if (location.hash.slice(1) !== v) location.hash = v;
     setTimeout(() => { const c = $("ctl"); if (c && c.scrollIntoView) c.scrollIntoView({block:"start"}); }, 40);
   });
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", () => {
+    route();
+    const g = window.goatcounter, h = location.hash.slice(1);   // with a counter in the page, each tab and each company counts as a page (found.py)
+    if (g && g.count && h) g.count({path:"/#" + h, title:h, referrer:""});
+  });
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { if (Math.abs(($("map").clientWidth || 0) - mapW) > 2) renderMap(false); }).observe($("map"));
   if (D.ctx && D.ctx.gdp) $("src-gdp").hidden = false;
   if (D.ctx && D.ctx.t10) $("src-t10").hidden = false;

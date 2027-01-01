@@ -668,6 +668,24 @@ def test_intraday_page_knows_every_followed_company(tmp_path):
     assert '"NEW":"100,' in open(d / "site" / "index.html").read()   # its earlier closes come from this reading
 
 
+def test_on_a_holiday_in_new_york_the_page_shows_closes(tmp_path):
+    # The runs during market hours start on a holiday too. On Jan 18, 2027 Frankfurt trades and New York does not.
+    friday, monday = dt.date(2027, 1, 15), dt.date(2027, 1, 18)
+    px = {"AAPL": flat(100, 101, end=friday), "SIE.DE": flat(50, 52, end=monday), "EURUSD=X": flat(1.2, end=monday)}
+    d = world(tmp_path, {"AAPL": 1000, "SIE.DE": 800}, px)
+    def at(day, hour):
+        seen = {s: [x for x in ser if x[0] <= dt.date(2027, 1, day)] for s, ser in px.items()}
+        go(d, seen, now=dt.datetime(2027, 1, day, hour, tzinfo=dt.timezone.utc), flags=("--intraday",))
+        html = open(d / "site" / "index.html").read()
+        return html, {r["t"]: r for r in json.loads(re.search(r"^const D = (.*);$", html, re.M).group(1))["rows"]}
+    page, rows = at(18, 15)
+    assert "Prices are the close on Friday, Jan 15, 2027, read on Jan 18, 2027." in page and " ET on " not in page
+    assert rows["SIE.DE"]["pd"] == "2027-01-15" and rows["AAPL"]["pd"] == "2027-01-15"   # 4 PM in Frankfurt, so its session is still open
+    assert at(18, 17)[1]["SIE.DE"]["pd"] == "2027-01-18"   # 6 PM there, and its close counts
+    page, rows = at(15, 15)
+    assert "Prices are intraday, read at 10:00 AM ET on Friday, Jan 15, 2027" in page
+
+
 def test_date_typed_by_hand_gives_way_to_the_source(tmp_path):
     # Dec 24 2026: Deutsche Telekom came with that date, Frankfurt was closed, and Siemens then looked a day old.
     px = {"SIE.DE": flat(100, end=MONDAY), "NEW.DE": flat(50, 51, end=MONDAY), "EURUSD=X": flat(1.2)}

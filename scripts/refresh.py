@@ -39,6 +39,7 @@ from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cutline as CUT
 import filings as FILINGS
+import found as FOUND
 import history as HIST
 import pages as PAGES
 import profiles as PROFILES
@@ -109,6 +110,12 @@ def fill_gaps(ser, stored):
         if near and abs(v / near[1] - 1) <= BIG_MOVE:
             add.append((d, v))
     return sorted(ser + add), sorted(d for d, _ in add)
+
+
+def open_today(rows, srcs, now):
+    """True when one of the largest US companies has a price of today. On a holiday in New York none has one."""
+    us = [t for t in (SYM.get(r["t"], r["t"]) for r in rows if r["k"] == "co") if S.suffix(t) == ""][:3]
+    return any(ser and ser[-1][0] == now.astimezone(ET).date() for ser in (S.fetch(t, srcs, now)[1] for t in us))
 
 
 def other_family(sym, fam, now, sources):
@@ -267,6 +274,8 @@ def main(sources=None, now=None):
     if INTRADAY and sources is None:
         # live prices come from Yahoo only; the other sources publish closes
         srcs = [x for x in srcs if FAMILY[x[0]] == "yahoo"]
+    if INTRADAY and not open_today(D["rows"], srcs, now):
+        S.LIVE = False   # New York is closed today, so each market counts with its last close
     log, done, used, kept, closes = [], [], Counter(), [], {}
     shares_path, hist_path = os.path.join(DIR, "shares.json"), os.path.join(DIR, "history.json")
     C, H, F = SHARES.load(shares_path), HIST.load(hist_path), WORTH.load(os.path.join(DIR, "facts.json"))
@@ -443,8 +452,8 @@ def main(sources=None, now=None):
         note = f" · {len(stale)} {'name' if len(stale) == 1 else 'names'} older"
         title = "Still on an older close: " + names
         lst = f" {len(stale)} {'name keeps' if len(stale) == 1 else 'names keep'} an older close because no source had a new close: " + names + "."
-    if INTRADAY:
-        t = now.astimezone(ET)
+    t, clock = now.astimezone(ET), None
+    if INTRADAY and t.date() == snap:   # on a holiday in New York the pages show closes, and they say so
         clock = t.strftime("%I:%M %p").lstrip("0") + " ET"
         tpl = (tpl.replace("Prices are the close on {{SNAPFULL}}", "Prices are intraday, read at {{SNAPFULL}}")
                   .replace("at the {{SNAPLONG}} close", "at {{SNAPLONG}} prices"))
@@ -486,18 +495,25 @@ def main(sources=None, now=None):
     for r in D["rows"]:
         if r["t"] in at:
             r["page"] = at[r["t"]]
-    html = tpl.replace("@@P@@", PAGES.listed(D["rows"]))
+    try:
+        plain = FOUND.plain(D["rows"], SIZE, order, [start + dt.timedelta(days=i) for i in us_days], snap, CUT.START, clock, L)
+    except Exception as e:   # the script of the page draws everything without them
+        plain = FOUND.NOTHING
+        log.append(f"plain text of the main page: none, {type(e).__name__}: {e}")
+    html = tpl
+    for k, v in {"P": PAGES.listed(D["rows"]), **plain}.items():
+        html = html.replace(f"@@{k}@@", v)
     html = html.replace("@@D@@", json.dumps(D, separators=(",", ":"), ensure_ascii=False))
     html = html.replace("@@H@@", json.dumps(page_hist, separators=(",", ":")))
     logos = os.path.join(DIR, "logos.json")   # one picture per ticker; a name without one shows its first letter
     marks = json.load(open(logos, encoding="utf-8"))["svg"] if os.path.exists(logos) else {}
     html = html.replace("@@L@@", json.dumps({t: marks[t] for t in syms if t in marks}, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/"))
     labels = {"SNAPLONG": long(snap), "SNAPSHORT": short(snap), "SNAPFULL": full(snap)}
-    if INTRADAY:
+    if clock:
         labels = {"SNAPLONG": f"{short(snap)}, {clock}", "SNAPSHORT": f"{short(snap)} {clock}",
                   "SNAPFULL": f"{clock} on {full(snap)}"}
     for k, v in {**labels, "READ": long(now.date()),
-                 "SNAPWORD": "" if INTRADAY else " close",
+                 "SNAPWORD": "" if clock else " close",
                  "D30REF": short(d30ref), "YEAR": str((snap - dt.timedelta(days=31)).year), "STALENOTE": note, "STALETITLE": title.replace('"', "'"), "STALELIST": lst}.items():
         html = html.replace("{{" + k + "}}", v)
     open(os.path.join(SITE, "index.html"), "w", encoding="utf-8").write(html)
@@ -536,7 +552,7 @@ def main(sources=None, now=None):
     cov["left"] = [names_of[t] for t in members if t not in {r["t"] for r in co}]
     if os.path.exists(os.path.join(DIR, "company.html")):
         try:
-            cov["pages"], said = PAGES.build(DIR, SITE, D["rows"], past, C, B, page_hist["sh"], L, marks, snap, clock if INTRADAY else None, why,
+            cov["pages"], said = PAGES.build(DIR, SITE, D["rows"], past, C, B, page_hist["sh"], L, marks, snap, clock, why,
                                             ([start + dt.timedelta(days=i) for i in us_days], order))
         except Exception as e:   # the main page is done, so it goes online without them, and the coverage check of the workflow reports it
             cov["pages"], said = 0, [f"company pages: none, {type(e).__name__}: {e}"]

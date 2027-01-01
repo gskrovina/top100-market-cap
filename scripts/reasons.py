@@ -75,9 +75,12 @@ def split(past, t, a, b, home, worth=None):
 
 
 def starts(first, last, snap):
-    """[(period, the day it starts from)] for a company with closes from `first` to `last`."""
-    day = dt.timedelta(days=1)
-    out = [("d7", last - 7 * day), ("d30", last - 30 * day), ("ytd", dt.date(snap.year - 1, 12, 31)), ("y1", last - 365 * day)]
+    """[(period, the day it starts from)] for a company with closes from `first` to `last`.
+    At the last close of a year the 12 months are the year itself, so they are left out."""
+    day, turn = dt.timedelta(days=1), dt.date(snap.year - 1, 12, 31)
+    out = [("d7", last - 7 * day), ("d30", last - 30 * day), ("ytd", turn), ("y1", last - 365 * day)]
+    if out[3][1] in (turn, turn + day):   # January 1 has no close of its own
+        out.pop()
     kept = [(k, d) for k, d in out if first <= d < last]
     if first < last and any(d < first for _, d in out):   # listed since then, so its whole life is one more period
         kept.append(("new", first))

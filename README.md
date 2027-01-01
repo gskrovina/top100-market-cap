@@ -6,13 +6,13 @@ The 100 largest companies and the top assets by market cap, rebuilt every evenin
 - A page for each company, for example: https://top100marketcap.com/nvidia/
 - The year 2026 on one page: https://top100marketcap.com/2026/
 - The top 100 at each US close since December 1, 2025, for example: https://top100marketcap.com/2026-03-31/
-- Calendar of unlocks and share issues: https://top100marketcap.com/unlocks.ics
+- The unlock calendar: https://top100marketcap.com/unlocks/, and for a calendar app: https://top100marketcap.com/unlocks.ics
 - Widget feed: https://top100marketcap.com/widget-data.json
 - Backup copy of the same files (works even if Pages is down): https://raw.githubusercontent.com/gskrovina/top100-market-cap/main/data/site/
 
 ## How the refresh works
 
-`.github/workflows/refresh.yml` runs `scripts/refresh.py`. `.github/workflows/clock.yml` (see `scripts/clock.py`) starts it on time through `workflow_dispatch`: `mode=close` at 4:31 PM New York time, and `mode=intraday` every 15 minutes in market hours. If GitHub starts a kick after 4:31 PM and the close has not run, the clock runs it at once. Each kick stays awake for 340 minutes and then starts the next one, so the clock runs around the clock and mornings don't wait on GitHub's schedule. That is 4 to 5 kicks a day. Schedules every 2 hours restart it if the chain ever breaks. Five scheduled evening passes (21:40, 22:30, 00:10, 02:00 and 04:00 UTC) are a backup, because GitHub often starts scheduled runs late. Each pass is safe to repeat.
+`.github/workflows/refresh.yml` runs `scripts/refresh.py`. `.github/workflows/clock.yml` (see `scripts/clock.py`) starts it on time through `workflow_dispatch`: `mode=close` at 4:31 PM New York time, and `mode=intraday` every 15 minutes in market hours. On a holiday in New York those runs show closes only. If GitHub starts a kick after 4:31 PM and the close has not run, the clock runs it at once. Each kick stays awake for 340 minutes and then starts the next one, so the clock runs around the clock and mornings don't wait on GitHub's schedule. That is 4 to 5 kicks a day. Schedules every 2 hours restart it if the chain ever breaks. Five scheduled evening passes (21:40, 22:30, 00:10, 02:00 and 04:00 UTC) are a backup, because GitHub often starts scheduled runs late. Each pass is safe to repeat.
 
 Each name is read on its own from a chain of sources, and the first source with the latest closed session wins:
 
@@ -121,6 +121,8 @@ The log starts at the Dec 1, 2025 close, and every company that was in the top 1
 
 The Unlocks tab puts the share issues and lockup releases of `data/shares.json` in date order and works out what each one is worth. Every run also writes them to `data/site/unlocks.ics` (see `scripts/unlocks.py`), and a calendar app can subscribe to that address. An event goes into the calendar when its day and its number of shares are known. The file holds no market prices, because the price source does not allow a download of them.
 
+The same events have a page of their own at https://top100marketcap.com/unlocks/ (see `scripts/agenda.py`). Every run makes it again, and its text is in the file itself, so that a search engine can read it and a person can share it. The tab can go back to an earlier date, and the page always shows the latest one. Both follow the same rules, so a change to a rule in `renderUnl()` of `data/template.html` belongs into `scripts/agenda.py` as well. Each day has an address, such as `/unlocks/#on-2027-01-05`, and the events in the calendar file link to it.
+
 To add an event, write it into the `ev` list of the company in `data/shares.json`. The top of `scripts/shares.py` explains each field. A day that depends on an earnings report gets `"e": 1` and a label such as "About Feb 18, 2027". When the report is out, enter the true day and take the label and the mark away. Until then the event stays on top of the Unlocks list, and its shares count in the float from the estimated day on.
 
 ## A page for each company
@@ -148,6 +150,16 @@ These pages come from the stored closes and share counts, and every run works th
 A company without a sentence shows only what its price, its share count and the exchange rate did. In a running year the weekly check waits until a company has been on its side of the line for 20 closes. In January it asks for the ones that are left.
 
 The style and the script of these pages are in `data/days.html`. A page of a company shows its past ranks and links to the days, and the date picker on the main page leads to them as well.
+
+## Search engines and assistants
+
+The main page draws its table with a script. Most assistants and some search engines run no scripts, so every run also writes the 100 rows, a short text about them and a few facts for search engines into the page (see `scripts/found.py`). The script then draws over those rows. When you change a column in `renderTable()` of `data/template.html`, change `table()` in `scripts/found.py` too.
+
+When a new close is online, the close run sends the addresses of the pages that it changed to IndexNow. That service passes them on to Bing, Yandex, Naver and others, so they read the new pages soon. The message holds no other data. It carries a key, and the search engines compare it with the file of the same name at the top of the site. Google takes no part in IndexNow and reads `sitemap.xml`.
+
+GoatCounter counts the visits. `COUNTER` in `scripts/found.py` is the name of the account, and the numbers are at https://top100.goatcounter.com. Every page says at its end that it counts. With an empty name the pages count nobody.
+
+The script of the counter is pinned to one version by its fingerprint (`SCRIPT` and `PRINT`), and a browser refuses the file when somebody has changed it. It runs on top100marketcap.com only, so a copy of a page elsewhere counts nobody. Each tab and each company that a visitor opens on the main page counts under an address such as `/#unlocks`.
 
 ## Design
 
