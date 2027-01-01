@@ -528,13 +528,14 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 @container (min-width:900px){.read{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center}}
 .read h2{font:italic 900 expanded clamp(29px,4.4vw,54px)/1 var(--display);letter-spacing:-.03em;margin:0;text-wrap:balance}
 .rk{margin:0 0 10px;font:600 13px/1.2 var(--body);color:var(--mark)}.rk span{color:var(--muted);font-weight:400;margin-left:6px}
-.rd{margin:14px 0 0;font-size:16px;line-height:1.5;color:#d3ded8;max-width:62ch}
+.rd{margin:16px 0 0;max-width:640px;font-size:16px;line-height:1.45}.rd div{display:grid;grid-template-columns:190px minmax(0,1fr);gap:0 16px;padding:8px 0;border-top:1px solid var(--line)}.rd dt{font-size:14px;line-height:1.65;font-weight:600}.rd dd{margin:0;text-align:left;font-size:16px;color:#d3ded8}.rd dd small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}.rd dd b{color:#fff;font-weight:600}
+@container (max-width:560px){.rd div{grid-template-columns:minmax(0,1fr)}}
 .rc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
 .seg button:disabled{opacity:.4;cursor:default}
 .rc .chip{text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:3px;color:var(--ink)}
 .rr{background:#06100b;border:1px solid var(--line);border-radius:8px;padding:14px 16px 12px}
 .rr h3{font:800 expanded 16px/1.2 var(--display);margin:0 0 8px}
-.tr{display:grid;grid-template-columns:118px minmax(0,1fr) 62px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.tr{display:grid;grid-template-columns:138px minmax(0,1fr) 62px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .tn{font-weight:600;font-size:14px;line-height:1.25}.tn small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
 .tb{position:relative;height:16px}.tb i{position:absolute;top:0;bottom:0;border-radius:3px}.tb i.pos{background:var(--up)}.tb i.neg{background:var(--down)}
 .tb u{position:absolute;top:-5px;bottom:-5px;width:1px;background:#5b7467}
@@ -544,9 +545,9 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 @container (min-width:560px){.qas{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container (min-width:1040px){.qas{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .qa{background:var(--surface);padding:14px 16px;display:flex;flex-direction:column}
-.qa h3{font:600 14px/1.35 var(--body);margin:0 0 8px}@container (min-width:560px){.qa h3{min-height:2.7em}}
+.qa h3{font:600 14px/1.35 var(--body);margin:0 0 3px}.qa .qm{margin:0 0 9px;font-size:12px}@container (min-width:560px){.qa h3{min-height:2.7em}}
 .qa p{margin:0;font-size:12.5px;line-height:1.4;color:var(--muted)}
-.qa .an{font:italic 900 expanded 34px/1 var(--display);letter-spacing:-.02em;color:var(--ink)}
+.qa .an{font:italic 900 expanded 34px/1 var(--display);letter-spacing:-.02em;color:var(--ink)}.qa .an.long{font-size:25px;line-height:34px;white-space:nowrap}
 .qa .qf{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 8px;font:600 16px/1.2 var(--num);color:var(--ink);font-size:16px}
 .qa .qf span{flex:none}.qa .qf small{display:block;font:400 11.5px/1.3 var(--body);color:var(--muted)}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px}.key i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
@@ -1103,9 +1104,10 @@ function ages(full){
   const young = wsum(full.filter(r => r.y >= 1980), r => r.m) / tot;
   return {html:'<table><thead><tr><th class="l">Founded</th><th>Names</th><th>Value</th><th>Share</th></tr></thead><tbody>' + rows.map(x => '<tr><td class="l">' + x.k + '<i class="gbar" style="width:' + (100 * x.m / max).toFixed(1) + '%"></i></td><td>' + x.n + "</td><td>" + cap(x.m) + "</td><td>" + (100 * x.m / tot).toFixed(1) + "%</td></tr>").join("") + "</tbody></table>", young:young, med:median(full.map(r => r.y))};
 }
-/* The market read: does the value gather in the ten largest companies, or does it spread?
-   A group holds the companies that had those ranks at the START of a period. Today's ten largest are there because they
-   rose, so a look back from today's list would always flatter them. A move is the price of one share in US dollars. */
+/* The market read: is the Top 10 gaining or losing ground in the Top 50 and the Top 100?
+   Two measures answer it. Total market value and the percentage of the Top 100 count the companies that hold the ranks on
+   EACH day, so new listings count. Stock prices follow the companies that held the ranks at the START of a period, in US
+   dollars. Today's ten largest are there because they rose, so a look back from today's list would always flatter them. */
 const GAP = 1, RD = {d30:"30 days", m3:"3 months", m6:"6 months", y1:"12 months"}, VALS = {};
 // Every company on day n, largest first: ticker, value, and the value of one share against today's share.
 function valsAt(n){
@@ -1126,7 +1128,7 @@ function heldFrom(a, b, lo, hi){
   const then = wsum(rows, x => x.then), now = wsum(rows, x => x.now);
   return {rows:rows, then:then, now:now, chg:100 * (now / then - 1), miss:0, med:rows.length ? median(rows.map(x => x.c)) : 0, avg:wsum(rows, x => x.c) / rows.length};
 }
-function sharesAt(n){ const t = valsAt(n).top, s = k => wsum(t.slice(0, k), x => x.m); return {of100:s(10) / s(TOP), of50:s(10) / s(50)}; }
+function sharesAt(n){ const t = valsAt(n).top, s = k => wsum(t.slice(0, k), x => x.m), a = s(10), b = s(50), c = s(TOP); return {of100:a / c, of50:a / b, t10:a, t50:b, t100:c}; }
 // The same for the cards below. One day follows today's list in the listing currency, like the calendar and the pages of days.
 function groupOf(k, lo, hi){
   const a = k === "d1" ? null : fromDay(k), row = t => R.companies.find(r => r.t === t) || D.rows.find(r => r.t === t);
@@ -1138,52 +1140,59 @@ const BASIS = "Figures over 7 days or more follow the companies that were the 10
 
 const mv1 = v => Math.abs(v) < 0.05 ? "did not move" : (v > 0 ? "gained " : "lost ") + Math.abs(v).toFixed(1) + "%", sh1 = v => (100 * v).toFixed(1) + "%", pt1 = v => Math.abs(v).toFixed(1) + (Math.abs(v).toFixed(1) === "1.0" ? " point" : " points");
 const shortN = n => esc(n.replace(/ \(.*| Platforms$| Hathaway$| Technology$/, ""));
+const big0 = v => (v > 0.049 ? "+" : v < -0.049 ? "\u2212" : "") + Math.abs(v).toFixed(1) + "%", dif = v => (v > 0.049 ? "+" : v < -0.049 ? "\u2212" : "") + pt1(v), tril = v => "$" + (v / 1e12).toFixed(2) + " T";
+const gr1 = v => Math.abs(v) < 0.05 ? "did not change" : (v > 0 ? "rose " : "fell ") + Math.abs(v).toFixed(1) + "%";
 // The months up to day n, each from the last close of the month before. A month that is still running ends on day n.
 function monthsTo(n){
   const all = SESS.filter(x => x < n).concat([n]), key = x => iso(x).slice(0, 7), ends = all.filter((x,i) => i === all.length - 1 || key(all[i + 1]) !== key(x));
-  return ends.slice(1).map((b,i) => { const a = ends[i], e = b === SNAP ? null : b, t = heldFrom(a, e, 0, 10).chg, r = heldFrom(a, e, 10, TOP).chg, last = b === n, next = last && b + [1,1,1,1,1,3,2][dt(b).getUTCDay()];
-    return {a:a, b:b, e:e, t10:t, rest:r, all:heldFrom(a, e, 0, TOP).chg, gap:t - r, open:!!next && key(next) === key(b), name:MON[dt(b).getUTCMonth()]}; }).slice(-12);
+  return ends.slice(1).map((b,i) => { const e = b === SNAP ? null : b, s0 = sharesAt(ends[i]), s1 = sharesAt(e), next = b === n && b + [1,1,1,1,1,3,2][dt(b).getUTCDay()];
+    return {a:ends[i], b:b, t10:100 * (s1.t10 / s0.t10 - 1), all:100 * (s1.t100 / s0.t100 - 1), pts:100 * (s1.of100 - s0.of100), end:s1.of100, open:!!next && key(next) === key(b), name:MON[dt(b).getUTCMonth()]}; }).slice(-12);
 }
 function readOf(k){
   const a = fromDay(k), e = state.day, n = e === null ? SNAP : e; if (a === null) return null;
-  const g = (lo, hi) => heldFrom(a, e, lo, hi), x = {k:k, a:a, n:n, t10:g(0, 10), mid:g(10, 50), low:g(50, TOP), rest:g(10, TOP), t50:g(0, 50), all:g(0, TOP), s0:sharesAt(a), s1:sharesAt(e)};
-  x.gap = x.t10.chg - x.rest.chg; x.side = Math.abs(x.gap) < GAP ? 0 : Math.sign(x.gap);
+  const g = (lo, hi) => heldFrom(a, e, lo, hi), s0 = sharesAt(a), s1 = sharesAt(e), up = q => 100 * (s1[q] / s0[q] - 1), x = {k:k, a:a, n:n, s0:s0, s1:s1, v10:up("t10"), v50:up("t50"), v100:up("t100"), pts:100 * (s1.of100 - s0.of100), pts50:100 * (s1.of50 - s0.of50),
+    t10:g(0, 10), mid:g(10, 50), low:g(50, TOP), rest:g(10, TOP), t50:g(0, 50), all:g(0, TOP)};
+  x.vrest = 100 * ((s1.t100 - s1.t10) / (s0.t100 - s0.t10) - 1);
+  x.mid.v = 100 * ((s1.t50 - s1.t10) / (s0.t50 - s0.t10) - 1);
+  x.side = Math.abs(x.pts) < EDGE(k) ? 0 : Math.sign(x.pts);
   x.months = monthsTo(n).filter(m => m.a >= a - 4);
+  x.came = valsAt(e).top.filter(c => !valsAt(a).at[c.t] && HX.px[c.t]);
   return x;
 }
+// A change of the percentage counts from this many points on.
+const EDGE = k => k === "d30" ? 0.2 : 0.5;
 function headline(x){
-  const t = x.t10.chg, r = x.rest.chg, flat = v => Math.abs(v) < GAP, both = x.mid.chg >= GAP && x.low.chg >= GAP, lead = (both ? "" : "only ") + (x.mid.chg >= x.low.chg ? "the next 40" : "the last 50"), Lead = lead.charAt(0).toUpperCase() + lead.slice(1);
-  if (!x.side) return flat(x.all.chg) ? "The market stands still, and so do the giants" : x.all.chg > 0 ? "The giants and the rest rise together" : "The giants and the rest fall together";
-  if (x.side < 0) return !both && t < GAP && r >= GAP ? Lead + " climb while the giants " + (flat(t) ? "stand still" : "fall") : flat(t) && r > 0 ? "The giants stand still while " + lead + " climb" : t > 0 ? Lead + " climb faster than the giants" : r >= GAP ? "The giants fall while " + lead + " climb" : flat(r) ? "The giants fall and the rest holds its ground" : "The giants fall faster than the rest";
-  if (x.mid.chg > t || x.low.chg > t) return x.mid.chg > t ? "The last 50 fall behind the giants and the next 40" : "The next 40 fall behind the giants and the last 50";
-  return flat(t) && r < 0 ? "The giants hold their ground while the rest falls" : t < 0 ? "The rest falls faster than the giants" : r <= -GAP ? "The giants rise while the rest falls" : flat(r) ? "The giants carry the market alone" : "The giants pull away from the rest";
+  const a = x.v10, b = x.v100, r = x.vrest, up = a >= GAP, down = a <= -GAP;
+  if (!x.side) return b >= GAP && up ? "The Top 10 grows at the same pace as the Top 100" : b <= -GAP && down ? "The Top 10 shrinks at the same pace as the Top 100" : "The Top 10 holds its place in the Top 100";
+  if (x.side < 0) return up ? "The Top 10 is worth more and makes up less of the Top 100" : down ? "The Top 10 is losing value " + (r <= -GAP ? "faster than the rest of the Top 100" : r >= GAP ? "while the rest of the Top 100 gains" : "while the rest of the Top 100 stands still") : "The Top 10 stands still and makes up less of the Top 100";
+  return up ? "The Top 10 is " + (r >= GAP ? "growing faster than the rest of the Top 100" : r <= -GAP ? "gaining value while the rest of the Top 100 loses" : "gaining value while the rest of the Top 100 stands still") : down ? "The Top 10 is losing less value than the rest of the Top 100" : "The Top 10 stands still and makes up more of the Top 100";
 }
-// Facts that can speak for the read or against it. side is 1 for the giants, -1 for the rest and 0 for neither.
+// Facts that can speak for the read or against it. side is 1 when a fact favors the Top 10, -1 when it favors the rest and 0 for neither.
 function checksOf(x){
-  const out = [], sd = (v, edge) => Math.abs(v) < (edge === undefined ? GAP : edge) ? 0 : Math.sign(v), add = (name, side, text) => out.push({name:name, side:side, text:text});
-  add("The typical company", sd(x.t10.med - x.rest.med), "The median company of the top 10 " + mv1(x.t10.med) + ". The median of the 90 behind it " + mv1(x.rest.med) + ".");
-  // The one company that did the most for the gap. Does the read stand without it?
-  const pull = (x.side || Math.sign(x.gap)) < 0 ? -1 : 1, big = x.t10.rows.slice().sort((p,q) => pull * ((q.now - q.then * (1 + x.rest.chg / 100)) - (p.now - p.then * (1 + x.rest.chg / 100))))[0], others = x.t10.rows.filter(r => r !== big), nine = 100 * (wsum(others, r => r.now) / wsum(others, r => r.then) - 1);
-  add("Without " + shortN(big.n), sd(nine - x.rest.chg), shortN(big.n) + " " + mv1(big.c) + " and moved the top 10 the most. The other nine " + mv1(nine) + ", and the 90 behind them " + mv1(x.rest.chg) + ".");
-  // Three companies can make a whole group.
-  const few = x.mid.rows.slice().sort((p,q) => -pull * ((q.now - q.then) - (p.now - p.then))).slice(0, 3), left = x.mid.rows.filter(r => few.indexOf(r) < 0), most = 100 * (wsum(left, r => r.now) / wsum(left, r => r.then) - 1);
-  add("Ranks 11 to 50 without three names", sd(x.t10.chg - most), joined(few.map(r => shortN(r.n) + " (" + big0(r.c) + ")")) + (pull < 0 ? " lifted" : " held back") + " ranks 11 to 50 the most. The other 37 " + mv1(most) + ", and the top 10 " + mv1(x.t10.chg) + ".");
-  add("The last 50", sd(x.t10.chg - x.low.chg), "Ranks 51 to 100 " + mv1(x.low.chg) + ", next to " + big0(x.t10.chg) + " for the top 10 and " + big0(x.mid.chg) + " for ranks 11 to 50.");
-  const d = 100 * (x.s1.of100 - x.s0.of100), by = 100 * (x.s0.of100 * (1 + x.t10.chg / 100) / (1 + x.all.chg / 100) - x.s0.of100), rest = d - by, came = valsAt(x.n === SNAP && state.day === null ? null : x.n).top.filter(c => !valsAt(x.a).at[c.t] && HX.px[c.t]);
-  add("The share of the top 10", sd(d, 0.3), "It went from " + sh1(x.s0.of100) + " to " + sh1(x.s1.of100) + " of the top 100. Prices " + (Math.abs(by) < 0.05 ? "left it where it was" : (by > 0 ? "added " : "took away ") + pt1(by)) + (Math.abs(rest) < 0.05 ? "." : ", and new ranks and new companies " + (rest > 0 ? "added " : "took away ") + pt1(rest) + ".") + (came.length && came.length < 4 ? " " + joined(came.map(c => shortN(c.n))) + " came to the stock market in this period." : ""));
-  if (x.months.length > 2){ const w = x.months.filter(m => m.gap > 0).length, l = x.months.length - w; add("Month by month", sd(w - l, 0.5), "The top 10 did better than the 90 behind it in " + w + " of " + x.months.length + " months."); }
-  const other = Object.keys(RD).filter(k => k !== x.k && fromDay(k) !== null).map(k => ({k:k, gap:heldFrom(fromDay(k), state.day, 0, 10).chg - heldFrom(fromDay(k), state.day, 10, TOP).chg}));
-  if (other.length) add("Other periods", sd(wsum(other, o => sd(o.gap)), 0.5), "The lead of the top 10 over the 90 is " + joined(other.map(o => (o.gap < 0 ? "\u2212" : "+") + pt1(o.gap) + " over " + RD[o.k])) + ".");
+  const out = [], sd = (v, edge) => Math.abs(v) < (edge === undefined ? GAP : edge) ? 0 : Math.sign(v), add = (name, side, text) => out.push({name:name, side:side, text:text}), R100 = "the rest of the Top 100 ";
+  add("Stock prices alone", sd(x.t10.chg - x.rest.chg), "The stocks that made up the Top 10 on " + dLong(x.a) + " " + mv1(x.t10.chg) + ". The stocks in " + R100 + mv1(x.rest.chg) + ".");
+  // What the percentage lost or won through prices, and what through the names on the list.
+  const by = 100 * (x.s0.of100 * (1 + x.t10.chg / 100) / (1 + x.all.chg / 100) - x.s0.of100), rest = x.pts - by;
+  add("New names and new ranks", Math.abs(by) >= Math.abs(rest) ? sd(by, 0.05) : -sd(rest, 0.05), "The Top 10 " + (Math.abs(x.pts) < 0.05 ? "stayed at " : "went from " + sh1(x.s0.of100) + " to ") + sh1(x.s1.of100) + " of the Top 100. Stock prices " + (Math.abs(by) < 0.05 ? "left that where it was" : (by > 0 ? "added " : "took away ") + pt1(by)) + (Math.abs(rest) < 0.05 ? "." : ", and changes in who is on the list " + (rest > 0 ? "added " : "took away ") + pt1(rest) + ".") + (x.came.length && x.came.length < 4 ? " " + joined(x.came.map(c => shortN(c.n))) + " came to the stock market in this period." : ""));
+  add("The typical company", sd(x.t10.med - x.rest.med), "The median stock of the Top 10 " + mv1(x.t10.med) + ". The median stock in " + R100 + mv1(x.rest.med) + ".");
+  // The one company that did the most for the gap, and the three that did the most for ranks 11 to 50. Does the read stand without them?
+  const pull = (x.side || Math.sign(x.t10.chg - x.rest.chg)) < 0 ? -1 : 1, w = r => r.now - r.then * (1 + x.rest.chg / 100), big = x.t10.rows.slice().sort((p,q) => pull * (w(q) - w(p)))[0], chgOf = L => 100 * (wsum(L, r => r.now) / wsum(L, r => r.then) - 1), nine = chgOf(x.t10.rows.filter(r => r !== big));
+  add("The Top 10 without " + shortN(big.n), sd(nine - x.rest.chg), shortN(big.n) + " " + mv1(big.c) + " and moved the Top 10 the most. The other nine " + mv1(nine) + ", and " + R100 + mv1(x.rest.chg) + ".");
+  const few = x.mid.rows.slice().sort((p,q) => -pull * ((q.now - q.then) - (p.now - p.then))).slice(0, 3), most = chgOf(x.mid.rows.filter(r => few.indexOf(r) < 0));
+  add("Ranks 11 to 50 without three names", sd(x.t10.chg - most), joined(few.map(r => shortN(r.n) + " (" + big0(r.c) + ")")) + (pull < 0 ? " lifted" : " held back") + " ranks 11 to 50 the most. The other 37 " + mv1(most) + ", and the Top 10 " + mv1(x.t10.chg) + ".");
+  add("Ranks 51 to 100", sd(x.t10.chg - x.low.chg), "These stocks " + mv1(x.low.chg) + ", next to " + big0(x.t10.chg) + " for the Top 10 and " + big0(x.mid.chg) + " for ranks 11 to 50.");
+  if (x.months.length > 2){ const won = x.months.filter(m => m.pts > 0).length; add("Month by month", sd(2 * won - x.months.length, 0.5), "The Top 10\u2019s percentage of the Top 100 rose in " + won + " of " + x.months.length + " months."); }
+  const other = Object.keys(RD).filter(k => k !== x.k && fromDay(k) !== null).map(k => ({k:k, p:100 * (x.s1.of100 - sharesAt(fromDay(k)).of100)}));
+  if (other.length) add("Other periods", sd(wsum(other, o => sd(o.p, EDGE(o.k))), 0.5), "The Top 10\u2019s percentage of the Top 100 changed by " + joined(other.map(o => dif(o.p) + " over " + RD[o.k])) + ".");
   return out;
 }
-const big0 = v => (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(1) + "%";
-// Two lines: the top 10 as a part of the top 100 and of the top 50, at every close.
+// Two lines: the Top 10 as a part of the Top 100 and of the Top 50, at every close.
 let RC2 = null;
 function shareChart(x){
   const slim = window.innerWidth < 640, W = slim ? 440 : 640, H = slim ? 290 : 330, L = 40, Rt = slim ? 50 : 56, T = 30, B = 26, days = SESS.filter(n => n < x.n).concat([x.n]), at = days.map(n => sharesAt(n === SNAP ? null : n)), n0 = days[0], n1 = x.n;
-  const S = [{k:"of50", c:"--u2", n:"of the top 50"}, {k:"of100", c:"--u1", n:"of the top 100"}], all = [].concat.apply([], S.map(s => at.map(v => 100 * v[s.k]))), lo = Math.floor((Math.min.apply(null, all) - 1) / 5) * 5, hi = Math.ceil((Math.max.apply(null, all) + 0.5) / 5) * 5;
+  const S = [{k:"of50", c:"--u2", n:"of the Top 50"}, {k:"of100", c:"--u1", n:"of the Top 100"}], all = [].concat.apply([], S.map(s => at.map(v => 100 * v[s.k]))), lo = Math.floor((Math.min.apply(null, all) - 1) / 5) * 5, hi = Math.ceil((Math.max.apply(null, all) + 0.5) / 5) * 5;
   const X = n => L + (W - L - Rt) * (n - n0) / Math.max(1, n1 - n0), Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
-  let s = '<svg class="ch" id="rsvg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Share of the ten largest companies in the top 50 and in the top 100, from ' + dLong(n0) + " to " + dLong(n1) + '"><rect class="span" x="' + X(x.a).toFixed(1) + '" y="' + T + '" width="' + (X(n1) - X(x.a)).toFixed(1) + '" height="' + (H - T - B) + '"/>';
+  let s = '<svg class="ch" id="rsvg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="The Top 10 as a percentage of the Top 50 and of the Top 100, from ' + dLong(n0) + " to " + dLong(n1) + '"><rect class="span" x="' + X(x.a).toFixed(1) + '" y="' + T + '" width="' + (X(n1) - X(x.a)).toFixed(1) + '" height="' + (H - T - B) + '"/>';
   for (let v = lo; v <= hi; v += 5) s += '<line class="grid" x1="' + L + '" x2="' + (W - Rt) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/><text class="ax" x="' + (L - 7) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + v + "%</text>";
   for (let y = dt(n0).getUTCFullYear(), m = dt(n0).getUTCMonth(), step = n1 - n0 < 200 ? 1 : slim ? 3 : 2; ; m++){ const n = Date.UTC(y, m, 1) / 864e5, q = dt(n).getUTCMonth(); if (n > n1) break; if (n < n0 || q % step || X(n) > W - Rt - 8) continue; s += '<text class="ax" x="' + X(n).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle">' + MON[q] + (q === 0 ? " " + dt(n).getUTCFullYear() : "") + "</text>"; }
   // The largest companies that came to the stock market in between.
@@ -1192,7 +1201,7 @@ function shareChart(x){
   S.forEach(q => { const v0 = 100 * sharesAt(x.a)[q.k], v1 = 100 * at[at.length - 1][q.k];
     s += '<g style="--c:var(' + q.c + ')"><path class="cl" d="' + days.map((n,i) => (i ? "L" : "M") + X(n).toFixed(1) + " " + Y(100 * at[i][q.k]).toFixed(1)).join("") + '"/><circle class="mkd" cx="' + X(x.a).toFixed(1) + '" cy="' + Y(v0).toFixed(1) + '" r="4.5"/><circle class="mkd" cx="' + X(n1).toFixed(1) + '" cy="' + Y(v1).toFixed(1) + '" r="4.5"/></g><text class="ax lab end" x="' + (W - Rt + 9) + '" y="' + (Y(v1) + 4).toFixed(1) + '">' + v1.toFixed(1) + '%</text><text class="ax lab" x="' + (X(x.a) + 2).toFixed(1) + '" y="' + (Y(v0) - 10).toFixed(1) + '">' + v0.toFixed(1) + "%</text>"; });
   RC2 = {days:days, at:at, S:S, X:X, W:W, L:L, Rt:Rt, n0:n0, n1:n1};
-  return '<p class="key">' + S.map(q => '<span><i style="background:var(' + q.c + ')"></i>Top 10 as a share ' + q.n + "</span>").join("") + "</p>" + s + '<line class="cur" id="rcur" y1="' + T + '" y2="' + (H - B) + '" hidden/></svg>';
+  return '<p class="key">' + S.map(q => '<span><i style="background:var(' + q.c + ')"></i>Top 10 as a percentage ' + q.n + "</span>").join("") + "</p>" + s + '<line class="cur" id="rcur" y1="' + T + '" y2="' + (H - B) + '" hidden/></svg>';
 }
 function shareTip(e){
   const g = $("rsvg"), tip = $("tip"); if (!g || !RC2) return;
@@ -1204,51 +1213,52 @@ function shareTip(e){
   tip.style.left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, e.clientX + 14)) + "px"; tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 14) + "px";
 }
 function hideShare(){ $("tip").hidden = true; const c = $("rcur"); if (c) c.setAttribute("hidden", ""); }
-// Four kinds of market, and the months that belong to each.
-const KINDS = [[1, 1, "Giants lead", "The market rises. The top 10 rises more than the 90 behind it."], [1, -1, "The 90 lead", "The market rises. The 90 rise more than the top 10."],
-  [-1, 1, "Giants hold up", "The market falls. The top 10 loses less than the 90."], [-1, -1, "Giants drag", "The market falls. The top 10 loses more than the 90."]];
-const kindOf = m => KINDS.findIndex(q => q[0] === (m.all >= 0 ? 1 : -1) && q[1] === (m.gap >= 0 ? 1 : -1));
+// Four kinds of month: the Top 100 grows or shrinks in market value, and the Top 10 makes up more or less of it.
+const KINDS = [[1, 1, "Top 10 leads", "The Top 100 grows. The Top 10 makes up more of it."], [1, -1, "Top 10 lags", "The Top 100 grows. The Top 10 makes up less of it."],
+  [-1, 1, "Top 10 holds up", "The Top 100 shrinks. The Top 10 makes up more of it."], [-1, -1, "Top 10 drags", "The Top 100 shrinks. The Top 10 makes up less of it."]];
+const kindOf = m => KINDS.findIndex(q => q[0] === (m.all >= 0 ? 1 : -1) && q[1] === (m.pts >= 0 ? 1 : -1));
 function kindCard(x, months, card){
   if (!months.length) return "";
-  const won = months.filter(m => m.gap > 0).length, up = months.filter(m => m.all >= 0).length, now = kindOf({all:x.all.chg, gap:x.gap}), wide = months.slice().sort((a,b) => Math.abs(b.gap) - Math.abs(a.gap))[0], years = dt(months[0].b).getUTCFullYear() !== dt(x.n).getUTCFullYear();
+  const won = months.filter(m => m.pts > 0).length, up = months.filter(m => m.all >= 0).length, now = kindOf({all:x.v100, pts:x.pts}), wide = months.slice().sort((a,b) => Math.abs(b.pts) - Math.abs(a.pts))[0], years = dt(months[0].b).getUTCFullYear() !== dt(x.n).getUTCFullYear(), num = v => (v < 0 ? "\u2212" : "+") + Math.abs(v).toFixed(1);
   const nm = m => m.name + (years && (m === months[0] || m.name === "Jan") ? " " + String(dt(m.b).getUTCFullYear()).slice(2) : ""), full = m => MONL[dt(m.b).getUTCMonth()] + " " + dt(m.b).getUTCFullYear() + (m.open ? " so far" : "");
-  const html = '<div class="kinds">' + KINDS.map((q,i) => '<div class="kind' + (i === now ? " on" : "") + '"><h4>' + q[2] + "</h4><p>" + q[3] + '</p><ul>' + months.filter(m => kindOf(m) === i).map(m => '<li title="' + full(m) + ": the 100 " + mv1(m.all) + ", the top 10 " + mv1(m.t10) + " and the 90 behind it " + mv1(m.rest) + '"><b>' + nm(m) + "</b> " + (m.gap < 0 ? "\u2212" : "+") + Math.abs(m.gap).toFixed(1) + "</li>").join("") + (i === now ? '<li class="all"><b>' + RD[x.k] + "</b> " + (x.gap < 0 ? "\u2212" : "+") + Math.abs(x.gap).toFixed(1) + "</li>" : "") + "</ul></div>").join("") + "</div>";
-  const table = '<details class="mtab"><summary>Show the months as a table</summary><table><thead><tr><th class="l">Month</th><th>Top 10</th><th>Ranks 11 to 100</th><th>Top 100</th><th>Top 10 share at the end</th></tr></thead><tbody>' + months.slice().reverse().map(m => '<tr><td class="l">' + full(m) + "</td>" + [m.t10, m.rest, m.all].map(v => "<td>" + sg1(v) + "</td>").join("") + "<td>" + sh1(sharesAt(m.e).of100) + "</td></tr>").join("") + "</tbody></table></details>";
-  return card("What kind of market each month was", "The top 10 did better than the 90 behind it in " + won + " of " + months.length + " months. The market rose in " + up + " of them. The widest gap came in " + full(wide) + ", with " + pt1(wide.gap) + ".", html + table, "The number next to a month is the lead of the top 10 over the 90 behind it, in percentage points. The yellow field holds the " + RD[x.k] + " as a whole.");
+  const html = '<div class="kinds">' + KINDS.map((q,i) => '<div class="kind' + (i === now ? " on" : "") + '"><h4>' + q[2] + "</h4><p>" + q[3] + "</p><ul>" + months.filter(m => kindOf(m) === i).map(m => '<li title="' + full(m) + ": market value of the Top 100 " + gr1(m.all) + ", of the Top 10 " + gr1(m.t10) + '"><b>' + nm(m) + "</b> " + num(m.pts) + "</li>").join("") + (i === now ? '<li class="all"><b>' + RD[x.k] + "</b> " + num(x.pts) + "</li>" : "") + "</ul></div>").join("") + "</div>";
+  const table = '<details class="mtab"><summary>Show the months as a table</summary><table><thead><tr><th class="l">Month</th><th>Top 10 market value</th><th>Top 100 market value</th><th>Top 10, % of the Top 100</th><th>Change in points</th></tr></thead><tbody>' + months.slice().reverse().map(m => '<tr><td class="l">' + full(m) + "</td><td>" + sg1(m.t10) + "</td><td>" + sg1(m.all) + "</td><td>" + sh1(m.end) + "</td><td>" + num(m.pts) + "</td></tr>").join("") + "</tbody></table></details>";
+  return card("What kind of month it was", "The Top 10 made up more of the Top 100 after " + won + " of " + months.length + " months. The Top 100 grew in " + up + " of them. The largest shift came in " + full(wide) + ", with " + dif(wide.pts) + ".", html + table, "The number next to a month is the change in the Top 10\u2019s percentage of the Top 100, in points. The yellow field holds the " + RD[x.k] + " as a whole.");
 }
 function readHtml(){
   const K = Object.keys(RD), have = K.filter(k => fromDay(k) !== null); if (!have.length || valsAt(state.day).top.length < TOP) return "";
   const k = have.indexOf(state.read) >= 0 ? state.read : have[have.length - 1], x = readOf(k), C = checksOf(x), months = monthsTo(x.n), pro = C.filter(c => x.side && c.side === x.side), con = C.filter(c => x.side && c.side !== x.side);
   const card = (title, take, body, src) => '<div class="aggc"><h3>' + title + '</h3><p class="take">' + take + "</p>" + body + '<p class="src">' + src + "</p></div>";
-  const top = Math.max.apply(null, [x.t10, x.mid, x.low, x.all].map(g => Math.abs(g.chg)).concat([1])), neg = [x.t10, x.mid, x.low, x.all].some(g => g.chg < -0.05), pos = [x.t10, x.mid, x.low, x.all].some(g => g.chg > 0.05), zero = neg && pos ? 40 : neg ? 100 : 0, room = neg && pos ? 1 : 0;
-  const lo = neg && pos ? Math.max.apply(null, [x.t10, x.mid, x.low, x.all].map(g => -g.chg)) : 0, hiV = neg && pos ? Math.max.apply(null, [x.t10, x.mid, x.low, x.all].map(g => g.chg)) : 0, z = room ? 100 * lo / (lo + hiV) : zero, unit = room ? 100 / (lo + hiV) : 100 / top;
-  const bar = (name, sub, g, base) => '<div class="tr' + (base ? " base" : "") + '"><span class="tn">' + name + "<small>" + sub + '</small></span><span class="tb"><i class="' + (g.chg >= 0 ? "pos" : "neg") + '" style="left:' + (g.chg >= 0 ? z : z - Math.abs(g.chg) * unit).toFixed(1) + "%;width:" + Math.max(0.6, Math.abs(g.chg) * unit).toFixed(1) + '%"></i><u style="left:' + z.toFixed(1) + '%"></u></span><b class="' + (g.chg >= 0 ? "up" : "down") + '">' + big0(g.chg) + "</b></div>";
-  const d0 = dLong(x.a), d1 = state.day === null ? "{{SNAPLONG}}" : dLong(x.n), back = pro.length + " of " + C.length + " checks back this read";
-  let h = '<section class="read" id="j-read"><div class="rl"><p class="rk">The market read <span>' + d1 + "</span></p><h2>" + headline(x) + '</h2><p class="rd">The giants are the 10 largest companies. From ' + d0 + " to " + d1 + " they " + mv1(x.t10.chg) + ". The next 40 " + mv1(x.mid.chg) + ", and the last 50 " + mv1(x.low.chg) + ". The top 10 held " + sh1(x.s0.of100) + " of the top 100 at the start and " + sh1(x.s1.of100) + " at the end.</p>" +
+  const V = [x.v10, x.v50, x.v100], lo = Math.max(0, -Math.min.apply(null, V)), hi = Math.max(0, Math.max.apply(null, V)), unit = 100 / (lo + hi || 1), z = lo * unit;
+  const bar = (name, q, v) => '<div class="tr"><span class="tn">' + name + "<small>" + tril(x.s0[q]) + " to " + tril(x.s1[q]) + '</small></span><span class="tb"><i class="' + (v >= 0 ? "pos" : "neg") + '" style="left:' + (v >= 0 ? z : z + v * unit).toFixed(1) + "%;width:" + Math.max(0.6, Math.abs(v) * unit).toFixed(1) + '%"></i><u style="left:' + z.toFixed(1) + '%"></u></span><b class="' + (v >= 0 ? "up" : "down") + '">' + big0(v) + "</b></div>";
+  const d0 = dLong(x.a), d1 = state.day === null ? "{{SNAPLONG}}" : dLong(x.n), back = pro.length + " of " + C.length + " checks back this read", new50 = valsAt(state.day).top.slice(0, 50).filter(c => x.came.some(q => q.t === c.t)).slice(0, 2).map(c => shortN(c.n));
+  const word = v => Math.abs(v) < 0.05 ? "Level." : v > 0 ? "Up." : "Down.", day = n => x.a + 300 < x.n ? dLong(n) : dShort(n);
+  const went = (q, v) => Math.abs(v) < 0.05 ? "stayed at " + tril(x.s1[q]) : (v > 0 ? "rose " : "fell ") + Math.abs(v).toFixed(1) + "%, from " + tril(x.s0[q]) + " to " + tril(x.s1[q]);
+  let h = '<section class="read" id="j-read"><div class="rl"><p class="rk">The market read <span>' + d0 + " to " + d1 + "</span></p><h2>" + headline(x) + '</h2><dl class="rd"><div><dt>Total market value</dt><dd><b>' + word(x.v10) + "</b> The Top 10 " + went("t10", x.v10) + ". The Top 100 " + gr1(x.v100) + '.</dd></div><div><dt>Percentage of the Top 100</dt><dd><b>' + word(x.pts) + "</b> The Top 10 " + (Math.abs(x.pts) < 0.05 ? "stayed at " + sh1(x.s1.of100) : (x.pts > 0 ? "rose" : "fell") + " from " + sh1(x.s0.of100) + " to " + sh1(x.s1.of100) + " of the Top 100\u2019s value") + "." + (x.v10 >= 0.05 && x.pts <= -0.05 ? "<small>The Top 100 grew faster than the Top 10, so the percentage fell while the value rose.</small>" : x.v10 <= -0.05 && x.pts >= 0.05 ? "<small>The Top 100 lost more than the Top 10, so the percentage rose while the value fell.</small>" : "") + "</dd></div></dl>" +
     '<div class="rc"><div class="seg" role="group" aria-label="Period of the market read">' + K.map(q => '<button type="button" data-r="' + q + '" aria-pressed="' + (q === k) + '"' + (have.indexOf(q) < 0 ? ' disabled title="The ranking starts on ' + dLong(SESS[0]) + '"' : "") + ">" + RD[q] + "</button>").join("") + '</div><button type="button" class="chip" data-jump="j-argue">' + (x.side ? back : "See both sides") + "</button></div></div>" +
-    '<div class="rr" role="group" aria-label="Who gained"><h3>Who gained</h3>' + bar("Top 10", "the giants", x.t10) + bar("Ranks 11 to 50", "the next 40", x.mid) + bar("Ranks 51 to 100", "the last 50", x.low) + bar("Top 100", "by size", x.all, 1) + "<p>Companies by their rank on " + d0 + ". Share price in US dollars, without dividends.</p></div></section>";
+    '<div class="rr" role="group" aria-label="Change in total market value"><h3>Change in total market value</h3>' + bar("Top 10", "t10", x.v10) + bar("Top 50", "t50", x.v50) + bar("Top 100", "t100", x.v100) + "<p>Market value is the stock price times the number of shares. Each day counts the companies that hold the ranks on that day" + (new50.length ? ", so new listings such as " + joined(new50) + " count" : "") + ".</p></div></section>";
 
-  const yes = (v, edge) => Math.abs(v) < edge ? "Level" : v > 0 ? "Yes" : "No", p50 = x.t10.chg - x.t50.chg, p100 = x.t10.chg - x.all.chg, a1 = yes(p50, 0.05), a2 = yes(p100, 0.05), e100 = 100 * (x.s1.of100 - x.s0.of100), e50 = 100 * (x.s1.of50 - x.s0.of50), dif = v => (v < 0 ? "\u2212" : "+") + pt1(v);
-  const fig = (v, w) => "<span>" + v + "<small>" + w + "</small></span>", qa = (q, a, f, note) => '<div class="qa"><h3>' + q + '</h3><p class="an">' + a + '</p><p class="qf">' + f + "</p><p>" + note + "</p></div>";
-  h += '<div class="qas" role="group" aria-label="Four questions about the top 10">' +
-    qa("Is the top 10 gaining more than the top 50 and the top 100?", a1 === a2 ? a1 : "Partly", fig(big0(x.t10.chg), "top 10") + fig(big0(x.t50.chg), "top 50") + fig(big0(x.all.chg), "top 100"), "The top 50 and the top 100 include the ten.") +
-    qa("Are the 40 companies behind the top 10 gaining more than it?", yes(x.mid.chg - x.t10.chg, 0.05), fig(big0(x.mid.chg), "ranks 11 to 50") + fig(big0(x.t10.chg), "top 10"), "This takes the ten out of the top 50, so each company counts once.") +
-    qa("Is the top 10 growing as a share of the top 100?", yes(e100, 0.05), fig(sh1(x.s0.of100), "start") + fig(sh1(x.s1.of100), "end"), dif(e100) + ", counting the ten largest companies of each day.") +
-    qa("Is the top 10 losing share of the top 50?", yes(-e50, 0.05), fig(sh1(x.s0.of50), "start") + fig(sh1(x.s1.of50), "end"), dif(e50) + ", counting the ten largest companies of each day.") + "</div>";
+  const yes = v => Math.abs(v) < 0.05 ? "Level" : v > 0 ? "Yes" : "No", more = (a, b) => a < 0 && b < 0 && Math.abs(a - b) >= 0.05 ? (a > b ? "Loses less" : "Loses more") : yes(a - b), a1 = more(x.v10, x.v50), a2 = more(x.v10, x.v100), fig = (v, w) => "<span>" + v + "<small>" + w + "</small></span>", dol = (x.s1.t10 - x.s0.t10), inD = " In dollars the Top 10 " + (Math.abs(dol) < 5e9 ? "did not change." : (dol > 0 ? "gained " : "lost ") + tril(Math.abs(dol)) + ".");
+  const qa = (q, by, a, f, note) => '<div class="qa"><h3>' + q + '</h3><p class="qm">' + by + '</p><p class="an' + (a.length > 6 ? " long" : "") + '">' + a + '</p><p class="qf">' + f + "</p><p>" + note + "</p></div>";
+  h += '<div class="qas" role="group" aria-label="Four questions about the Top 10">' +
+    qa("Is the Top 10 gaining more than the Top 50 and the Top 100?", "By total market value", a1 === a2 ? a1 : "Partly", fig(big0(x.v10), "Top 10") + fig(big0(x.v50), "Top 50") + fig(big0(x.v100), "Top 100"), "By stock price alone: " + big0(x.t10.chg) + ", " + big0(x.t50.chg) + " and " + big0(x.all.chg) + ".") +
+    qa("Is the Top 50 gaining more than the Top 10?", "By total market value", more(x.v50, x.v10), fig(big0(x.v50), "Top 50") + fig(big0(x.v10), "Top 10"), "The Top 50 includes the Top 10. Ranks 11 to 50 on their own: " + big0(x.mid.v) + ".") +
+    qa("Is the Top 10 growing as a percentage of the Top 100?", "By percentage of the Top 100", yes(x.pts), fig(sh1(x.s0.of100), day(x.a)) + fig(sh1(x.s1.of100), day(x.n)), "A change of " + dif(x.pts) + "." + inD) +
+    qa("Is the Top 10 losing as a percentage of the Top 50?", "By percentage of the Top 50", yes(-x.pts50), fig(sh1(x.s0.of50), day(x.a)) + fig(sh1(x.s1.of50), day(x.n)), "A change of " + dif(x.pts50) + ".") + "</div>";
 
-  h += '<div class="igrid">' + card("How much the giants hold", "The ten largest companies " + (Math.abs(e100) < 0.05 ? "hold the same share of the top 100 as" : e100 > 0 ? "hold " + pt1(e100) + " more of the top 100 than" : "hold " + pt1(e100) + " less of the top 100 than") + " on " + d0 + ".", shareChart(x), "Share of the combined market cap at each US close since " + dLong(SESS[0]) + ". The shaded part is the period of this read. The axis starts above zero.") + kindCard(x, months, card) + "</div>";
+  h += '<div class="igrid">' + card("The Top 10 as a percentage", "The Top 10 makes up " + sh1(x.s1.of100) + " of the Top 100, " + (Math.abs(x.pts) < 0.05 ? "the same as" : pt1(x.pts) + (x.pts > 0 ? " more than" : " less than")) + " on " + d0 + ".", shareChart(x), "Market value of the Top 10 divided by the market value of the Top 50 and of the Top 100, at each US close since " + dLong(SESS[0]) + ". The shaded part is the period of this read. The axis starts above zero.") + kindCard(x, months, card) + "</div>";
 
   const li = L => "<ul>" + L.map(c => "<li><b>" + c.name + "</b>" + c.text + "</li>").join("") + "</ul>", none = w => '<p class="none">' + w + "</p>";
-  const L = x.side ? pro : C.filter(c => c.side > 0), Rr = x.side ? con : C.filter(c => c.side < 0), mid = x.side ? [] : C.filter(c => !c.side);
-  h += '<div class="aggc argue" id="j-argue"><h3>Argue with it</h3><p class="take">' + (x.side ? back + ". Each check is a fact from the same closes, so the weight you give it is yours." : "No side leads by " + GAP + " point or more in this period. These facts lean to one side or the other.") + "</p>" + (x.side ? '<div class="meter" aria-hidden="true">' + C.map((c,i) => "<i" + (i < pro.length ? ' class="on"' : "") + "></i>").join("") + "</div>" : "") +
-    '<div class="sides"><div><h4>' + (x.side ? "For the read" : "For the giants") + "</h4>" + (L.length ? li(L) : none("No check.")) + "</div><div><h4>" + (x.side ? "Against the read" : "For the rest") + "</h4>" + (Rr.length ? li(Rr) : none("No check.")) + "</div></div>" + (mid.length ? '<div class="sides one"><div><h4>For neither</h4>' + li(mid) + "</div></div>" : "") + "</div>";
+  const L = x.side ? pro : C.filter(c => c.side > 0), Rr = x.side ? con : C.filter(c => c.side < 0), mid = x.side ? [] : C.filter(c => !c.side), claim = x.side < 0 ? "The Top 10 is losing ground in the Top 100" : "The Top 10 is gaining ground in the Top 100";
+  h += '<div class="aggc argue" id="j-argue"><h3>Argue with it</h3><p class="take">' + (x.side ? "The read: " + claim + ". " + pro.length + " of " + C.length + " checks back it. Each check is a fact from the same closes, so the weight you give it is yours." : "The Top 10\u2019s percentage of the Top 100 hardly changed in this period. These facts lean to one side or the other.") + "</p>" + (x.side ? '<div class="meter" aria-hidden="true">' + C.map((c,i) => "<i" + (i < pro.length ? ' class="on"' : "") + "></i>").join("") + "</div>" : "") +
+    '<div class="sides"><div><h4>' + (x.side ? "For the read" : "In favor of the Top 10") + "</h4>" + (L.length ? li(L) : none("No check.")) + "</div><div><h4>" + (x.side ? "Against the read" : "In favor of the rest") + "</h4>" + (Rr.length ? li(Rr) : none("No check.")) + "</div></div>" + (mid.length ? '<div class="sides one"><div><h4>For neither</h4>' + li(mid) + "</div></div>" : "") + '<p class="src">Moves of stocks and of groups in this card are stock prices in US dollars, without dividends. They follow the companies that held the ranks on ' + d0 + ", because a list of today\u2019s winners would make the Top 10 look better than it was.</p></div>";
 
   // What each view means for somebody who owns these companies. Arithmetic only.
-  const eq = "An equal amount in each of the 100 companies " + mv1(x.all.avg) + " in this period. Amounts by size " + mv1(x.all.chg) + ".", heavy = "Who owns the top 100 by size has " + Math.round(100 * x.s1.of100) + " cents of every dollar in the ten largest. With equal amounts it is 10 cents.";
-  const odds = s => s / (1 - s), need = 100 * (odds(x.s0.of100) / odds(x.s1.of100) - 1), flip = Math.abs(e100) < 0.05 ? "The share of the top 10 is where it was on " + d0 + "." : e100 < 0 ? "The top 10 has to gain " + need.toFixed(1) + "% while the other 90 stand still. Then it holds " + sh1(x.s0.of100) + " of the top 100 again." : "The other 90 have to gain " + (100 * (odds(x.s1.of100) / odds(x.s0.of100) - 1)).toFixed(1) + "% while the top 10 stands still. Then the top 10 is back at " + sh1(x.s0.of100) + " of the top 100.";
-  const wide = months.length ? months.slice().sort((a,b) => Math.abs(b.gap) - Math.abs(a.gap))[0] : null, pace = wide ? " The widest gap of one month was " + pt1(wide.gap) + "." : "";
-  const giants = "<p>You expect the largest companies to stay ahead. " + heavy + "</p>", rest = "<p>You expect the 90 companies behind the top 10 to do better. " + eq + "</p>";
-  h += '<div class="aggc play"><h3>What follows from it</h3><div class="sides three"><div><h4>' + (x.side < 0 ? "If you agree" : x.side > 0 ? "If you disagree" : "If you back the rest") + "</h4>" + rest + "</div><div><h4>" + (x.side < 0 ? "If you disagree" : x.side > 0 ? "If you agree" : "If you back the giants") + "</h4>" + (x.side < 0 ? giants.replace("stay ahead", "come back") : giants) + "</div><div><h4>What would change the picture</h4><p>" + flip + pace + '</p></div></div><p class="src">The groups hold the companies that had those ranks on ' + d0 + ". A list of today\u2019s winners would make the top 10 look better than it was. Moves are share prices in US dollars, without dividends. Past moves do not tell you what comes next, and nothing here is investment advice.</p></div>";
+  const eq = "An equal amount in each stock of the Top 100 " + mv1(x.all.avg) + " in this period. Amounts by size " + mv1(x.all.chg) + ".", heavy = "An owner of the Top 100 by size has " + Math.round(100 * x.s1.of100) + " cents of every dollar in the Top 10. With equal amounts it is 10 cents.";
+  const odds = s => s / (1 - s), need = 100 * (odds(x.s0.of100) / odds(x.s1.of100) - 1), flip = Math.abs(x.pts) < 0.05 ? "The Top 10 makes up as much of the Top 100 as on " + d0 + "." : x.pts < 0 ? "The Top 10 has to gain " + need.toFixed(1) + "% while the rest of the Top 100 stands still. Then it makes up " + sh1(x.s0.of100) + " again." : "The rest of the Top 100 has to gain " + (100 * (odds(x.s1.of100) / odds(x.s0.of100) - 1)).toFixed(1) + "% while the Top 10 stands still. Then the Top 10 is back at " + sh1(x.s0.of100) + ".";
+  const wide = months.length ? months.slice().sort((a,b) => Math.abs(b.pts) - Math.abs(a.pts))[0] : null, pace = wide ? " The largest shift in one month was " + pt1(wide.pts) + "." : "";
+  const ten = "<p>You expect the Top 10 to make up more of the Top 100. " + heavy + "</p>", rest = "<p>You expect the rest of the Top 100 to do better than the Top 10. " + eq + "</p>";
+  h += '<div class="aggc play"><h3>What follows from it</h3><div class="sides three"><div><h4>' + (x.side ? "If you agree" : "If you back the Top 10") + "</h4>" + (x.side < 0 ? rest : ten) + "</div><div><h4>" + (x.side ? "If you disagree" : "If you back the rest") + "</h4>" + (x.side < 0 ? ten : rest) + "</div><div><h4>" + (Math.abs(x.pts) < 0.05 ? "Where it stands" : "What would reverse it") + "</h4><p>" + flip + pace + '</p></div></div><p class="src">Past moves do not tell you what comes next, and nothing here is investment advice.</p></div>';
   return h;
 }
 /* Why the total changed. The parts of each company come from scripts/reasons.py, for the latest close only. */
@@ -1286,7 +1296,7 @@ function renderInsights(){
   const full = R.companies, tot = wsum(full, r => r.m), p = state.period, HEAD = {d1:"1 day", d7:"7 days", d30:"30 days"}, C = D.ctx || {}, all = D.agg && D.agg.all && D.agg.all.total ? D.agg.all : null;
   const on = all && D.agg.asof, share = all && (100 * wsum(topAt(dn(on)), r => r.m) / all.total).toFixed(1) + "%";   // both sides at the close of the last full count
   const card = (title, take, body, src, id) => '<div class="aggc"' + (id ? ' id="' + id + '"' : "") + "><h3>" + title + "</h3>" + (take ? '<p class="take">' + take + "</p>" : "") + body + (src ? '<p class="src">' + src + "</p>" : "") + "</div>";
-  let h = readHtml() + '<div class="ihead" id="j-add"><div><h2>What the ' + full.length + ' largest companies add up to</h2><p>Size, change, concentration, make-up and valuation. Every figure is computed from the rows in the Companies list, ' + (state.day === null ? "at the {{SNAPLONG}} close" : "at the " + dLong(state.day) + " close") + '. The list ranks companies with listed shares. It takes the largest of the ' + ALL.companies.length + ' that this site follows. SpaceX listed in June 2026 and Anthropic in November 2026.</p></div>' +
+  let h = readHtml() + '<div class="ihead" id="j-add"><div><h2>What the Top ' + full.length + ' adds up to</h2><p>Size, change, concentration, make-up and valuation. Every figure is computed from the rows in the Companies list, ' + (state.day === null ? "at the {{SNAPLONG}} close" : "at the " + dLong(state.day) + " close") + '. The list ranks companies with listed shares. It takes the largest of the ' + ALL.companies.length + ' that this site follows. SpaceX listed in June 2026 and Anthropic in November 2026.</p></div>' +
     '<div class="seg" role="group" aria-label="Period for the change figures">' + ["d1","d7","d30"].map(k => '<button type="button" data-p="' + k + '" aria-pressed="' + (k === p) + '">' + (k === "d1" && state.day === null ? "Today" : HEAD[k]) + "</button>").join("") + "</div></div>";
 
   let st = '<div class="st"><div class="k">Combined value</div><div class="v">' + cap(tot) + '</div><div class="s">' + full.length + ' companies</div></div>';
@@ -1297,7 +1307,7 @@ function renderInsights(){
   const brief = [
     (state.day === null ? "The 100 largest companies are worth <b>" : "The " + full.length + " largest companies followed here were worth <b>") + cap(tot) + "</b>." + (all ? " On " + dLong(dn(on)) + ", the last full count, they made up <b>" + share + "</b> of the value of all listed companies." : ""),
     "Over " + HEAD[p] + " the group " + (a100.chg >= 0 ? "rose" : "fell") + " <b>" + Math.abs(a100.chg).toFixed(2) + "%</b>" + (a100.miss ? ", like for like" : "") + ". " + vals.filter(x => x > 0.004).length + " of " + vals.length + " names rose, and the median name " + (median(vals) >= 0 ? "rose " : "fell ") + Math.abs(median(vals)).toFixed(2) + "%.",
-    "The 10 largest hold <b>" + (100 * wsum(full.slice(0, 10), r => r.m) / tot).toFixed(1) + "%</b> of the group." + (dShare === null ? "" : " The share of the first ten places " + (dShare >= 0 ? "rose " : "fell ") + Math.abs(dShare).toFixed(2) + " points over " + HEAD[p] + "."),
+    "The Top 10 makes up <b>" + (100 * wsum(full.slice(0, 10), r => r.m) / tot).toFixed(1) + "%</b> of the Top 100." + (dShare === null ? "" : " That percentage " + (dShare >= 0 ? "rose " : "fell ") + Math.abs(dShare).toFixed(2) + " points over " + HEAD[p] + "."),
     esc(gcB[0].k) + " holds <b>" + (100 * gcB[0].m / tot).toFixed(0) + "%</b> of the value and " + esc(gsB[0].k) + " holds <b>" + (100 * gsB[0].m / tot).toFixed(0) + "%</b>. " + esc(gsB[0].k) + " names " + (sA.chg >= 0 ? "rose " : "fell ") + Math.abs(sA.chg).toFixed(2) + "% over " + HEAD[p] + ".",
     FU.pe ? "The group trades at <b>" + FU.pe.toFixed(1) + " times</b> its net income. That is an earnings yield of " + (100 / FU.pe).toFixed(1) + "%" + (C.t10 ? ", " + (100 / FU.pe > C.t10 ? "above" : "below") + " the " + C.t10.toFixed(2) + "% yield of a 10-year US Treasury on Dec 11, 2026." : ".") : ""
   ].filter(Boolean);
@@ -1310,7 +1320,7 @@ function renderInsights(){
 
   const cv = curve(full), cb = contrib(p);
   h += '<div class="igrid">' +
-    card("How fast the value piles up", "The 10 largest names hold " + cv.at(10).toFixed(0) + "% of the value, the 25 largest " + cv.at(25).toFixed(0) + "% and the 50 largest " + cv.at(50).toFixed(0) + "%.", cv.svg, "Cumulative share of combined value, by rank. The dashed line shows 100 names of equal size.") +
+    card("How fast the value piles up", "The Top 10 holds " + cv.at(10).toFixed(0) + "% of the value, the Top 25 " + cv.at(25).toFixed(0) + "% and the Top 50 " + cv.at(50).toFixed(0) + "%.", cv.svg, "Cumulative share of combined value, by rank. The dashed line shows 100 names of equal size.") +
     card("What moved the total over " + HEAD[p], "The total " + (cb.a.chg >= 0 ? "rose " : "fell ") + Math.abs(cb.a.chg).toFixed(2) + "%, or " + money(cb.a.now - cb.a.then) + ". " + esc(cb.top[0].r.n) + " added the most and " + esc(cb.bot[0].r.n) + " took away the most.", cb.html, "Change in each name's value through its price, and that change as percentage points of the group total. " + BASIS) +
     "</div>";
 
@@ -2044,7 +2054,7 @@ function renderAgg(target){
               LA("Average name", cap(tot100 / full.length), "equal weight") + KS.map(avgCell).join("") + "</tr>";
   const wd = (a, up, dn) => (a.chg >= 0 ? up : dn) + " " + Math.abs(a.chg).toFixed(2) + "%";
   const avgP = (function(){ const v = valsOf(p).filter(x => x !== null && x !== undefined); return v.reduce((x,y) => x + y, 0) / v.length; })();
-  const verdictA = "Over " + HEAD[p] + ", the top 10 " + wd(a10[p], "rose", "fell") + " and ranks 11 to 100 " + wd(aR[p], "rose", "fell") + (aR[p].miss ? ", like for like" : "") + ". The average name " + (avgP >= 0 ? "rose " : "fell ") + Math.abs(avgP).toFixed(2) + "%.";
+  const verdictA = "Over " + HEAD[p] + ", the Top 10 " + wd(a10[p], "rose", "fell") + " and ranks 11 to 100 " + wd(aR[p], "rose", "fell") + (aR[p].miss ? ", like for like" : "") + ". The average name " + (avgP >= 0 ? "rose " : "fell ") + Math.abs(avgP).toFixed(2) + "%.";
   const headA = '<tr><th class="l">Group</th><th class="hn">Value now</th>' + KS.map(k => "<th>" + HEAD[k] + "</th>").join("") + "</tr>";
 
   const sh = (label, now, ago) => '<tr><td class="l">' + label + "</td><td>" + (now * 100).toFixed(1) + "%</td>" + KS.map(k => {
@@ -2055,7 +2065,7 @@ function renderAgg(target){
   const s10 = {};
   if (co) KS.forEach(k => { const n = fromDay(k), t = n === null ? null : topAt(n), b = tot10 / tot100; if (t && t.length === TOP) s10[k] = {then:wsum(t.slice(0, 10), r => r.m) / wsum(t, r => r.m), base:b}; });
   else KS.forEach(k => { if (!a10[k].miss) s10[k] = {then:a10[k].then / a100[k].then, base:a10[k].now / a100[k].now, lfl:a100[k].miss > 0}; });
-  let rowsC = sh("Top 10 share of top 100", tot10 / tot100, s10);
+  let rowsC = sh("Top 10, % of the Top 100", tot10 / tot100, s10);
   const eff = list => { let s = 0, q = 0; list.forEach(v => { s += v; q += v * v; }); return s * s / q; };
   rowsC += '<tr><td class="l">Equal-size equivalent</td><td>' + eff(full.map(r => r.m)).toFixed(1) + "</td>" + KS.map(k => {
     const n = co ? fromDay(k) : null; if (co && n === null) return '<td class="na">&ndash;</td>';
@@ -2066,13 +2076,13 @@ function renderAgg(target){
   let verdict = "";
   if (s10[p]){
     const d = (s10[p].base - s10[p].then) * 100;
-    verdict = "Over " + HEAD[p] + ", the top 10 " + (d >= 0 ? "gained " : "lost ") + Math.abs(d).toFixed(2) + " points of the top 100" + (s10[p].lfl ? ", like for like." : ".") +
+    verdict = "Over " + HEAD[p] + ", the Top 10 " + (d >= 0 ? "gained " : "lost ") + Math.abs(d).toFixed(2) + " points of the Top 100" + (s10[p].lfl ? ", like for like." : ".") +
       (d >= 0 ? " Value moved toward the largest names." : " Value moved away from the largest names.");
   }
   const miss30 = co ? 0 : a100.d30.miss;
   const fn30 = miss30 ? '<p class="fn">* Like for like. Leaves out ' + full.filter(r => r.d30 === null || r.d30 === undefined).map(r => esc(r.n)).join(", ") + ", which " + (miss30 === 1 ? "has" : "have") + " no price 30 days ago.</p>" : "";
   const note = co ? "Total change: " + BASIS + " Concentration compares the ten largest companies of each day with the 100 largest of the same day." : "Each figure follows today's members and compares each name's value now with its own value then. Names that entered or left a group in between are not tracked. Changes for shares listed outside the US are in the listing currency, so currency moves are left out." +
-    (miss30 ? " The 30-day figures marked * are like for like. They leave out " + full.filter(r => r.d30 === null || r.d30 === undefined).map(r => esc(r.n) + " (" + cap(r.m) + ")").join(", ") + ", with no price 30 days ago, on both sides. That newly listed value also lowers the top 10's share now by " + Math.abs((tot10 / tot100 - a10.d30.now / a100.d30.now) * 100).toFixed(2) + " points." : "");
+    (miss30 ? " The 30-day figures marked * are like for like. They leave out " + full.filter(r => r.d30 === null || r.d30 === undefined).map(r => esc(r.n) + " (" + cap(r.m) + ")").join(", ") + ", with no price 30 days ago, on both sides. That newly listed value also lowers the Top 10's percentage now by " + Math.abs((tot10 / tot100 - a10.d30.now / a100.d30.now) * 100).toFixed(2) + " points." : "");
   $(target || "agg").innerHTML = '<div class="aggc" data-j="j-change"><h3>Total change</h3><p>How much value each group gained or lost. The average name row shows the change of a typical name, because the totals follow the largest names.</p><table><thead>' + headA + "</thead><tbody>" + rowsA + "</tbody></table>" + fn30 + '<p class="verdict">' + verdictA + "</p></div>" +
     '<div class="aggc" data-j="j-conc"><h3>Concentration</h3><p>A rising share means value is gathering in fewer names. The equal-size equivalent is the number of same-sized names that would be just as concentrated, so a lower number means more concentration. The small figure is the change since then.</p><table><thead>' + headC + "</thead><tbody>" + rowsC + "</tbody></table>" + fn30 + (verdict ? '<p class="verdict">' + verdict + "</p>" : "") + "</div>" +
     '<p class="aggn">' + note + "</p>";

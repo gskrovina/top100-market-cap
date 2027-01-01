@@ -36,6 +36,8 @@ def test_groups_are_the_companies_that_held_the_ranks_at_the_start():
     assert x["s0"]["of100"] == pytest.approx(sum(old[:10]) / sum(old[:100]))
     now = sorted([5000, old[0] / 2, old[10] * 10, old[19] * 2] + [v for i, v in enumerate(old) if i not in (0, 10, 19)], reverse=True)
     assert x["s1"]["of100"] == pytest.approx(sum(now[:10]) / sum(now[:100]))  # the share counts the ten largest of each day
+    assert x["s0"]["t10"] == pytest.approx(sum(old[:10])) and x["s1"]["t10"] == pytest.approx(sum(now[:10]))
+    assert x["s1"]["t50"] == pytest.approx(sum(now[:50])) and x["s1"]["t100"] == pytest.approx(sum(now[:100]))  # total market value, newcomer included
     assert x["early"] is None and x["fine"] == 170                           # no period from before the ranking starts
 
 
@@ -44,3 +46,30 @@ def test_every_period_button_has_words():
     words = re.search(r"RD = (\{[^}]*\})", text)[1]
     assert re.findall(r"(\w+):\"", words) == ["d30", "m3", "m6", "y1"]
     assert re.search(r'read:"(\w+)"', text)[1] == "y1"
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node to run the script of the page")
+def test_the_headline_fits_value_and_percentage():
+    text = open(PAGE, encoding="utf-8").read()
+    part = text[text.index("/* The market read:"):text.index("// The same for the cards below.")] + text[text.index("function headline(x){"):text.index("// Facts that can speak for the read")]
+    cases = {(3.6, 13.2, 22.1, -1): "The Top 10 is worth more and makes up less of the Top 100", (-10.2, -5.5, -1.3, -1): "The Top 10 is losing value faster than the rest of the Top 100",
+             (-3.4, -3.5, -3.5, 0): "The Top 10 shrinks at the same pace as the Top 100", (-4, -6, -8, 1): "The Top 10 is losing less value than the rest of the Top 100", (9, 5, 2, 1): "The Top 10 is growing faster than the rest of the Top 100"}
+    ask = "console.log(JSON.stringify(" + json.dumps([dict(v10=a, v100=b, vrest=r, side=s) for a, b, r, s in cases]) + ".map(headline)));"
+    r = subprocess.run(["node", "-e", SETUP + part + ask], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert json.loads(r.stdout) == list(cases.values())
+
+
+def test_the_groups_keep_their_names():
+    text = open(PAGE, encoding="utf-8").read()
+    read = text[text.index("/* The market read:"):text.index("/* Why the total changed.")]
+    assert not re.search(r"giant|the next 40|the last 50|the 90\b|top 10\b", read)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node to run the script of the page")
+def test_the_script_of_the_page_can_be_read(tmp_path):
+    text = open(PAGE, encoding="utf-8").read()
+    file = tmp_path / "page.js"
+    file.write_text(re.sub(r"\{\{[A-Z_0-9]+\}\}|@@[A-Z]+@@", "0", text[text.rindex("<script>") + 8:text.rindex("</script>")]), encoding="utf-8")
+    r = subprocess.run(["node", "--check", str(file)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
