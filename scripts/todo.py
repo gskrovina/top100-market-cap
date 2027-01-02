@@ -4,12 +4,14 @@
 Usage: python scripts/todo.py data [YYYY-MM-DD]
 Prints the reports to enter, the results days to look up, the net incomes that need a sentence, the unlock
 days to confirm, the share counts and the values to look up again, the printed share counts to enter, the companies to
-follow, and the companies whose move into or out of the top 100 needs a sentence. It writes nothing. The day is today when it is left out.
+follow, the companies whose move into or out of the top 100 needs a sentence, and the days whose large move needs a reason.
+It writes nothing. The day is today when it is left out.
 """
 import datetime as dt, json, os, sys
 
 import counts as COUNTS
 import cutline as CUT
+import daily as DAILY
 import days as DAYS
 import filings as FILINGS
 import results as R
@@ -38,10 +40,10 @@ def moved(L, notes, today):
     return out
 
 
-def todo(rows, B, S, C, refused, today, W=None, L=None, notes=None, F=None, N=None):
+def todo(rows, B, S, C, refused, today, W=None, L=None, notes=None, F=None, N=None, large=()):
     """{heading: [line, ...]}. `refused` holds the lines of the run report on reports that the SEC reader left out,
-    W is data/scan.json, L is data/log.json, `notes` are the sentences of data/years.json, F is data/facts.json, and
-    N is data/counts.json."""
+    W is data/scan.json, L is data/log.json, `notes` are the sentences of data/years.json, F is data/facts.json,
+    N is data/counts.json, and `large` holds the lines of the run report on large moves without a reason."""
     rank = {r["t"]: i for i, r in enumerate(sorted((r for r in rows if r["k"] == "co"), key=lambda r: -r["m"]), 1)}
     name = {r["t"]: r["n"] for r in rows}
     enter, look, why, unlock, count = [], [], [], [], []
@@ -75,7 +77,8 @@ def todo(rows, B, S, C, refused, today, W=None, L=None, notes=None, F=None, N=No
                                                                            COUNTS.missing(N or {}, lambda t: FILINGS.last(B[t]) if t in B else None, today)],
             "Values to look up again (values in data/facts.json)": old,
             "Companies to follow (data/watch.json)": [f"{W['names'].get(t, t)} ({t}): {p:.0f}% of the value at rank 100 on {W['read']}" for t, p in (W or {}).get("near", [])],
-            "Moves that need a sentence (data/years.json)": [f"{name.get(t, t)} ({t}) {what} the top 100 in {y}" for y, t, what in (moved(L, notes or {}, today) if L else [])]}
+            "Moves that need a sentence (data/years.json)": [f"{name.get(t, t)} ({t}) {what} the top 100 in {y}" for y, t, what in (moved(L, notes or {}, today) if L else [])],
+            "Large moves that need a reason (data/news.json)": list(large)}
 
 
 def main(d, today):
@@ -83,11 +86,12 @@ def main(d, today):
         return json.load(open(os.path.join(d, f)))
     B = FILINGS.merge(read("results.json"), FILINGS.load(os.path.join(d, "filings.json")))
     path = os.path.join(d, "site", "report.txt")
-    mark = "a person has to enter these reports: "
-    refused = [line.strip().split(": ", 2)[2] for line in open(path) if line.strip().startswith(mark)] if os.path.exists(path) else []
+    said = [line.strip() for line in open(path, encoding="utf-8")] if os.path.exists(path) else []
+    refused = [x.split(": ", 2)[2] for x in said if x.startswith("a person has to enter these reports: ")]
+    large = [x[len(DAILY.MISSING):] for x in said if x.startswith(DAILY.MISSING)]
     for head, lines in todo(read("data.json")["rows"], B, FILINGS.load(os.path.join(d, "sec.json")), read("shares.json"), refused, today,
                             SCAN.load(os.path.join(d, "scan.json")), read("log.json"), DAYS.load(d), WORTH.load(os.path.join(d, "facts.json")),
-                            COUNTS.load(os.path.join(d, "counts.json"))).items():
+                            COUNTS.load(os.path.join(d, "counts.json")), large).items():
         print(f"{head}: {len(lines) or 'none'}")
         for line in lines:
             print("  " + line)

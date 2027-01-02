@@ -112,7 +112,7 @@ def counted(full=False):
             if full else f"{name} counts the visits to this site. It works without cookies and stores no IP addresses.")
 
 
-NOTHING = dict.fromkeys("TRBJV", "")
+NOTHING = dict.fromkeys("TRBJVN", "")
 
 
 def plain(rows, size, order, days, snap, first, clock=None, log=None):

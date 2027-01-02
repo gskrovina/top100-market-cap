@@ -48,7 +48,7 @@ def test_every_close_has_a_page_with_its_ranking(made):
         text = page(site, str(d))
         assert ranking_of(text) == [at[t] for t, _ in order(d)[:100]], d
         assert f'<link rel="canonical" href="{DAYS.HOME}{d}/">' in text and text.count("<h1>") == 1 and "{{" not in text and "@@" not in text, d
-        assert f'<p class="worth"><b>{P.words(sum(v for _, v in order(d)[:100]))}</b>' in text, d
+        assert f'<dt>All 100 together</dt><dd>{P.cap(sum(v for _, v in order(d)[:100]))}</dd>' in text, d
         assert len(re.findall(r'<nav class="month".*?</nav>', text, re.S)[0].split('aria-current="page"')) == 2, d
     # The last page agrees with the ranking on the main page, which can already show the next close of Asia.
     same = {at[r["t"]]: -r["m"] for r in w["rows"] if r["k"] == "co" and r["pd"] == str(days[-1])}
@@ -140,7 +140,7 @@ def small(tmp_path, days, values, size=2, notes=None, homes=None):
     tpl = "<head>{{TITLE}}|{{DESC}}|{{META}}{{STYLE}}</head><main>{{MAIN}}</main>{{FOOT}}"
     look = open(os.path.join(DATA, "days.html"), encoding="utf-8").read()
     pen = CARDS.Pen(os.path.join(DATA, "fonts"))
-    got = DAYS.build(str(tmp_path), tpl, "", lambda r: "", at, rows, {t: i + 1 for i, t in enumerate(values)}, past, (days, refresh.ranking(rows, past, days[-1])), days[-1], size, notes or {}, look, "<svg></svg>", pen)
+    got = DAYS.build(str(tmp_path), tpl, "", lambda r: "", at, rows, {t: i + 1 for i, t in enumerate(values)}, past, (days, refresh.ranking(rows, past, days[-1])), days[-1], size, notes or {}, look, "<svg></svg>", pen)[:4]
     return got, lambda a: (tmp_path / a / "index.html").read_text(encoding="utf-8")
 
 
@@ -182,7 +182,7 @@ def test_a_day_counts_the_change_of_the_share_prices(tmp_path):
     # Jan 2: 60 and 30 against 50 and 40 the close before. The gain and the loss cancel each other out.
     assert '<dt>On the day</dt><dd><span>0.00%</span></dd>' in at("2026-01-02") or "0.00%" in at("2026-01-02")
     d = at("2026-01-05")
-    assert "Ccc came in, and Bbb dropped out." in d and "The shares of 1 of the 100 rose on the day." in d
+    assert "Ccc came in, and Bbb dropped out." in d and "It had a market cap of $60.00 billion." in d
     assert '<em>in</em>' in d and re.search(r'On the day</dt><dd><span class="up">\+18\.75%', d)     # 60 and 35 against 60 and 20
     assert "<i" in at("2026-01-02") and at("2026-01-02").count('aria-current="page"') == 1
 
@@ -198,6 +198,17 @@ def test_words_about_a_split_leave_out_what_did_not_move():
     assert DAYS.split(K, "NONE", a, b) == ""
 
 
+def test_the_change_of_a_day_counts_from_the_us_close_before():
+    D, size = [DAY(x) for x in ("2026-04-30", "2026-05-04", "2026-05-05", "2026-05-06", "2026-05-08")], 2
+    # Seoul is closed on May 5 and open on May 7, a holiday in New York (made up). Each company has a billion shares.
+    px = {"US": dict(zip(D, (100, 100, 101, 101, 101))), "KS": {D[0]: 50, D[1]: 60, D[3]: 60, DAY("2026-05-07"): 66, D[4]: 65}}
+    H = {"start": str(D[0]), "px": {t: HIST.encode(x, D[0]) for t, x in px.items()}, "fx": {}}
+    past = WORTH.Past(H, {t: {"q": {}, "now": [str(D[-1]), 1000], "ev": []} for t in px}, {"home": {}, "blocks": {}}, lambda t: "USD", {})
+    got = DAYS.read(past, lambda d: sorted(((t, 1e9 * x[max(k for k in x if k <= d)]) for t, x in px.items()), key=lambda y: -y[1]), D, size)
+    assert [got[d].d1["KS"] for d in D] == [None, 20.0, None, 0.0, -1.52] and [got[d].dc["KS"] for d in D] == [None, 20.0, 0.0, 0.0, 8.33]
+    assert [round(got[d].chg, 2) for d in D] == [0.0, 6.67, 0.63, 0.0, 3.1]      # with the 20% of May 4 again it would be 6.62 on May 5
+
+
 def test_stored_sentences_have_a_source():
     names = {r["t"] for r in read("data.json")["rows"]} | {r["t"] for r in read("watch.json")["rows"]}
     for y, notes in DAYS.load(DATA).items():
@@ -208,8 +219,9 @@ def test_stored_sentences_have_a_source():
 
 
 def test_a_broken_page_of_a_day_keeps_the_others_online(tmp_path, monkeypatch):
+    w = {**stored(days=True), "daily": None}
     monkeypatch.setattr(CARDS, "draw", fake_draw)
     monkeypatch.setattr(DAYS, "read", lambda *a: 1 / 0)
-    n, said = PAGES.build(DATA, str(tmp_path), **stored(days=True))
+    n, said = PAGES.build(DATA, str(tmp_path), **w)
     assert n == sum(r["k"] == "co" for r in read("data.json")["rows"]) and "pages of days: none, ZeroDivisionError: division by zero" in said
     assert (tmp_path / "nvidia" / "index.html").exists() and 'id="dates">[]</script>' in (tmp_path / "404.html").read_text()

@@ -99,6 +99,7 @@ The other 74 companies need a person. Most of them report outside the United Sta
 - companies with a new report whose printed share count is not in `data/counts.json` yet
 - companies that nobody follows yet and that came close to rank 100
 - companies that came into the top 100 this year or dropped out, as long as `data/years.json` has no sentence about them
+- large moves of the last three weeks that have no reason in `data/news.json` yet
 
 Work through it in this order:
 
@@ -110,9 +111,10 @@ Work through it in this order:
 6. Look up the newest count of each company on the list of share counts. Put it and its day into `now`, and the source into `own`. For a company without daily closes, add its newest value to `values` in `data/facts.json`.
 7. Copy the share count from the first page of each new report on that list into `data/counts.json`, as "How each number is made" describes.
 8. Add the companies that came close, as "Which companies are followed" describes.
-9. Find out why each company on the last list moved, and write one sentence with its source into `data/years.json`.
-10. If a figure on the site was wrong, add a line to `data/corrections.json`.
-11. Run `python -m pytest -q tests`, push a branch and read the figures of these companies in the run report.
+9. Find out why each of the companies that came in or dropped out moved, and write one sentence with its source into `data/years.json`.
+10. Look up the reason of each large move on the last list, and write it with its source into `data/news.json`. Leave out prices and percentages, because the feed shows this sentence too.
+11. If a figure on the site was wrong, add a line to `data/corrections.json`.
+12. Run `python -m pytest -q tests`, push a branch and read the figures of these companies in the run report.
 
 ## The cut line and its log
 
@@ -154,7 +156,25 @@ These pages come from the stored closes and share counts, and every run works th
 
 A company without a sentence shows only what its price, its share count and the exchange rate did. In a running year the weekly check waits until a company has been on its side of the line for 20 closes. In January it asks for the ones that are left.
 
+The change of a day counts from the US close before. An exchange that was closed adds no change, and a move on a day on which only New York was closed counts at the next US close. Three places follow this rule together: `read()` in `scripts/days.py`, `chgOf()` in `data/template.html` and `since_close()` in `scripts/refresh.py`.
+
 The style and the script of these pages are in `data/days.html`. A page of a company shows its past ranks and links to the days, and the date picker on the main page leads to them as well.
+
+## The daily note
+
+After each US close the site says in a few sentences what changed that day (see `scripts/notes.py`). The newest headline stands at the top of the main page. https://top100marketcap.com/daily/ shows the whole note and the ones of the weeks before, and the page of each day carries its own.
+
+A program writes the notes from the stored closes and share counts, and every run works all of them out again. A close offers many facts: a change of ranks, a trillion line that a company crossed, a large loss, an industry with an unusual day. The program counts how rare each fact was on the closes before, and the rarest one becomes the headline. `WEIGHT` says how much each kind of fact matters to a reader.
+
+`data/news.json` holds the reasons of large moves:
+
+```json
+{"2026-11-23": ["What happened, in one sentence.", "https://address-of-the-source"]}
+```
+
+https://top100marketcap.com/feed.xml has the notes of the last 20 closes for news readers, Slack and mail services (see `scripts/daily.py`). Each one keeps its address and its time, so nobody gets it twice. The value and the change of a single company stay out of the feed, because Yahoo does not let others pass its data on. Sums of many companies and round limits such as $2 trillion are in it. A new kind of fact therefore needs a second text for the feed, and `tests/test_daily.py` looks for such figures in every note.
+
+The run draws a picture for each of the last 30 closes and for the ten days that stood out most. A shared link to any other day shows the picture of its year. The style of the page is in `data/daily.html`.
 
 ## How each number is made
 

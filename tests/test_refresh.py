@@ -333,6 +333,23 @@ def test_fill_gaps_leaves_splits_and_old_days_alone():
     assert refresh.fill_gaps(ser, {day(22): 412.0})[1] == []
 
 
+def test_a_closed_exchange_counts_as_no_change_in_the_total():
+    import history as HIST, refresh
+    day, start = dt.date.fromisoformat, dt.date(2026, 5, 4)
+    px = {"OPEN": {"2026-05-04": 100, "2026-05-05": 101, "2026-05-06": 102}, "SHUT": {"2026-05-04": 50, "2026-05-05": 60}, "MORE": {"2026-05-04": 50, "2026-05-05": 55, "2026-05-06": 66},
+          "NEW": {"2026-05-06": 9}, "LATE": {"2026-05-04": 7}}
+    px = {t: HIST.encode({day(d): v for d, v in x.items()}, start) for t, x in px.items()}
+
+    def dc(before):
+        row = lambda t, pd, d1, **more: {"t": t, "k": "co", "pd": pd, "d1": d1, **more}
+        rows = [row("OPEN", "2026-05-06", 0.99, dc=5), row("SHUT", "2026-05-05", 20.0), row("MORE", "2026-05-06", 20.0), row("NEW", "2026-05-06", None), row("LATE", "2026-05-04", None), {"t": "BTC", "k": "coin", "d1": 1.0}]
+        refresh.since_close(rows, px, start, before, {"LATE"})
+        return {r["t"]: r["dc"] for r in rows if "dc" in r}
+    assert dc(day("2026-05-05")) == {"SHUT": 0.0}                  # its exchange was closed on May 6
+    assert dc(day("2026-05-04")) == {"OPEN": 2.0, "MORE": 32.0}    # New York was closed on May 5, and "SHUT" is right with its own 20%
+    assert dc(None) == {}
+
+
 def test_share_factors_step_on_issue_dates():
     import shares
     c = {"q": {"2026-03-31": 100.0, "2026-06-30": 130.0}, "now": ["2026-07-10", 130.0],

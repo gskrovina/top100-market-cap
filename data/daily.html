@@ -1,0 +1,30 @@
+<style>
+/* The page of the daily note (scripts/daily.py). The rest of the style comes from template.html, company.html and days.html. */
+.follow{align-self:start;padding:18px 18px 20px;border-radius:8px;background:#00301f;box-shadow:0 0 0 1px #0b6b48,0 0 46px -4px rgba(0,214,138,.42);font-size:14px;line-height:1.45}
+.follow h2{margin:0 0 6px;font-size:18px;color:#fff}
+.follow h3{margin:0;padding-top:12px;border-top:1px solid #0b6b48;font:600 15px/1.3 var(--body);color:#fff}
+.follow p{margin:3px 0 12px;color:#b9cfc3}
+.follow p:last-child{margin-bottom:0}
+.follow a{color:#fff}
+.follow .addr{display:flex;margin:8px 0 14px;border-radius:7px;background:#000;overflow:hidden}
+.addr code{flex:1;min-width:0;padding:10px 0 10px 11px;overflow-wrap:break-word;font:500 12.5px/1.45 var(--num);color:#fff}
+.addr button{flex:none;min-width:70px;margin:0;padding:0 12px;border:0;background:none;font:600 13px/1 var(--body);color:var(--mark);cursor:pointer}
+.addr button:hover{color:#fff}
+
+/* One lamp after the other, as on the board of a month. */
+.notes{margin:0;padding:0;list-style:none}
+.notes li{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr);gap:0 20px;padding-bottom:30px}
+.notes .lamps{width:38px;height:38px}
+.notes li::before{content:"";position:absolute;left:18px;top:38px;bottom:0;width:2px;background:var(--line)}
+.notes li:last-child::before{display:none}
+.notes p{max-width:66ch;margin:5px 0 0;font-size:15px;line-height:1.5}
+.notes .on{margin:0;font:500 13px/1.3 var(--num);color:var(--muted)}
+.notes .up{color:var(--up)}.notes .down{color:var(--down)}
+.notes h3{margin:3px 0 0;font:800 expanded 20px/1.2 var(--display);letter-spacing:0;text-wrap:balance}
+.notes h3 a{color:var(--ink);text-decoration-color:transparent}
+.notes h3 a:hover{text-decoration-color:var(--mark)}
+.all{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.bead{flex:none;width:28px;height:28px;border-radius:50%}
+.peer b{white-space:normal}
+@media (max-width:640px){.notes li{gap:0 14px;padding-bottom:26px}.notes h3{font-size:18px}}
+</style>

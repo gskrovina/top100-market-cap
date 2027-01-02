@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import cards as CARDS
 import cutline as CUT
 import history as HIST
+import notes as NOTES
 import pages as PAGES
 import parts as PARTS
 import reasons as WHY
@@ -45,6 +46,7 @@ def stored(days=False):
     if days:
         more["closes"] = [past.start + dt.timedelta(days=i) for i in us], functools.cache(refresh.ranking(D["rows"], past, snap))
         L = CUT.update(L, [d for d in more["closes"][0] if d <= snap], more["closes"][1], 100)
+        more["daily"] = NOTES.work(D["rows"], PAGES.addresses([r for r in D["rows"] if r["k"] == "co"]), past, more["closes"], snap, NOTES.load(DATA))
     return {**more, "rows": D["rows"], "past": past, "C": C, "B": RESULTS.load(os.path.join(DATA, "results.json")), "log": L, "snap": snap, "why": WHY.work(D["rows"], past, F["home"], snap),
             "shown": SHARES.page(C, {r["t"] for r in D["rows"]}, past.start, snap.isoformat(), F["float"]), "logos": read("logos.json")["svg"]}
 
@@ -131,7 +133,7 @@ def test_links_and_logos_lead_somewhere(made):
     site, co, said, pages = made
     for a, text in pages.items():
         for u in set(re.findall(r'(?:href|src)="/([^"#?]*)"', text)):
-            assert (site / u).exists(), (a, u)
+            assert (site / u).exists() or u == "feed.xml", (a, u)      # data/site keeps the last feed
         for u in set(re.findall(r'href="(http[^"]*)"', text)):
             assert u.startswith("https://") or "companiesmarketcap" not in u, (a, u)
     # The button leads to the details on the main page, which names them after the ticker.

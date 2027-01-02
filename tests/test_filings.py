@@ -277,9 +277,10 @@ def test_the_list_for_the_weekly_check(tmp_path, capsys):
     for f in ("data.json", "results.json", "shares.json", "sec.json", "filings.json", "scan.json", "log.json", "facts.json", "counts.json"):
         shutil.copy(os.path.join(ROOT, "data", f), tmp_path / f)
     os.mkdir(tmp_path / "site")
-    (tmp_path / "site" / "report.txt").write_text("Top 100\n  a person has to enter these reports: 1: Odd Co (to 2026-03-31, no figure for the sales)\n")
+    (tmp_path / "site" / "report.txt").write_text("Top 100\n  a person has to enter these reports: 1: Odd Co (to 2026-03-31, no figure for the sales)\n  a large move has no reason yet, 2026-03-02: The Top 100 lost $2.00 trillion\n")
     todo.main(str(tmp_path), dt.date(2026, 12, 29))
-    assert "  Odd Co (to 2026-03-31, no figure for the sales)\n" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "  Odd Co (to 2026-03-31, no figure for the sales)\n" in out and out.endswith("Large moves that need a reason (data/news.json): 1\n  2026-03-02: The Top 100 lost $2.00 trillion\n")
 
 
 def test_the_weekly_list_names_companies_to_follow_and_moves_without_a_sentence():
@@ -289,7 +290,7 @@ def test_the_weekly_list_names_companies_to_follow_and_moves_without_a_sentence(
     march = [f"2026-03-{i:02}" for i in range(1, 31)]
     L = {"live": None, "first": ["A", "B", "C"], "days": [row("2025-12-30"), row("2025-12-31", "D", "A")] + [row(march[0], "A", "B")] + [row(d) for d in march[1:26]] + [row(march[26], "E", "C")] + [row(d) for d in march[27:]]}
     rows = [{"k": "co", "m": 5 - i, "t": t, "n": f"{t} Co"} for i, t in enumerate("ABCDE")]
-    lists = lambda notes, day: list(todo.todo(rows, {}, {}, {}, [], dt.date.fromisoformat(day), W, L, notes).values())[-2:]
+    lists = lambda notes, day: list(todo.todo(rows, {}, {}, {}, [], dt.date.fromisoformat(day), W, L, notes).values())[-3:-1]
     # A and B crossed the line 26 closes ago. E and C did so in the last days, so they can still come back.
     assert lists({}, "2026-03-30") == [["Prosus (PRX.AS): 97% of the value at rank 100 on 2026-03-28"], ["A Co (A) came into the top 100 in 2026", "B Co (B) dropped out of the top 100 in 2026"]]
     assert lists({"2026": {"A": ["Why.", "https://example.com"]}}, "2026-03-30")[1] == ["B Co (B) dropped out of the top 100 in 2026"]

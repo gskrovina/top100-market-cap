@@ -6,6 +6,7 @@ refresh.py calls build() at the end of each run. It writes into data/site:
   <address>/logo.svg     the logo, or logo.webp
   names.json             [name, address, ticker] of each company, for the search field and the 404 page
   2026-03-31/, 2026/     the page of each US close and of each year (scripts/days.py)
+  daily/, feed.xml       the daily note and its feed (scripts/daily.py)
   unlocks/               the page of the unlock calendar (scripts/agenda.py)
   method/                the page that shows how each number is made (scripts/method.py)
   data/, llms.txt        the files that anyone may reuse, and the page that describes them (scripts/files.py)
@@ -21,6 +22,7 @@ import base64, datetime as dt, json, math, os, re, unicodedata
 import agenda as AGENDA
 import cards as CARDS
 import counts as COUNTS
+import daily as DAILY
 import days as DAYS
 import files as FILES
 import filings as FILINGS
@@ -40,7 +42,7 @@ SHOWN = 8          # events in a table before the rest folds away
 OLD = 240          # days after which a newer report should be out, as in template.html
 EVENT = {"issue": "Issuance", "unlock": "Unlock", "buyback": "Buyback"}
 NUMBER = {1: "One", 2: "Two", 3: "Three"}
-TAKEN = {"assets", "companies", "compare", "cutline", "insights", "unlocks", "404", "index", "about", "method", "data"}
+TAKEN = {"assets", "companies", "compare", "cutline", "insights", "unlocks", "404", "index", "about", "method", "data", "daily"}
 
 
 def address(name):
@@ -431,13 +433,13 @@ def shell(folder):
     return tpl.replace("{{HEAD}}", head + "\n" + theme + FOUND.counter()).replace("{{MARK}}", mark), mark
 
 
-def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, why=None, closes=None, run=None):
+def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, why=None, closes=None, run=None, daily=None):
     """Write everything into `site`. Returns (number of company pages, lines for the run report).
 
     `shown` is the part of shares.json that the page gets (shares.page), `log` is data/log.json, and `clock`
     is the time of a run while the market is open, such as "2:15 PM ET". `why` is what reasons.work gives back.
     `closes` is (days with a US close, a function from a day to [(ticker, value), ...]) for the pages of days and years.
-    `run` is what coverage.json says about this run."""
+    `run` is what coverage.json says about this run, and `daily` what notes.work() gives back."""
     co = sorted((r for r in rows if r["k"] == "co"), key=lambda r: -r["m"])
     at, (tpl, mark), notes, jobs, made = addresses(co), shell(folder), [], [], []
     pic = {t: ("logo.svg" if l.startswith("<") else "logo." + re.match(r"data:image/(\w+)", l)[1]) for t, l in logos.items()}
@@ -454,7 +456,8 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
     foot = ("<p>This page is made again after every US close, and every 15 minutes while the US market is open. Prices, dividends and exchange rates come from "
             '<a href="https://finance.yahoo.com/">Yahoo Finance</a>. Sales and profit come from the reports of the companies. The value at the end of each year before '
             f'{past.start.year} comes from <a href="https://companiesmarketcap.com/">companiesmarketcap.com</a>.</p>'
-            '<p><a href="/method/">How each number is made</a> names the sources, the rules and every correction. The ranks, the share counts and the sales are <a href="/data/">files that anyone may reuse</a>. Nothing here is advice to buy or sell.</p>' +
+            '<p><a href="/method/">How each number is made</a> names the sources, the rules and every correction. The ranks, the share counts and the sales are <a href="/data/">files that anyone may reuse</a>. ' + ('The <a href="/daily/">daily note</a> says what changed at each close. ' if daily else "") +
+            "Nothing here is advice to buy or sell.</p>" +
             (f"<p>{FOUND.counted()}</p>" if FOUND.COUNTER else ""))
     for i, r in enumerate(co):
         t, url = r["t"], f"{HOME}{at[r['t']]}/"
@@ -492,12 +495,17 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
     dated, dates, apart = [], [], []
     if closes:
         try:
-            dated, dates, more, said = DAYS.build(site, tpl, foot, tile, at, rows, {r["t"]: i + 1 for i, r in enumerate(co)}, past, closes, snap, SIZE,
-                                                  DAYS.load(folder), open(os.path.join(folder, "days.html"), encoding="utf-8").read(), mark, pen)
+            looks = [open(os.path.join(folder, f), encoding="utf-8").read() for f in ("days.html", "daily.html")]
+            dated, dates, more, said, K = DAYS.build(site, tpl, foot, tile, at, rows, {r["t"]: i + 1 for i, r in enumerate(co)}, past, closes, snap, SIZE,
+                                                     DAYS.load(folder), looks[0], mark, pen, daily, logos)
             apart += more
             notes += said
+            if daily:
+                there, said = DAILY.build(site, tpl, foot, tile, daily, K, looks)
+                dated.append((there, daily.days[-1]))
+                notes += said
         except Exception as e:   # the pages of the companies are done, so they go online without these
-            notes.append(f"pages of days: none, {type(e).__name__}: {e}")
+            notes.append(f"{'daily note' if dated else 'pages of days'}: none, {type(e).__name__}: {e}")
     try:
         there, more, said = AGENDA.build(site, tpl, foot, tile, at, rows, past, shown, snap, [open(os.path.join(folder, f), encoding="utf-8").read() for f in ("days.html", "unlocks.html")], mark, pen, clock)
         dated += [(there, snap)] if there else []
