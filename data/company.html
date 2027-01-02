@@ -25,6 +25,7 @@ img{display:block}
 .views{display:flex;gap:2px;margin-left:auto;padding:4px;border:1px solid var(--race-3);border-radius:11px;background:var(--race-2)}
 .views a{padding:8px 11px;border-radius:7px;font:600 14px/1.2 var(--body);color:var(--race-mut);text-decoration:none;white-space:nowrap}
 .views a:hover{color:#fff;background:var(--race-3)}
+.views a[aria-current]{color:var(--on-mark);background:var(--mark)}
 .find{display:flex;align-items:center;gap:8px;width:220px;min-width:0;padding:0 10px;border:1px solid var(--race-3);border-radius:6px;background:var(--race-2)}
 .find:focus-within{outline:2px solid var(--mark);outline-offset:1px}
 .find svg{flex:none;color:var(--race-mut)}
@@ -159,6 +160,7 @@ footer p{max-width:92ch;margin:0 0 8px}
 .gone h1{color:var(--ink)}
 
 @media (max-width:1040px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.tower{width:100%}.sheet{grid-template-columns:minmax(0,1fr);gap:40px}.col{display:contents}.sheet section{order:var(--o)}}
+@media (max-width:799px),(min-width:901px) and (max-width:1023px){.views .more{display:none}}   /* a page of its own, in the tray where there is room for it */
 @media (max-width:760px){.bar .wrap{padding-block:9px}.views{order:3;flex:1 1 100%;gap:0;margin:0 -4px;padding:3px}.views a{flex:1 1 auto;padding:9px 2px;text-align:center;font-size:clamp(10.5px,3.1vw,13.5px)}.find{flex:1 1 140px;width:auto;margin-left:auto}}
 @media (max-width:640px){.wrap{padding-inline:16px}.who{gap:12px}.plate{min-width:46px;padding:0 9px;font-size:26px;line-height:48px}.tile{width:48px;height:48px}.moves{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}.moves div:first-child{grid-column:1/-1}
   .pl{height:220px}.plot{margin-left:46px}.trio{grid-template-columns:minmax(0,1fr);gap:16px}.trio>div{border-top-width:2px}.hn{display:none}table{font-size:13px}td,th{padding-left:8px}
@@ -168,7 +170,7 @@ footer p{max-width:92ch;margin:0 0 8px}
 <body>
 <header class="bar"><div class="wrap">
   <a class="brand" href="/" aria-label="Top 100 by market cap">{{MARK}}<span aria-hidden="true">by market cap</span></a>
-  <nav class="views" aria-label="Views of the ranking"><a href="/#companies">Companies</a><a href="/#assets">Assets</a><a href="/#cutline">Cut line</a><a href="/#unlocks">Unlocks</a><a href="/#insights">Insights</a><a href="/#compare">Compare</a></nav>
+  <nav class="views" aria-label="Views of the ranking"><a href="/#companies">Companies</a><a href="/#assets">Assets</a><a href="/#cutline">Cut line</a><a href="/#unlocks">Unlocks</a><a href="/earnings/" class="more">Earnings</a><a href="/#insights">Insights</a><a href="/#compare">Compare</a></nav>
   <form class="find" id="find"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input type="search" list="names" placeholder="Find a company" aria-label="Find a company by name or ticker" autocomplete="off"><datalist id="names"></datalist></form>
 </div></header>
 <main>

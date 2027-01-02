@@ -210,6 +210,45 @@ def gates(pen, day, value, under, bars, months, top, brand):
             f'<g transform="translate({W - EDGE - 178} {EDGE + 4}) scale(.8) translate(-3.2 0)">{mark}</g>' + "".join(out) + "</svg>")
 
 
+def week(pen, head, under, days, note, brand):
+    """The picture of the earnings calendar: one week with the logos of the companies that report on each of its five days.
+    `days` is [(words, [(logo, True for an announced day), ...])]. A company without a logo has its first letter there."""
+    top, room, wide, out = 282, 288, (W - 2 * EDGE) / 5, []
+    across = next(n for n in (2, 3, 4) if n == 4 or max(len(l) for _, l in days) <= n * n)   # logos side by side
+    gap = 24 / across
+    size, inner = (wide - 24 - gap * (across - 1)) / across, 0.76
+    out.append(f'<rect x="{EDGE}" y="{top}" width="{W - 2 * EDGE}" height="{room}" rx="14" fill="#00301f" stroke="#0b6b48" stroke-width="2"/>')
+    for i, (words, logos) in enumerate(days):
+        x0 = EDGE + i * wide
+        if i:
+            out.append(f'<rect x="{x0:.1f}" y="{top}" width="1.5" height="{room}" fill="#0b5038"/>')
+        out.append(text(x0 + 14, top + 39, 25, words, INK if logos else "#7f9c8d", 700 if logos else 500))
+        for k, (logo, sure) in enumerate(logos[:across * across]):
+            x, y = x0 + 12 + k % across * (size + gap), top + 60 + k // across * (size + gap)
+            left = len(logos) - across * across
+            if left > 0 and k == across * across - 1:
+                more = f"+{left + 1}"
+                out.append(text(x + (size - pen.width(more, size * 0.5, "Archivo-700")) / 2, y + size * 0.68, size * 0.5, more, INK, 700))
+                break
+            small = 1 if sure else 0.78     # a dashed frame marks a day that the company has not announced
+            if not sure:
+                out.append(f'<rect x="{x + 1.5:.1f}" y="{y + 1.5:.1f}" width="{size - 3:.1f}" height="{size - 3:.1f}" rx="{size * 0.15:.1f}" fill="none" stroke="#8fb3a1" stroke-width="2.5" stroke-dasharray="7 5"/>')
+            s, at = size * small, size * (1 - small) / 2
+            out.append(f'<rect x="{x + at:.1f}" y="{y + at:.1f}" width="{s:.1f}" height="{s:.1f}" rx="{s * 0.15:.1f}" fill="#fff"/>')
+            if len(logo) > 1:
+                src = "data:image/svg+xml;base64," + base64.b64encode(logo.encode()).decode() if logo.startswith("<") else logo
+                out.append(f'<image x="{x + size / 2 - s * inner / 2:.1f}" y="{y + size / 2 - s * inner / 2:.1f}" width="{s * inner:.1f}" height="{s * inner:.1f}" href="{esc(src)}"/>')
+            else:
+                out.append(text(x + size / 2 - pen.width(logo, s * 0.62, flat=True) / 2 - s * 0.03, y + size / 2 + s * 0.23, s * 0.62, logo, "#06170e", 900, flat=True))
+    big = min(104, 104 * (W - 2 * EDGE) / pen.width(head, 104))
+    out += [text(EDGE, EDGE + 22, 32, "Earnings calendar", MUTED), text(EDGE - 5, EDGE + 128, big, head, INK, 900), text(EDGE, EDGE + 180, 30, under, MUTED)]
+    if note:
+        out.append(text(EDGE, H - 25, 22, note, MUTED))
+    mark = re.sub(r"^<svg[^>]*>|</svg>$", "", brand)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="#000"/>' + dots() +
+            f'<g transform="translate({W - EDGE - 178} {EDGE + 4}) scale(.8) translate(-3.2 0)">{mark}</g>' + "".join(out) + "</svg>")
+
+
 def equation(pen, name, rows, brand):
     """The picture of the page with the calculations: how the market cap of one company is made, written out as on paper.
     `rows` is [(sign, number, words)], and the last one is the market cap."""

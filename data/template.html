@@ -79,7 +79,8 @@ button{font:inherit;color:inherit}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed="true"]{background:var(--mark);color:var(--on-mark)}
 .seg button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-/* One tray holds the six views. The yellow pill (.glide) slides to the open one; place() below sets its spot. */
+/* One tray holds the six views. The yellow pill (.glide) slides to the open one; place() below sets its spot.
+   The link to the earnings calendar (.more) is a page of its own, and it stands here where the tray has room for it. */
 .tabs{position:relative;isolation:isolate;display:flex;gap:2px;padding:4px;border:1px solid var(--race-3);border-radius:11px;background:var(--race-2)}
 .tabs a{position:relative;padding:8px 13px;border-radius:7px;font:600 14px/1.2 var(--body);color:var(--race-mut);text-decoration:none;white-space:nowrap;transition:color .2s}
 .tabs a:hover{color:var(--on-race)}
@@ -109,6 +110,7 @@ kbd{font:500 11px/1 var(--num);border:1px solid var(--line);border-radius:4px;pa
 @media (max-width:1560px){.daybtn .old{display:none}}
 @media (min-width:701px) and (max-width:1400px){.search{flex:1 1 170px;max-width:330px}}
 @media (min-width:701px) and (max-width:1560px){.tabs a{padding:8px 10px;font-size:13.5px}}
+@media (max-width:759px),(min-width:1135px) and (max-width:1219px){.tabs .more{display:none}}
 .daybtn.past{background:var(--mark);color:var(--on-mark);border-color:var(--ink)}
 .daybtn.past svg{color:inherit}
 .stamp .ib:disabled{color:var(--line);cursor:default;background:none;border-color:var(--line)}
@@ -141,6 +143,7 @@ kbd{font:500 11px/1 var(--num);border:1px solid var(--line);border-radius:4px;pa
     <a href="#assets" id="tab-assets">Assets</a>
     <a href="#cutline" id="tab-cutline">Cut line</a>
     <a href="#unlocks" id="tab-unlocks">Unlocks</a>
+    <a href="https://top100marketcap.com/earnings/" class="more">Earnings</a>
     <a href="#insights" id="tab-insights">Insights</a>
     <a href="#compare" id="tab-compare">Compare<b id="cmp-n"></b></a>
   </nav>
@@ -958,8 +961,8 @@ const XL = {trend:"12-year trend", get ytd(){ return "Price since end of " + (ye
   get sc(){ return "Number of shares since end of " + (yearOn(state.day) - 1); }, get xr(){ return "Exchange rate since end of " + (yearOn(state.day) - 1); }, c5:"Market cap since end of " + Y5, c10:"Market cap since end of " + Y10, off:"From 52-week high",
   pe:"P/E ratio", ps:"Price to sales", dy:"Dividend yield", beta:"Beta",
   rg:"Revenue growth", ng:"Profit growth", om:"Operating margin", nm:"Net margin",
-  rev:"Revenue", op:"Operating income", ni:"Net income", emp:"Employees", cpe:"Value per employee"};
-const XG = [["History", ["trend","ytd","c1","sc","xr","c5","c10","off"]], ["Valuation", ["pe","ps","dy","beta"]], ["Growth and margins", ["rg","ng","om","nm"]], ["Size", ["rev","op","ni","emp","cpe"]]];
+  rev:"Revenue", op:"Operating income", ni:"Net income", emp:"Employees", cpe:"Value per employee", nx:"Next results", lm:"Price after last results"};
+const XG = [["History", ["trend","ytd","c1","sc","xr","c5","c10","off"]], ["Valuation", ["pe","ps","dy","beta"]], ["Growth and margins", ["rg","ng","om","nm"]], ["Size", ["rev","op","ni","emp","cpe"]], ["Results days", ["nx","lm"]]];
 function big(v){ const a = Math.abs(v); return (v > 0 ? "+" : v < 0 ? "\u2212" : "") + (a >= 1000 ? Math.round(a).toLocaleString("en-US") : a >= 100 ? a.toFixed(0) : a.toFixed(1)) + "%"; }
 function sg1(v){ return '<span class="' + (v > 0.04 ? "up" : v < -0.04 ? "down" : "") + '">' + big(v) + "</span>"; }
 // Figures from a company's reports. They get a mark when the 12 months behind them ended long ago.
@@ -976,7 +979,8 @@ function extraCell(r){
   if (k === "beta") return dec(v, 2);
   if (k === "om" || k === "nm") return dec(v, 1) + "%" + old;
   if (k === "rg" || k === "ng") return sg1(v) + old;
-  if (k === "off" || k === "c1" || k === "c5" || k === "c10") return sg1(v);
+  if (k === "off" || k === "c1" || k === "c5" || k === "c10" || k === "lm") return sg1(v);
+  if (k === "nx") return (r.nxe ? '<span class="na">about</span> ' : "") + dShort(dn(v));
   if (k === "sc" || k === "xr") return chg(v);
   if (k === "emp") return v.toLocaleString("en-US");
   if (k === "ytd") return chg(v);
@@ -995,7 +999,7 @@ function csv(){
     ["revenue_growth_pct", r => r.rg], ["net_income_growth_pct", r => r.ng], ["growth_covers_months", r => r.rg != null || r.ng != null ? r.gm || 12 : null], ["change_since_" + (yearOn(state.day) - 1) + "_pct", r => r.ytd], ["market_cap_change_since_" + (yearOn(state.day) - 1) + "_pct", r => r.c1 != null ? +r.c1.toFixed(1) : null], ["home_price_change_since_" + (yearOn(state.day) - 1) + "_pct", r => r.sp], ["share_count_change_since_" + (yearOn(state.day) - 1) + "_pct", r => r.sc], ["exchange_rate_change_since_" + (yearOn(state.day) - 1) + "_pct", r => r.xr],
     ["market_cap_change_since_" + Y5 + "_pct", r => r.c5 != null ? +r.c5.toFixed(1) : null], ["market_cap_change_since_" + Y10 + "_pct", r => r.c10 != null ? +r.c10.toFixed(1) : null],
     ["week52_low_local", r => r.rlo], ["week52_high_local", r => r.rhi], ["pct_from_52w_high", r => r.off],
-    ["next_results_date", r => r.nx], ["ex_dividend_date", r => r.xd], ["report", r => r.src_u], ["website", r => r.web]];
+    ["next_results_date", r => r.nx], ["next_results_day_is", r => r.nx ? r.nxe ? "expected" : "announced" : null], ["last_results_date", r => r.lr], ["price_change_after_last_results_pct", r => r.lm], ["ex_dividend_date", r => r.xd], ["report", r => r.src_u], ["website", r => r.web]];
   const q = v => { if (v === null || v === undefined) return ""; const s = String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   return cols.map(c => c[0]).join(",") + "\n" + visible().map(r => cols.map(c => q(c[1](r))).join(",")).join("\n");
 }
@@ -2024,6 +2028,8 @@ function renderHero(){
   if (state.view === "companies" && full.length === TOP) $("h-what").innerHTML += '<br><a href="#cutline">It ' + (state.day === null ? "takes " : "took ") + usd1(full[TOP - 1].m) + " B to get in</a>";
   const at = state.day === null ? SNAP : state.day, nx = state.view === "companies" ? nextUnlock(at) : null;
   if (nx) $("h-what").innerHTML += '<br><a href="#unlocks">Next unlock: ' + esc(nameOf(nx.list[0].t)) + ", " + worthOr(nx.list, at, usd3, cnt3) + (nx.w ? " " + low1(esc(nx.w)) : " on " + dShort(nx.d)) + "</a>";
+  const due = state.day === null && state.view === "companies" ? full.filter(r => r.nx).sort((a,b) => a.nx < b.nx ? -1 : a.nx > b.nx ? 1 : b.m - a.m) : [], next = due.filter(r => r.nx === due[0].nx);
+  if (next.length) $("h-what").innerHTML += '<br><a href="https://top100marketcap.com/earnings/">Next results: ' + esc(nameOf(next[0].t)) + (next.length > 2 ? " and " + (next.length - 1) + " others" : next.length > 1 ? " and " + esc(nameOf(next[1].t)) : "") + (next.some(r => !r.nxe) ? " on " : " about ") + dShort(dn(next[0].nx)) + "</a>";
   const have = full.filter(r => chgOf(r, p) !== null);
   const up = have.filter(r => chgOf(r, p) > 0.004).length, down = have.filter(r => chgOf(r, p) < -0.004).length;
   $("h-breadth").innerHTML = '<b class="up">' + up + ' up</b><b class="down">' + down + " down</b><i>" + PLABEL[p] + "</i>";
@@ -2403,7 +2409,8 @@ function renderPane(r){
              fact("Sector", r.sec ? '<a href="#' + state.view + '" data-set="sector" data-v="' + esc(r.sec) + '" title="Show ' + esc(r.sec) + ' names in the list">' + esc(r.sec) + "</a>" : "") +
              fact("Industry", r.ind ? esc(r.ind) : "") +
              fact("First day of trading", r.on ? dLong(dn(r.on)) : "") +
-             fact("Next results", r.nx ? dLong(dn(r.nx)) : "");
+             fact("Next results" + (r.nxe ? "<small>the company has not announced the day</small>" : r.nxw ? "<small>" + {pre:"before the open", day:"during trading", post:"after the close"}[r.nxw] + "</small>" : ""), r.nx ? (r.nxe ? "About " : "") + dLong(dn(r.nx)) : "") +
+             fact("Last results" + (r.lm != null ? "<small>share price " + sg1(r.lm) + " after them</small>" : ""), r.lr ? dLong(dn(r.lr)) : "");
   (r.facts || []).forEach(f => { prof += fact(esc(f[0]), esc(f[1])); });
   h += '<div class="card"><h3>' + (r.k === "co" ? "Company profile" : "Profile") + "</h3><dl>" + prof + "</dl>" + profileNote(r) + "</div>";
 
@@ -2522,7 +2529,7 @@ function start(saved){
     state.kind = b.dataset.k; filtersUI(); refresh();
   });
   $("staronly").addEventListener("click", () => { state.starOnly = !state.starOnly; filtersUI(); refresh(); });
-  $("extra").addEventListener("change", e => { state.extra = e.target.value; if (state.extra === "trend" && state.sort === "x"){ state.sort = "rank"; state.dir = 1; } else if (state.extra !== "trend"){ state.sort = "x"; state.dir = -1; } renderTable(); });
+  $("extra").addEventListener("change", e => { state.extra = e.target.value; if (state.extra === "trend" && state.sort === "x"){ state.sort = "rank"; state.dir = 1; } else if (state.extra !== "trend"){ state.sort = "x"; state.dir = state.extra === "nx" ? 1 : -1; } renderTable(); });
   $("csv").addEventListener("click", () => {
     const text = csv(), n = visible().length;
     const fallback = () => { $("csvbox").hidden = false; $("csvtext").value = text; $("csvtext").focus(); $("csvtext").select(); };
@@ -2582,7 +2589,7 @@ function start(saved){
     const k = th.dataset.s;
     if (k === "x" && state.extra === "trend") return;
     if (state.sort === k) state.dir = -state.dir;
-    else { state.sort = k; state.dir = (k === "rank" || k === "n" || k === "c") ? 1 : -1; }
+    else { state.sort = k; state.dir = k === "rank" || k === "n" || k === "c" || k === "x" && state.extra === "nx" ? 1 : -1; }
     renderTable();
   });
   $("rows").addEventListener("click", e => {

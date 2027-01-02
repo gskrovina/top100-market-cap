@@ -12,6 +12,9 @@ Usage: python scripts/refresh.py DIR [--intraday]
   results.py), sec.json (see filings.py) and profiles.json (see profiles.py), and the script only
   reads them.
 
+The results days have two files of their own (see earnings.py). People edit earnings.json, and a close
+run rewrites releases.json. Every run writes DIR/site/earnings.ics, a calendar feed of these days.
+
 Rules:
 - Each name is read one at a time from a chain of sources (see sources.py): Yahoo
   query1, Yahoo query2, yfinance, Nasdaq, CoinGecko. The first source with a close for
@@ -40,6 +43,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import counts as COUNTS
 import cutline as CUT
 import daily as DAILY
+import earnings as EARNINGS
 import filings as FILINGS
 import found as FOUND
 import history as HIST
@@ -301,10 +305,13 @@ def main(sources=None, now=None):
     B, filed_path = RESULTS.load(os.path.join(DIR, "results.json")), os.path.join(DIR, "filings.json")
     filed, printed_path = FILINGS.load(filed_path), os.path.join(DIR, "counts.json")
     N = COUNTS.load(printed_path)
+    E, told_path = EARNINGS.load(os.path.join(DIR, "earnings.json")), os.path.join(DIR, "releases.json")
+    told = EARNINGS.load(told_path)
     if not INTRADAY and sources is None:
-        counts, prints = {}, {}
-        log += FILINGS.refresh(filed, B, FILINGS.load(os.path.join(DIR, "sec.json")), {r["t"]: r["n"] for r in D["rows"]}, now.astimezone(ET).date(), counts=counts, prints=prints)
-        log += SHARES.reported(C, counts) + COUNTS.add(N, C, prints)
+        counts, prints, ask, sec = {}, {}, FILINGS.once(), FILINGS.load(os.path.join(DIR, "sec.json"))
+        names, today = {r["t"]: r["n"] for r in D["rows"]}, now.astimezone(ET).date()
+        log += FILINGS.refresh(filed, B, sec, names, today, get=ask, counts=counts, prints=prints)
+        log += SHARES.reported(C, counts) + COUNTS.add(N, C, prints) + EARNINGS.refresh(told, E, sec, names, today, get=ask)
     B = FILINGS.merge(B, filed)
     members = [r["t"] for r in top(D["rows"])]
     new = WORTH.join(D, C, os.path.join(DIR, "watch.json"))
@@ -483,11 +490,20 @@ def main(sources=None, now=None):
         SHARES.save(C, shares_path)
         FILINGS.save(filed, filed_path)
         COUNTS.save(N, printed_path)
+        if told:
+            EARNINGS.save(told, told_path)
     else:
         # A name followed since today has no stored closes yet. This page takes them from the series just read.
         HIST.update(H, {t: ser for t, ser in closes.items() if not H["px"].get(t)},
                     {c: ser for c, ser in fx.items() if ser and c not in S.PEGGED and not H["fx"].get(c)})
     past = WORTH.Past(H, C, F, cur_of, S.PEGGED)
+    over = snap - dt.timedelta(days=1) if clock else snap   # the last day that is over
+    try:
+        K = EARNINGS.work(E, told, D["rows"], past, over)
+    except Exception as e:   # a slip in a file that people edit must not stop the run
+        K = {}
+        log.append(f"results days: none, {type(e).__name__}: {e}")
+    EARNINGS.put(D["rows"], K, over)
     us_days = HIST.sessions(H, [t for t in syms if S.suffix(syms[t]) == ""])
     order = functools.cache(ranking(D["rows"], past, snap))
     log_path = os.path.join(DIR, "log.json")
@@ -569,6 +585,9 @@ def main(sources=None, now=None):
     json.dump(w, open(os.path.join(SITE, "widget-data.json"), "w"), indent=1)
     with open(os.path.join(SITE, "unlocks.ics"), "w", encoding="utf-8", newline="") as f:
         f.write(UNLOCKS.feed(C, {r["t"]: r["n"] for r in D["rows"]}, snap))
+    if K:   # without the days the feed of the run before stays, so nobody's calendar loses its entries
+        with open(os.path.join(SITE, "earnings.ics"), "w", encoding="utf-8", newline="") as f:
+            f.write(EARNINGS.feed(K, D["rows"], over, SIZE))
     if not INTRADAY:
         json.dump(D, open(os.path.join(DIR, "data.json"), "w"), separators=(",", ":"))
     stale_t = {r["t"] for r in stale}
@@ -583,7 +602,7 @@ def main(sources=None, now=None):
     if os.path.exists(os.path.join(DIR, "company.html")):
         try:
             cov["pages"], said = PAGES.build(DIR, SITE, D["rows"], past, C, B, page_hist["sh"], L, marks, snap, clock, why,
-                                            (sessions, order), cov, daily)
+                                            (sessions, order), cov, daily, K)
         except Exception as e:   # the main page is done, so it goes online without them, and the coverage check of the workflow reports it
             cov["pages"], said = 0, [f"company pages: none, {type(e).__name__}: {e}"]
         log += said

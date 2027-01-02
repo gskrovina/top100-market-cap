@@ -9,7 +9,6 @@ More fields, all optional:
   "first": rows as the company printed them the first time, when a later report shows them restated
   "part":  1 when growth has to be measured on the months of this year, because a purchase or a sale
            made the older periods another company
-  "next":  the day of the next results, once the company has announced it
   "why":   [last day, sentence]: what lies behind an odd net income. The page shows it while that day is the
            last one of the 12 months, so it disappears with the next report.
   "note":  a sentence for the person who reads this file
@@ -113,7 +112,7 @@ def put(rows, B, rates, snap):
         b = B.get(r["t"])
         kept = r.get("bx") if b and r.get("bc") == b["cur"] else None    # the rate of the last run, when no source answers now
         rate = b and (1 if b["cur"] == "USD" else rates.get(b["cur"]) or kept)
-        for k in ("rev", "op", "ni", "pe", "rg", "ng", "to", "gm", "src_u", "bc", "bx", "lines", "nx", "why"):
+        for k in ("rev", "op", "ni", "pe", "rg", "ng", "to", "gm", "src_u", "bc", "bx", "lines", "why"):
             r.pop(k, None)
         if not rate:
             none.append(r["n"])
@@ -130,8 +129,6 @@ def put(rows, B, rates, snap):
             r["bc"], r["bx"] = b["cur"], float(f"{rate:.6g}")
         if r.get("ni", 0) > 0:
             r["pe"] = round(r["m"] / r["ni"], 2)
-        if (b.get("next") or "") > snap.isoformat():
-            r["nx"] = b["next"]
         if (b.get("why") or [None])[0] == x["to"]:
             r["why"] = b["why"][1]
         if (snap - day(x["to"])).days > LATE:

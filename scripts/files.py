@@ -100,6 +100,19 @@ def events(names, C):
               ("source", "string", "Address of the source")])
 
 
+def report_days(names, told, today):
+    """`told` is what earnings.work() gives back, and `today` the last day that is over."""
+    when = {"pre": "before the open", "day": "during trading", "post": "after the close"}
+    rows = [(x.d.isoformat(), "past" if x.d <= today else "announced" if x.sure else "expected", t, names[t], x.kind or "full results", when.get(x.when, "") if x.d.weekday() < 5 else "", x.to, x.u)
+            for t, (done, coming) in told.items() if t in names for x in [*done, *coming] if x.sure or x.d > today]
+    rows.sort()
+    return SimpleNamespace(name="results-days", title="Results days", rows=rows, latest=False,
+        text="Each row is one day on which a company reports, from November 2025 to twelve months from now. The status tells how certain a coming day is. The earnings calendar shows the same days.",
+        cols=[("date", "date", "Day of the results"), ("status", "string", "past, announced or expected. An expected day is the one of a year before plus 364 days"), ("ticker", "string", TICKER), ("company", "string", "Name of the company"),
+              ("brings", "string", "full results, or what the company publishes between two of them, such as sales"), ("time", "string", "Before the open, during trading or after the close of the exchange that this site follows"),
+              ("period_end", "date", "Last day of the period that the results cover"), ("source", "string", "Address of the filing, the press release or the calendar that names the day. Empty for an expected day")])
+
+
 def companies(co, at, B, N):
     rows = []
     for r in sorted(co, key=lambda r: r["t"]):
@@ -117,9 +130,9 @@ def companies(co, at, B, N):
               ("page", "string", "Address of its page on this site")])
 
 
-def tables(co, at, sessions, order, size, L, C, B, N):
+def tables(co, at, sessions, order, size, L, C, B, N, told, today):
     names = {r["t"]: r["n"] for r in co}
-    return [x for x in (by_day(names, sessions, order, size), moves(names, L, size), printed(names, N, C), results(names, B), events(names, C), companies(co, at, B, N)) if x.rows]
+    return [x for x in (by_day(names, sessions, order, size), moves(names, L, size), printed(names, N, C), results(names, B), report_days(names, told, today), events(names, C), companies(co, at, B, N)) if x.rows]
 
 
 # The files
@@ -194,7 +207,7 @@ def sample(x, snap):
     if x.name == "top-100-by-day":
         last = x.rows[-1][0]
         rows = [r for r in x.rows if r[0] == last][:SAMPLE]
-    elif x.name == "share-events":
+    elif x.name in ("share-events", "results-days"):
         rows = [r for r in x.rows if r[0] > snap.isoformat()][:SAMPLE] or x.rows[-SAMPLE:]
     return ('<div class="roll peek"><table><thead><tr>' + "".join(f'<th{" class=" + chr(34) + "r" + chr(34) if k == "integer" else ""}>{c}</th>' for c, k, _ in x.cols) + "</tr></thead><tbody>" +
             "".join("<tr>" + "".join(f'<td{" class=" + chr(34) + "r" + chr(34) if k == "integer" else ""}>{cell(v, k)}</td>' for v, (_, k, _) in zip(r, x.cols)) + "</tr>" for r in rows) + "</tbody></table></div>")
@@ -211,19 +224,19 @@ def part(i, x, here, snap):
 def page(xs, here, snap, followed):
     first = next(x for x in xs)
     tape = "\n".join([",".join(c for c, *_ in first.cols)] + [",".join(map(str, r)) for r in first.rows if r[0] == first.rows[-1][0]][:9])
-    top = (f'<div class="hero annual give"><div class="wrap"><div><h1>{["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven"][len(xs)]} data files, free to reuse</h1>'
-           f'<p class="say">They hold the ranks of every US close, the share counts that companies print, their sales and profit, and the days on which more shares come to the market. Excel and Google Sheets open them, and so does any program. '
+    top = (f'<div class="hero annual give"><div class="wrap"><div><h1>{["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"][len(xs)]} data files, free to reuse</h1>'
+           f'<p class="say">They hold the ranks of every US close, the share counts that companies print, their sales and profit, the days on which they report, and the days on which more shares come to the market. Excel and Google Sheets open them, and so does any program. '
            "Every US close brings a new version at the same address.</p>"
            f'<p class="say">Copy the files, change them and publish them, also in a product that you sell. In return, name {HOME.split("/")[2]}, link to it and say what you changed. The licence is <a href="{BY_URL}" rel="license noopener">{BY}</a>.</p></div>'
            f'<figure class="tape"><figcaption>{first.name}.csv</figcaption><pre>{esc(tape)}</pre></figure></div></div>')
     out = [part(i, x, here, snap) for i, x in enumerate(xs, 1)]
     url, one = f"{HOME}{ADDRESS}/", "share-counts" if any(x.name == "share-counts" for x in xs) else first.name
     title = next(x.title for x in xs if x.name == one)
-    out.append('<div class="pair">' + P.section(7, "Open a file",
+    out.append('<div class="pair">' + P.section(len(xs) + 1, "Open a file",
         f"<h3>Excel</h3><p>Download the CSV file and open it.</p><h3>Google Sheets</h3><p>Put this formula into an empty cell. The sheet looks for a new version every hour while it is open.</p><p><code>=IMPORTDATA(\"{url}{one}.csv\")</code></p>"
         f"<h3>Python</h3><p><code>pandas.read_csv(\"{url}{one}.csv\")</code></p><h3>Other programs</h3><p>Each JSON file holds its title, its licence and the meaning of its columns next to the rows. <a href=\"datapackage.json\">datapackage.json</a> describes all CSV files in the format of "
         '<a href="https://datapackage.org/" rel="noopener">Data Package</a>.</p>', at="open") +
-        P.section(8, "Name the source",
+        P.section(len(xs) + 2, "Name the source",
         f"<p>A line such as this one is enough:</p><p><code>{FOUND.NAME}: {title}. {url}, data of {long(snap)}, {BY}.</code></p>"
         f"<h3>What the files leave out</h3><p>Prices and market values are on the pages of this site only. They build on Yahoo Finance, which does not let others pass its data on. That is also why the share counts here come from the reports of the companies. "
         f"{followed - len({r[1] for x in xs if x.name == 'share-counts' for r in x.rows})} of the {followed} companies have none in the file, because they do not report to the SEC or their report counts other shares.</p>"
@@ -240,7 +253,7 @@ def known(xs, title, desc, snap):
         return {"@type": "Dataset", "@id": f"{url}#{x.name}", "name": x.title, "url": f"{url}#{x.name}", "description": x.text, "license": BY_URL, "creator": who, "isAccessibleForFree": True, "dateModified": snap.isoformat(),
                 "includedInDataCatalog": {"@id": url + "#all"}, "variableMeasured": [c.replace("_", " ") for c, *_ in x.cols], "keywords": ["market cap", "largest companies", x.name.replace("-", " ")],
                 "distribution": [{"@type": "DataDownload", "encodingFormat": kind, "contentUrl": f"{url}{x.name}.{ext}"} for ext, kind in (("csv", "text/csv"), ("json", "application/json"))],
-                **({"temporalCoverage": "/".join(days)} if days and x.name != "share-events" else {})}
+                **({"temporalCoverage": "/".join(days)} if days and x.name not in ("share-events", "results-days") else {})}
     return FOUND.script({"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "url": url, "name": title, "description": desc, "dateModified": snap.isoformat()},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(trail)]},
@@ -253,7 +266,8 @@ def guide(xs, years, snap):
     return "\n".join([f"# {FOUND.NAME}", "", "> The 100 largest public companies in the world by market cap. The ranking is worked out again after every US close from share counts, prices and exchange rates.", "",
         f"The newest close here is {long(snap)}. Market caps are in US dollars. The pages are plain HTML, so a reader without scripts sees everything.", "", "## Pages", "",
         f"- [The ranking]({HOME}): the 100 companies with their values, and definitions of every figure", f"- [How each number is made]({HOME}method/): sources, rules, checks and corrections",
-        f"- [Unlock calendar]({HOME}unlocks/): lockup releases and share issues by date",
+        f"- [Unlock calendar]({HOME}unlocks/): lockup releases and share issues by date. Also as [a calendar feed]({HOME}unlocks.ics)",
+        f"- [Earnings calendar]({HOME}earnings/): the days on which the companies report, and how their share prices moved after the last results. Also as [a calendar feed]({HOME}earnings.ics)",
         f"- [The daily note]({HOME}daily/): what changed at each of the last closes, in a few sentences. Also as [RSS]({HOME}feed.xml)",
         *[f"- [The year {y}]({HOME}{y}/): gains and losses, companies that came in or dropped out" for y in years],
         f"- One page for each company, such as {HOME}nvidia/. [The list of addresses]({HOME}names.json) gives name, address and ticker", f"- One page for each US close since Dec 1, 2025, such as {HOME}2026-03-31/", "",
@@ -272,7 +286,7 @@ def build(site, tpl, foot, xs, snap, look, followed, years=()):
     open(os.path.join(site, "llms.txt"), "w", encoding="utf-8").write(guide(xs, years, snap))
     url = f"{HOME}{ADDRESS}/"
     title = "Free data files on the 100 largest companies in the world (CSV, JSON)"
-    desc = "Download the Top 100 of every US close since Dec 1, 2025, share counts from company reports, sales and profit, lockup releases and company facts. Free to reuse with a link."
+    desc = "Download the Top 100 of every US close since Dec 1, 2025, share counts from company reports, sales and profit, results days, lockup releases and company facts. Free to reuse with a link."
     meta = P.meta(title, desc, url, HOME + "og.png") + "\n" + known(xs, title, desc, snap)
     with open(os.path.join(here, "index.html"), "w", encoding="utf-8") as f:
         f.write(P.fill(tpl, TITLE=esc(title), DESC=esc(desc), META=meta, STYLE=look[0] + "\n", MAIN=page(xs, here, snap, followed), FOOT=foot))

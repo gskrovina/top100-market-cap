@@ -252,35 +252,56 @@ def test_the_list_for_the_weekly_check(tmp_path, capsys):
 
     def company(end, ni=48, **more):
         return {"cur": "EUR", "u": [f"https://example.com/{end}"], "p": [["2024-01-01", "2024-12-31", 400, 80, 60, 0], ["2025-01-01", end, 480, 96, ni, 0]], **more}
-    B = {"US": company("2025-12-31"), "OUT": company("2025-12-31", next="2026-03-25"), "SOON": company("2025-12-31"), "OLD": company("2025-12-31"), "KNOWN": company("2025-12-31", next="2026-04-20"),
-         "LOSS": company("2025-12-31", -5, next="2026-04-20"), "DEAR": company("2025-12-31", 1, next="2026-04-20")}
+    B = {"US": company("2025-12-31"), "OUT": company("2025-12-31"), "SOON": company("2025-12-31"), "OLD": company("2025-12-31"), "KNOWN": company("2025-12-31"),
+         "LOSS": company("2025-12-31", -5), "DEAR": company("2025-12-31", 1)}
+    page = "https://example.com/day"
+    known = {"days": [["2025-12-31", "2026-02-20", page], ["2026-03-31", "2026-04-20", page]]}      # it has announced its next day
+    E = {"OUT": {"days": [["2025-12-31", "2026-02-20", page], ["2026-02-28", "2026-03-25", page + "/new"]]}, "SOON": {"days": [["2025-03-31", "2025-04-20", page], ["2025-12-31", "2026-02-20", page]]},
+         "KNOWN": known, "LOSS": known, "DEAR": {"days": [["2025-02-28", "2025-03-20", page, "sales"], *known["days"]]}}
+    X = {"US": [["2025-02-28", "2025-03-20", page, "08:00"], ["2025-12-31", "2026-01-20", page, "08:00"]]}
     C = {"SOON": {"ev": [{"k": "unlock", "d": "2026-04-05", "e": 1, "x": "Shares of the founders."}, {"k": "unlock", "d": "2026-09-05", "e": 1, "x": "Far away."}, {"k": "unlock", "d": "2026-04-06", "x": "A fixed day."}]},
          "OLD": {"now": ["2025-12-20", 384.5], "own": {"was": 390, "x": "Its site.", "u": "https://example.com/shares"}}, "OUT": {"now": ["2026-01-10", 50], "own": {"was": 51, "x": "", "u": ""}}}
     del B["SOON"]["p"][1], B["OLD"]["p"][1]       # one year each: the newest report is a year old
     B["SOON"]["p"][0][:2] = ["2025-01-01", "2025-12-31"]
-    lists = list(todo.todo(rows, B, {"US": NAMES}, C, ["Odd Co (to 2026-03-31, no figure for the sales)"], dt.date(2026, 3, 30)).values())
-    assert [x.split(" (")[0] for x in lists[0]] == ["Out Co", "Old Co", "Odd Co"] and "came out on 2026-03-25" in lists[0][0]
-    assert [x.split(" (")[0] for x in lists[1]] == ["Soon Co"]
-    assert [x.split(" (")[0] for x in lists[2]] == ["Loss Co", "Dear Co"]
-    assert lists[3] == ["Soon Co: Shares of the founders. Estimated for 2026-04-05"]
-    assert lists[4] == ["Old Co: 384.5 million shares, entered for 2025-12-20, https://example.com/shares"]
+
+    def ask(head, B=B, refused=(), on=dt.date(2026, 3, 30), rows=rows, C=C, S={"US": NAMES}, E=E, **more):
+        """The lines under the heading that starts with these words."""
+        lists = todo.todo(rows, B, S, C, list(refused), on, E=E, X=X, **more)
+        return next(v for k, v in lists.items() if k.startswith(head))
+    who = lambda lines: [x.split(" (")[0] for x in lines]
+    enter = ask("Reports to enter", refused=["Odd Co (to 2026-03-31, no figure for the sales)"])
+    assert who(enter) == ["Out Co", "Old Co", "Odd Co"] and "results came out on 2026-03-25, https://example.com/day/new. Last report here: to 2025-12-31" in enter[0]
+    assert who(ask("Net incomes")) == ["Loss Co", "Dear Co"]
+    assert ask("Unlock days") == ["Soon Co: Shares of the founders. Estimated for 2026-04-05"]
+    assert ask("Share counts to look up") == ["Old Co: 384.5 million shares, entered for 2025-12-20, https://example.com/shares"]
+    # The day of a year before, moved by 364 days: 2026-03-19 has passed, and 2026-04-19 comes within three weeks.
+    assert ask("Results days that have passed") == ["Sec Co (US, rank 1): results expected on 2026-03-19, last day here: 2026-01-20, https://example.com/day",
+                                                    "Dear Co (DEAR, rank 7): sales expected on 2026-03-19, last day here: 2026-02-20, https://example.com/day"]
+    assert ask("Results days to look up") == ["Soon Co (SOON, rank 3): results expected on 2026-04-19, last day here: 2026-02-20, https://example.com/day"]
+    assert not ask("Results days to look up", on=dt.date(2026, 3, 28))
+    # The close run looks for the day of a US company at the SEC by itself, and a person has to help after ten days.
+    assert who(ask("Results days that have passed", on=dt.date(2026, 3, 29))) == ["Dear Co"] and who(ask("Results days that have passed", on=dt.date(2026, 3, 29), S={})) == ["Sec Co", "Dear Co"]
+    assert ask("Large moves after results", jumps=["Dear Co (DEAR), results on 2026-02-20, +16.0%"]) == ["Dear Co (DEAR), results on 2026-02-20, +16.0%"]
     # Nobody sends the closes of the first one, so a person renews its value every two weeks.
-    old = lambda pd: list(todo.todo([{**rows[1], "pd": pd}], B, {}, C, [], dt.date(2026, 3, 30), F={"values": {"OUT": []}}).values())[6]
+    old = lambda pd: ask("Values", rows=[{**rows[1], "pd": pd}], F={"values": {"OUT": []}})
     assert old("2026-03-16") == [] and old("2026-03-15") == ["Out Co (OUT): the value here is that of 2026-03-15"]
     # A company with several kinds of shares: the SEC's data has no count for it, so a person copies the new one.
     N = {"OUT": {"n": [["2025-06-30", "cover", 5, 0, "Class A"], ["2025-09-30", "cover", 5, 1, "Class A"]], "u": ["https://example.com/q2", "https://example.com/q3"]}}
-    assert list(todo.todo(rows, B, {}, C, [], dt.date(2026, 3, 30), N=N).values())[5] == ["Out Co (OUT): the newest count here is that of 2025-09-30, https://example.com/q3"]
+    assert ask("Share counts to enter", N=N) == ["Out Co (OUT): the newest count here is that of 2025-09-30, https://example.com/q3"]
     # A sentence for these 12 months is there already.
     B["LOSS"]["why"], B["DEAR"]["why"] = ["2025-12-31", "It paid a fine."], ["2025-09-30", "An older one."]
-    assert [x.split(" (")[0] for x in list(todo.todo(rows, B, {"US": NAMES}, C, [], dt.date(2026, 3, 30)).values())[2]] == ["Dear Co"]
+    assert who(ask("Net incomes")) == ["Dear Co"]
     # With the stored data, and with a report of the run that names a company.
-    for f in ("data.json", "results.json", "shares.json", "sec.json", "filings.json", "scan.json", "log.json", "facts.json", "counts.json"):
+    for f in ("data.json", "results.json", "shares.json", "sec.json", "filings.json", "scan.json", "log.json", "facts.json", "counts.json", "earnings.json", "releases.json"):
         shutil.copy(os.path.join(ROOT, "data", f), tmp_path / f)
     os.mkdir(tmp_path / "site")
-    (tmp_path / "site" / "report.txt").write_text("Top 100\n  a person has to enter these reports: 1: Odd Co (to 2026-03-31, no figure for the sales)\n  a large move has no reason yet, 2026-03-02: The Top 100 lost $2.00 trillion\n")
+    (tmp_path / "site" / "report.txt").write_text("Top 100\n  a person has to enter these reports: 1: Odd Co (to 2026-03-31, no figure for the sales)\n  a large move has no reason yet, 2026-03-02: The Top 100 lost $2.00 trillion\n"
+                                                 "  a move after results without a reason: Odd Co (ODD), results on 2026-03-02, -18.0%\n")
     todo.main(str(tmp_path), dt.date(2026, 12, 29))
     out = capsys.readouterr().out
-    assert "  Odd Co (to 2026-03-31, no figure for the sales)\n" in out and out.endswith("Large moves that need a reason (data/news.json): 1\n  2026-03-02: The Top 100 lost $2.00 trillion\n")
+    assert "  Odd Co (to 2026-03-31, no figure for the sales)\n" in out and out.endswith(
+        "Large moves that need a reason (data/news.json): 1\n  2026-03-02: The Top 100 lost $2.00 trillion\n"
+        "Large moves after results that need a reason (why in data/earnings.json): 1\n  Odd Co (ODD), results on 2026-03-02, -18.0%\n")
 
 
 def test_the_weekly_list_names_companies_to_follow_and_moves_without_a_sentence():
@@ -290,7 +311,7 @@ def test_the_weekly_list_names_companies_to_follow_and_moves_without_a_sentence(
     march = [f"2026-03-{i:02}" for i in range(1, 31)]
     L = {"live": None, "first": ["A", "B", "C"], "days": [row("2025-12-30"), row("2025-12-31", "D", "A")] + [row(march[0], "A", "B")] + [row(d) for d in march[1:26]] + [row(march[26], "E", "C")] + [row(d) for d in march[27:]]}
     rows = [{"k": "co", "m": 5 - i, "t": t, "n": f"{t} Co"} for i, t in enumerate("ABCDE")]
-    lists = lambda notes, day: list(todo.todo(rows, {}, {}, {}, [], dt.date.fromisoformat(day), W, L, notes).values())[-3:-1]
+    lists = lambda notes, day: [v for k, v in todo.todo(rows, {}, {}, {}, [], dt.date.fromisoformat(day), W, L, notes).items() if k.startswith(("Companies to follow", "Moves that need"))]
     # A and B crossed the line 26 closes ago. E and C did so in the last days, so they can still come back.
     assert lists({}, "2026-03-30") == [["Prosus (PRX.AS): 97% of the value at rank 100 on 2026-03-28"], ["A Co (A) came into the top 100 in 2026", "B Co (B) dropped out of the top 100 in 2026"]]
     assert lists({"2026": {"A": ["Why.", "https://example.com"]}}, "2026-03-30")[1] == ["B Co (B) dropped out of the top 100 in 2026"]
