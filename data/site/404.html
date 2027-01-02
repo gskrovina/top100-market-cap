@@ -13,10 +13,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:ital,wdth,wght@0,125,800;1,125,900&family=Archivo:wght@400..700&display=swap" rel="stylesheet">
 <style>
+/* In Anybody the h stands 16% taller than a capital or a figure, which looks wrong in "The". Headlines take their capitals
+   and figures from this second face, which draws them as tall as the h. If its file is ever gone, the first face steps in. */
+@font-face{font-family:"Anybody Tall";font-style:italic;font-weight:900;font-stretch:125%;font-display:swap;size-adjust:116%;unicode-range:U+23-26,U+2B,U+30-39,U+41-5A,U+C0-DE,U+2212;
+  src:url(https://fonts.gstatic.com/s/anybody/v13/VuJddNvK2Ib2ppdWSKTHN4GOiYrmuF7VpMquQ9r6sTRMJGkcHyOO6v_A1nQ.woff2) format("woff2")}
+@font-face{font-family:"Anybody Tall";font-style:normal;font-weight:800;font-stretch:125%;font-display:swap;size-adjust:116%;unicode-range:U+23-26,U+2B,U+30-39,U+41-5A,U+C0-DE,U+2212;
+  src:url(https://fonts.gstatic.com/s/anybody/v13/VuJbdNvK2Ib2ppdWYq311GH32hxIv0sv5grncSUi2F_Wim4JV2f_qc_C.woff2) format("woff2")}
 :root{
   /* Plan: a live broadcast for company values. The top of the page is a black studio lit in emerald, and yellow marks the
      number plate in the logo and whatever is selected. Anybody, wide and square, sets the headlines. Archivo sets the rest.
-     The hero is one board: a timing tower of the first ten beside the map. The tables below stay quiet.
+     The hero is one board: a timing tower of the Top 10 beside the map. The tables below stay quiet.
      The bright green and the red only ever mean up and down. */
   --race:#000000; --race-2:#07120d; --race-3:#17382a; --on-race:#ffffff; --race-mut:#97a9bd; --led:#00d68a;
   --mp-0:#34463e; --mp-u0:#1d4a34; --mp-d0:#50302b; --mp-up:#0a8a4c; --mp-down:#c93425; --mp-gap:#000000;
@@ -25,6 +31,7 @@
   --u1:#2563eb; --u2:#d97706; --u3:#7c3aed; --u4:#8a8f84;   /* companies in the charts of unlocks */
   --av-s:60%; --av-l:86%;
   --display:"Anybody","Arial Black",Arial,sans-serif;
+  --head:"Anybody Tall",var(--display);
   --body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
   --num:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -81,10 +88,10 @@ img{display:block}
 .plate::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--mark);transform:skewX(-11deg)}
 .tile{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:10px;background:#fff}
 .tile img{width:76%;height:76%;object-fit:contain}
-h1{margin:0;font:italic 900 expanded clamp(25px,3.6vw,42px)/1.02 var(--display);letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+h1{margin:0;font:italic 900 expanded clamp(25px,3.6vw,42px)/1.02 var(--head);letter-spacing:0;text-wrap:balance;overflow-wrap:anywhere}
 .who p{margin:5px 0 0;font-size:14px;line-height:1.35;color:var(--race-mut)}
 .worth{margin:20px 0 0}
-.worth b{display:block;font:italic 900 expanded clamp(33px,6.3vw,70px)/1 var(--display);letter-spacing:-.03em;white-space:nowrap}
+.worth b{display:block;font:italic 900 expanded min(8.5vw,clamp(31px,5.5vw,66px))/1.06 var(--head);letter-spacing:-.03em;white-space:nowrap}
 .worth span{display:block;margin-top:8px;font-size:15px;color:var(--race-mut)}
 .moves{display:flex;flex-wrap:wrap;gap:12px 34px;margin:18px 0 0}
 .moves dt{font-size:13px;color:var(--race-mut)}
@@ -113,7 +120,7 @@ h1{margin:0;font:italic 900 expanded clamp(25px,3.6vw,42px)/1.02 var(--display);
 .sheet{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:0 56px;align-items:start;padding-block:38px 20px}
 .col{display:flex;flex-direction:column;gap:40px;min-width:0}
 section{min-width:0}
-h2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;margin:0 0 12px;font:800 expanded 19px/1.2 var(--display);letter-spacing:-.01em;text-wrap:balance}
+h2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;margin:0 0 12px;font:800 expanded 19px/1.2 var(--head);letter-spacing:0;text-wrap:balance}
 h2 small{font:500 13px/1.3 var(--num);letter-spacing:0;color:var(--muted)}
 .cap{max-width:78ch;margin:10px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
 dl{margin:0}

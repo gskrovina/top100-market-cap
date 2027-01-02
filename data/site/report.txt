@@ -1,4 +1,4 @@
-close 2026-12-31, read 2027-01-02T02:51+00:00
+close 2026-12-31, read 2027-01-02T05:58+00:00
 updated 178 of 179
 sources: yahoo 177, coingecko 1
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
@@ -10,7 +10,6 @@ followed: 168 companies. Number 100 is T-Mobile US at $178.8 B, the smallest fol
 entered the top 100: none
 left the top 100: none
 2026-12-31: in T-Mobile US (#100, $178.8 B), out KLA (#103, $174.9 B)
-rejected KRW: rate 0.0008 against 0.000753693 before, not confirmed by a second source
 gap filled: GOLD (yahoo had no close for 2026-12-27)
 gap filled: SILVER (yahoo had no close for 2026-12-27)
 gap filled: PLAT (yahoo had no close for 2026-12-27)
@@ -21,4 +20,4 @@ pages of days: 273, from 2025-12-01 to 2026-12-31, and of years: 2026
 daily note: 272, newest 2026-12-31: The Top 100 gained 13.2% in 2026
 unlock page: 115 events, 52 still to come
 data files: 6, top-100-by-day 27300, entries-and-exits 862, share-counts 878, results 797, share-events 115, companies 168
-method page: 168 of 168 calculations, 18 corrections
+method page: 168 of 168 calculations, 20 corrections
