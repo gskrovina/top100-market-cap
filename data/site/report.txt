@@ -1,48 +1,24 @@
-close 2026-12-31, read 2027-01-01T21:32+00:00
+close 2026-12-31, read 2027-01-02T02:14+00:00
 updated 178 of 179
-sources: yahoo 178
+sources: yahoo 177, coingecko 1
 coverage: 99 of 100 top-100 companies current (99.0%, target 95%)
 not re-read this run but still current: 0
 older close kept: 1: International Holding Company
 history: 178 names, 293 US sessions from 2025-10-31
-top 100 total $61.79 T, 1-day -0.89%
+top 100 total $61.79 T, 1-day -0.83%
 followed: 168 companies. Number 100 is T-Mobile US at $178.8 B, the smallest followed is Zhongji Innolight at $63.8 B
 entered the top 100: none
 left the top 100: none
-log: 217 earlier rows are new or changed
-2026-11-13: in MediaTek (#90, $199.8 B), out Qualcomm (#104, $184.7 B)
-2026-11-16: in Shopify (#96, $190.2 B), Abbott Laboratories (#100, $186.1 B), out Analog Devices (#102, $184.9 B), MediaTek (#103, $184.4 B)
-2026-11-17: in MediaTek (#99, $186.1 B), Analog Devices (#100, $185.2 B), out Shopify (#101, $182.6 B), Abbott Laboratories (#103, $181.3 B)
-2026-11-18: in Welltower (#100, $181.2 B), out BHP Group (#105, $178.7 B)
-2026-11-19: in Anthropic (#12, $1284.5 B), out Welltower (#102, $178.2 B)
-2026-11-20: in Abbott Laboratories (#95, $178.4 B), Welltower (#96, $176.1 B), T-Mobile US (#97, $175.7 B), NextEra Energy (#98, $175.0 B), out Analog Devices (#105, $167.0 B), KLA (#108, $165.3 B), Arm (#111, $162.8 B), MediaTek (#112, $162.0 B)
-2026-11-23: in KLA (#92, $190.1 B), Arm (#94, $189.0 B), Analog Devices (#99, $182.8 B), BHP Group (#100, $179.4 B), out Abbott Laboratories (#101, $178.9 B), Welltower (#105, $176.6 B), T-Mobile US (#106, $176.4 B), NextEra Energy (#107, $176.1 B)
-2026-11-24: in MediaTek (#87, $196.9 B), Abbott Laboratories (#97, $182.5 B), Welltower (#99, $179.7 B), Novo Nordisk (#100, $177.6 B), out BHP Group (#104, $176.9 B), KLA (#106, $174.2 B), Arm (#107, $172.9 B), Analog Devices (#127, $151.1 B)
-2026-11-25: in Qualcomm (#97, $180.6 B), out MediaTek (#104, $176.8 B)
-2026-11-27: in BHP Group (#97, $187.2 B), Arm (#100, $183.6 B), out Welltower (#102, $183.0 B), Novo Nordisk (#104, $181.0 B)
-2026-11-30: in MediaTek (#93, $193.4 B), KLA (#95, $190.2 B), out Arm (#101, $183.3 B), Qualcomm (#102, $182.8 B) (corrected)
 2026-12-31: in T-Mobile US (#100, $178.8 B), out KLA (#103, $174.9 B)
-followed from now on: 24 companies
+rejected KRW: rate 0.0008 against 0.000753693 before, not confirmed by a second source
 gap filled: GOLD (yahoo had no close for 2026-12-27)
 gap filled: SILVER (yahoo had no close for 2026-12-27)
 gap filled: PLAT (yahoo had no close for 2026-12-27)
 no data: IHC.AE International Holding Company (tried yahoo none, yahoo2 none, yfinance none, nasdaq none, coingecko none, frankfurter none)
-share counts read: 25 of 25 due
-value RMS.PA: $132.0 B from count and price, $130.6 B before
-value 601138.SS: $105.3 B from count and price, $107.3 B before
-value 0883.HK: $140.8 B from count and price, $133.2 B before
-value 2308.TW: $87.6 B from count and price, $83.8 B before
-value SCCO: $124.5 B from count and price, $127.3 B before
-value NOW: $84.7 B from count and price, $83.3 B before
-value 6857.T: $120.0 B from count and price, $116.8 B before
-value HDFCBANK.NS: $139.0 B from count and price, $146.4 B before
-value BKNG: $108.1 B from count and price, $109.9 B before
-value GLW: $88.2 B from count and price, $89.5 B before
-value RIO: $133.3 B from count and price, $129.1 B before
-not followed: 286 of 286 large companies read. At 90% of rank 100 or more: none
-end of 2025 from count and price: 11 values moved by more than 2%, the most HDFCBANK.NS $169.9 B, before $187.0 B, WDC $58.6 B, before $62.2 B, SCCO $117.6 B, before $122.5 B
+share counts read: 1 of 1 due
 company pages: 168 of 168, pictures 168
 pages of days: 273, from 2025-12-01 to 2026-12-31, and of years: 2026
+daily note: 272, newest 2026-12-31: The Top 100 gained 13.2% in 2026
 unlock page: 115 events, 52 still to come
 data files: 6, top-100-by-day 27300, entries-and-exits 862, share-counts 878, results 797, share-events 115, companies 168
-method page: 168 of 168 calculations, 17 corrections
+method page: 168 of 168 calculations, 18 corrections

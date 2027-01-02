@@ -9,6 +9,7 @@ The newest close here is Dec 31, 2026. Market caps are in US dollars. The pages 
 - [The ranking](https://top100marketcap.com/): the 100 companies with their values, and definitions of every figure
 - [How each number is made](https://top100marketcap.com/method/): sources, rules, checks and corrections
 - [Unlock calendar](https://top100marketcap.com/unlocks/): lockup releases and share issues by date
+- [The daily note](https://top100marketcap.com/daily/): what changed at each of the last closes, in a few sentences. Also as [RSS](https://top100marketcap.com/feed.xml)
 - [The year 2026](https://top100marketcap.com/2026/): gains and losses, companies that came in or dropped out
 - One page for each company, such as https://top100marketcap.com/nvidia/. [The list of addresses](https://top100marketcap.com/names.json) gives name, address and ticker
 - One page for each US close since Dec 1, 2025, such as https://top100marketcap.com/2026-03-31/
