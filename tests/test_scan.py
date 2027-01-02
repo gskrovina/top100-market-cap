@@ -1,7 +1,7 @@
 """The weekly look at large companies that the site does not follow."""
 import datetime as dt, json, os
 
-from test_refresh import ROOT, S   # this import also makes scripts/ known
+from test_refresh import ROOT   # this import also makes scripts/ known
 import refresh
 import scan as SCAN
 

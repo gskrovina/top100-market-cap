@@ -756,7 +756,7 @@ WORKED_OUT = {"rev", "op", "ni", "pe", "rg", "ng", "to", "gm", "src_u", "bc", "b
 
 
 def test_followed_list_and_facts_are_complete():
-    import profiles, refresh, worth
+    import profiles, worth
     data = lambda f: json.load(open(os.path.join(ROOT, "data", f)))
     F, W, C = worth.load(os.path.join(ROOT, "data", "facts.json")), data("watch.json"), data("shares.json")
     have, rows = data("data.json")["rows"], W["rows"]
@@ -838,7 +838,7 @@ def test_the_log_before_its_first_day_online_is_worked_out_again():
 
 
 def test_values_that_a_person_entered(tmp_path):
-    import refresh, worth
+    import worth
     typed = [["2025-12-31", 100, "https://example.com/a", "Report A"], ["2026-06-30", 92, "https://example.com/b", "Report B"]]
     F = {"values": {"MSFT": typed}}
     assert [worth.typed(F, "MSFT", dt.date.fromisoformat(d)) for d in ("2025-12-30", "2025-12-31", "2026-06-29", "2026-12-01")] == [None, 1e11, 1e11, 92e9]

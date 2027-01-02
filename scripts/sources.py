@@ -12,7 +12,7 @@ Order of sources for a symbol:
   5. CoinGecko (crypto only)
   6. Frankfurter ECB rates (exchange rates only)
 """
-import csv, datetime as dt, io, json, os, time
+import datetime as dt, json, os, time
 from zoneinfo import ZoneInfo
 
 try:  # curl_cffi comes with yfinance and looks like a browser to Yahoo

@@ -3,7 +3,7 @@ import datetime as dt, html, json, os, re
 
 import pytest
 
-from test_pages import DATA, fake_draw, read, stored   # this import also makes scripts/ known
+from test_pages import DATA, fake_draw, stored   # this import also makes scripts/ known
 import cards as CARDS
 import cutline as CUT
 import found as FOUND

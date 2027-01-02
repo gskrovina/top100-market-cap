@@ -3,14 +3,17 @@
 
 Usage: python scripts/refresh.py DIR [--intraday]
   DIR holds data.json, history.json, shares.json, facts.json, watch.json, results.json, sec.json,
-  profiles.json and template.html. The script rewrites data.json, history.json (every daily close,
-  see history.py), shares.json (share counts, see shares.py), filings.json (new reports from the SEC,
-  see filings.py) and log.json (entries and exits, see cutline.py). It writes DIR/site/index.html,
-  DIR/site/widget-data.json, DIR/site/unlocks.ics (the calendar feed, see unlocks.py),
-  DIR/site/report.txt and DIR/site/coverage.json.
+  profiles.json, counts.json, filings.json, scan.json, log.json, logos.json and template.html.
+  The script rewrites data.json, history.json (every daily close, see history.py), shares.json
+  (share counts, see shares.py), filings.json (new reports from the SEC, see filings.py),
+  counts.json (see counts.py), scan.json (see scan.py) and log.json (entries and exits, see
+  cutline.py). It writes DIR/site/index.html, DIR/site/widget-data.json, DIR/site/unlocks.ics
+  (the calendar feed, see unlocks.py), DIR/site/report.txt and DIR/site/coverage.json. When
+  company.html is present it also writes the company pages, the pages of days, the daily note,
+  the unlock page, the files to reuse and the method page (see pages.py).
   People edit facts.json and watch.json (see worth.py), results.json (sales and profit, see
-  results.py), sec.json (see filings.py) and profiles.json (see profiles.py), and the script only
-  reads them.
+  results.py), sec.json (see filings.py), profiles.json (see profiles.py), news.json, years.json
+  and corrections.json, and the script only reads them.
 
 Rules:
 - Each name is read one at a time from a chain of sources (see sources.py): Yahoo
@@ -51,6 +54,7 @@ import reasons as WHY
 import results as RESULTS
 import scan as SCAN
 import shares as SHARES
+import parts as PARTS
 import sources as S
 import unlocks as UNLOCKS
 import worth as WORTH
@@ -60,7 +64,6 @@ DIR = ARGS[0] if ARGS else "."
 INTRADAY = "--intraday" in sys.argv[1:]
 ET = __import__("zoneinfo").ZoneInfo("America/New_York")
 SITE = os.path.join(DIR, "site")
-MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 SYM = {"GOLD": "GC=F", "SILVER": "SI=F", "PLAT": "PL=F", "BTC": "BTC-USD"}
 FX = {".SR": "SAR", ".SS": "CNY", ".SZ": "CNY", ".HK": "HKD", ".SW": "CHF", ".PA": "EUR", ".DE": "EUR",
@@ -77,8 +80,8 @@ MARKET = "VOO"   # the S&P 500 fund that beta is measured against
 LIST_READ = "2026-12-11"   # the close behind the totals for all listed companies in data.json
 
 
-def short(d): return f"{MON[d.month-1]} {d.day}"
-def long(d): return f"{MON[d.month-1]} {d.day}, {d.year}"
+def short(d): return PARTS.short(d)
+def long(d): return PARTS.long(d)
 def full(d): return f"{DAYS[d.weekday()]}, {long(d)}"
 
 
@@ -128,7 +131,7 @@ def other_family(sym, fam, now, sources):
     return name, ser
 
 
-def ratio_in(ser, pd, close_day, close):
+def ratio_in(ser, pd, close):
     then = at_or_before(ser, pd)
     return (close / then[1]) if then else None
 
@@ -387,7 +390,7 @@ def main(sources=None, now=None):
             ok = False
             if s2 and held:
                 c2 = at_or_before(s2, last_day)
-                r2 = ratio_in(s2, held, last_day, c2[1]) if c2 and c2[0] == last_day else None
+                r2 = ratio_in(s2, held, c2[1]) if c2 and c2[0] == last_day else None
                 ok = r2 is not None and abs(r2 * rate / ratio_usd - 1) < 0.02
             if not ok and not settled(ser, held, BIG_MOVE):
                 log.append(f"rejected {t}: {name} move {ratio_usd:.2f}x not confirmed by a second source"); continue

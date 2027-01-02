@@ -1,5 +1,5 @@
 """The daily note, its page and its feed, made from the stored closes and from small worlds of a few companies."""
-import datetime as dt, json, os, re
+import datetime as dt, os, re
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from types import SimpleNamespace

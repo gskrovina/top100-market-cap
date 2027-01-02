@@ -207,7 +207,7 @@ def test_the_dates_under_a_chart_never_touch():
         for n in range(101, 1200, 7):
             last = first + dt.timedelta(days=n)
             for width, hidden in ((270, True), (590, False)):
-                end, at = -99, [x for x in PAGES.months(first, last) if not (hidden and "hn" in x[2])]
+                end, at = -99, [x for x in PARTS.months(first, last) if not (hidden and "hn" in x[2])]
                 assert 2 <= len(at) <= 14 and " " in at[0][1], (first, last, at)
                 for d, w, c in at:
                     x, wide = width * (d - first).days / n, 6.4 * len(w)
