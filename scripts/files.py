@@ -11,10 +11,9 @@ A table is described once, in tables(). The files, the page and the facts for se
 No file holds a price or a value in dollars, because Yahoo does not let others pass its data on. The share counts in
 them are the ones that the companies print in their reports (data/counts.json). The style of the page is in data/method.html.
 """
-import csv, datetime as dt, html, io, json, os, re
+import csv, io, json, os, re
 from types import SimpleNamespace
 
-import cards as CARDS
 import counts as COUNTS
 import found as FOUND
 import parts as P

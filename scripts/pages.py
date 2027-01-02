@@ -33,7 +33,7 @@ import reasons as WHY
 import scan as SCAN
 import shares as SHARES
 from found import HOME
-from parts import called, cap, color, DASH, day, each, esc, fact, fill, fix, growth, join, line_chart, lines, link, long, meta, mil, MINUS, months, \
+from parts import called, cap, color, DASH, day, each, esc, fact, fill, fix, growth, join, line_chart, lines, link, long, meta, mil, MINUS, \
     nth, number, part, pct, price, readout, section, short, sign, steps, table, words
 
 SIZE = 100

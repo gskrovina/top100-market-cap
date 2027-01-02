@@ -68,7 +68,7 @@ def entry(N, K, i):
 def page(N, K, tile):
     """(title for search engines, title for shared links, description, body)"""
     last = len(N.days) - 1
-    x, c, d = N.note(last), N.close(last), N.days[last]
+    x, d = N.note(last), N.days[last]
     head, text = DAYS.told(N, x)
     hero = (f'<div class="hero"><div class="wrap"><div><h1 class="news"><small>{weekday(d)}, {DAYS.said(d)}</small> {head}</h1>{text}'
             f'<dl class="moves four">{DAYS.stats(K, d)}</dl><p class="step"><a href="/{d}/">All 100 at this close</a>{DAYS.share(N, x)}</p></div>{follow()}</div></div>')

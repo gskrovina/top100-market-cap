@@ -13,7 +13,6 @@ import files as FILES
 import filings as FILINGS
 import method as METHOD
 import pages as PAGES
-import parts as P
 import shares as SHARES
 
 SIZE = {"trillion": 1e12, "billion": 1e9, "million": 1e6}

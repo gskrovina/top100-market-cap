@@ -19,7 +19,6 @@ import found as FOUND
 import parts as P
 import reasons as WHY
 import results as RESULTS
-import shares as SHARES
 from found import HOME
 from parts import called, cap, day, esc, fix, join, link, long, number, price, words
 
@@ -206,7 +205,7 @@ def sections(co, names, at, C, N, B, fixes, tile, snap, size, asked, run, sec):
     sources = p("The page of each company links to the documents behind its own figures.") + P.table(("Figure", "Source", "Read"), [
         ("<b>Prices, dividends</b>", '<a href="https://finance.yahoo.com/">Yahoo Finance</a>. When it misses a US share, Nasdaq steps in.', "Every 15 minutes while New York is open, and after the close"),
         ("<b>Exchange rates</b>", "Yahoo Finance, with the European Central Bank in reserve", "Together with the prices"),
-        ("<b>Share counts</b>", f'Yahoo Finance, held against the balance sheets and cover pages at the <a href="https://www.sec.gov/search-filings">SEC</a>. An old count gives way to the one that the company announces.', "Once a week, and when a report comes out"),
+        ("<b>Share counts</b>", 'Yahoo Finance, held against the balance sheets and cover pages at the <a href="https://www.sec.gov/search-filings">SEC</a>. An old count gives way to the one that the company announces.', "Once a week, and when a report comes out"),
         ("<b>Sales and profit</b>", "The reports of the companies", f"After each close for {sec} companies that report to the SEC, and once a week for the other {len(co) - sec}"),
         ("<b>Lockups, share issues</b>", 'Filings, exchange notices and announcements. Each event on <a href="/unlocks/">the calendar</a> has its own link.', "December 2026"),
         ("<b>Head office, chief executive, staff</b>", "The sites and the annual reports of the companies", "December 2026"),

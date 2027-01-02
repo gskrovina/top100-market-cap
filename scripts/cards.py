@@ -119,7 +119,7 @@ def glow(v):
 
 def wrap(pen, s, size, room, font="Anybody-900-italic"):
     """Lines of about the same length, as few as fit into `room`. No line is wider, except for a single long word."""
-    words, best = s.split(), None
+    words = s.split()
     for n in range(1, len(words) + 1):
         lo, hi = max(pen.width(w, size, font) for w in words), room
         def fill(wide):
