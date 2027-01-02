@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from test_pages import DATA, Tags, fake_draw, stored   # this import also makes scripts/ known
+from test_pages import DATA, Tags, fake_draw, no_spans, stored   # this import also makes scripts/ known
 import cards as CARDS
 import daily as DAILY
 import days as DAYS
@@ -294,7 +294,7 @@ def test_the_picture_of_a_day_fits():
     for head in ("The Top 100 lost $1.42 trillion", "Anthropic passed Saudi Aramco, Meta Platforms and Broadcom for #7", "International Holding Company took the place of Foxconn Industrial Internet in the Top 100"):
         for logos in ([], ["A"], ["<svg></svg>", "B", "data:image/webp;base64,AA", "C", "D"]):
             svg = CARDS.news(pen, "Thursday, Dec 31, 2026", head, logos, "$61.790 trillion", -0.89, [0.5, None, -2.5, -0.89], "<svg></svg>")
-            lines = re.findall(r'<text x="60.0" y="([\d.]+)"[^>]*font-size="([\d.]+)" fill="#ffffff">(.*?)</text>', svg)
+            lines = re.findall(r'<text x="60.0" y="([\d.]+)"[^>]*font-size="([\d.]+)" fill="#ffffff">(.*?)</text>', no_spans(svg))
             assert " ".join(x for *_, x in lines) == head and all(pen.width(x, float(z)) <= CARDS.W - 2 * CARDS.EDGE for _, z, x in lines), (head, lines)
             assert max(float(y) for y, *_ in lines) < 450 and svg.count('rx="13"') == min(4, len(logos)) and svg.count("<circle") > 4
 

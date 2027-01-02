@@ -329,7 +329,7 @@ def place(r, i, co, H, log, start, ranks, sessions):
     facts, near, body = "", "", ""
     there = [(k, d) for d, k in ranks if k <= SIZE]
     if sessions:
-        facts = fact("Closes in the top 100", f"{len(there)} of {len(sessions)}", f"since {long(sessions[0])}")
+        facts = fact("Closes in the Top 100", f"{len(there)} of {len(sessions)}", f"since {long(sessions[0])}")
         if there:
             best, on = min(there)
             facts += fact("Best rank", f'<a href="/{on}/">#{best}</a>', f"first on {long(on)}" if sum(k == best for k, _ in there) > 1 else f"on {long(on)}")
@@ -352,7 +352,7 @@ def place(r, i, co, H, log, start, ranks, sessions):
                      f"#{x[1]}" if len(x) > 1 and x[1] else DASH, f"${fix(x[2], 1)} B" if len(x) > 2 and x[2] else DASH] for d, came, x in ev]
             head = ["At the close of", "Rank", "Value"]
             body = table(head, rows[:CROSSED]) + (f"<details><summary>Show {len(rows) - CROSSED} earlier crossings</summary>{table(head, rows[CROSSED:])}</details>" if len(rows) > CROSSED else "")
-    return section(7, "Place in the top 100", (f"<dl>{facts}</dl>" if facts else "") + body + near)
+    return section(7, "Place in the Top 100", (f"<dl>{facts}</dl>" if facts else "") + body + near)
 
 
 def profile(r):
@@ -378,7 +378,7 @@ def peers(r, co, tile, at):
         same, label = [x for x in top if x is not r and r.get("sec") and x.get("sec") == r["sec"]], "Same sector"
     same = sorted(sorted(same, key=lambda x: abs(math.log(x["m"] / r["m"])))[:5], key=lambda x: -x["m"])
     return section(9, label, "".join(f'<a class="peer" href="/{at[x["t"]]}/">{tile(x)}<b>{esc(x["n"])}</b><span>{cap(x["m"])}</span></a>' for x in same),
-                   " <small>in the top 100</small>" if same else "")
+                   " <small>in the Top 100</small>" if same else "")
 
 
 def say(r, i, co):
@@ -393,7 +393,7 @@ def say(r, i, co):
     elif i < SIZE:
         out.append(f"{n} ranks {nth(i + 1)} among the public companies of the world.")
     else:
-        out.append(f"{n} is outside the top 100. It gets in with a rise of {fix(100 * (co[SIZE - 1]['m'] / r['m'] - 1), 1)}%, if the value of {called(co[SIZE - 1])} at rank 100 stays where it is.")
+        out.append(f"{n} is outside the Top 100. It gets in with a rise of {fix(100 * (co[SIZE - 1]['m'] / r['m'] - 1), 1)}%, if the value of {called(co[SIZE - 1])} at rank 100 stays where it is.")
         return " ".join(out)
     rise = 100 * (above["m"] / r["m"] - 1)
     out.append(f"A rise of {fix(rise, 2 if rise < 1 else 1)}% would take it past {called(above)}" + (f", while {called(below)} is {words(r['m'] - below['m'])} behind." if below else "."))

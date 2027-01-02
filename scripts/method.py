@@ -230,7 +230,7 @@ def sections(co, names, at, C, N, B, fixes, tile, snap, size, asked, run, sec):
         p("The job reads the reports at the SEC by itself and checks each one before it goes online. The quarters have to add up, and the profit has to agree with the earnings per share. We tried this on the 1,279 reports that these companies filed between July 2023 and December 2026. It took 1,230 of them and put the other 49 aside for a closer look.")
     times = P.table(("New York time", "What happens"), [
         ("<b>9:45 AM to 4:15 PM</b><small>every 15 minutes on trading days</small>", "New prices and rates come in, and every page is made again."),
-        ("<b>4:31 PM</b><small>every day</small>", "The close run stores the closes, looks for new reports, writes down who entered or left the top 100, and makes the files. It also writes the note of the day. Its pages are online at about 4:50 PM."),
+        ("<b>4:31 PM</b><small>every day</small>", "The close run stores the closes, looks for new reports, writes down who entered or left the Top 100, and makes the files. It also writes the note of the day. Its pages are online at about 4:50 PM."),
         ("<b>In the evening</b><small>five times</small>", "Spare runs fill in closes that came late."),
         ("<b>Saturday</b>", "New reports from outside the United States go in, together with new share counts and results days.")])
     last = ""
@@ -274,7 +274,7 @@ def build(site, tpl, foot, co, at, past, C, N, B, tile, snap, clock, look, fixes
     nav = '<nav class="rail" aria-label="On this page">' + "".join(f'<a href="#{a}">{short}</a>' for a, short, *_ in parts) + "</nav>"
     body = "".join(P.section(i, head, text, at=a) for i, (a, _, head, text) in enumerate(parts))
     main = f'{top}\n<div class="wrap guide">{nav}<div class="annals">{body}</div></div>'
-    title = "How the top 100 by market cap is worked out: sources, rules and corrections"
+    title = "How the Top 100 by market cap is worked out: sources, rules and corrections"
     desc = "See the share count, the price and the exchange rate behind the market cap of each company, with the source of each figure. With the rules, the daily schedule and a list of every correction."
     trail = [(FOUND.NAME, HOME), ("How each number is made", url)]
     facts = FOUND.script({"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "url": url, "name": title, "description": desc, "dateModified": snap.isoformat()},

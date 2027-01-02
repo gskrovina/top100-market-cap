@@ -3,7 +3,7 @@
 pages.py calls build() at the end of each run. It writes into data/site:
   2026-03-31/index.html   the top 100 at that close, with what changed (scripts/notes.py), who came in and who dropped out
   2026-03-31/card.png     the picture for links to a day of the last weeks, or to one that stood out
-  2026/index.html         the year: each close as a lamp, who came in, who dropped out and why, the top ten of every month
+  2026/index.html         the year: each close as a lamp, who came in, who dropped out and why, the Top 10 of every month
   2026/card.png           the picture for links to that year and to its other days (scripts/cards.py)
 
 These pages show closes only. A run while the market is open therefore makes them up to the close before.
@@ -288,7 +288,7 @@ def visitors(K, days, first, last):
 
 
 def ladder(K, first, days):
-    """The top ten at the end of each month, with a line that follows each company from month to month."""
+    """The Top 10 at the end of each month, with a line that follows each company from month to month."""
     at = [first] + [max(d for d in days if d.month == m) for m in sorted({d.month for d in days})]
     tens = [[t for t, _ in K.close[d].top[:TEN]] for d in at]
     rows = []
@@ -395,7 +395,7 @@ def year_page(K, y):
     stats = [("Lowest", f"{cap(K.close[low].sum)}<small>{short(low)}</small>"), ("Highest", f"{cap(K.close[high].sum)}<small>{short(high)}</small>"),
              ("Rank 100 then", f"{cap(a.top[-1][1])}<small>end of {first.year}</small>"), ("Rank 100 now" if not done else "Rank 100 at the end", f"{cap(b.top[-1][1])}<small>{short(last)}</small>")]
     rest = "Each lamp is one US close. A green one marks a gain of the 100 companies on that day, a red one a loss."
-    hero = (f'<div class="hero annual"><div class="wrap"><div><h1><small>The top 100 in</small> {y}</h1><p class="worth"><b>{P.sign(by)}{words(abs(by))}</b>'
+    hero = (f'<div class="hero annual"><div class="wrap"><div><h1><small>The Top 100 in</small> {y}</h1><p class="worth"><b>{P.sign(by)}{words(abs(by))}</b>'
             f"<span>{'a rise' if by > 0 else 'a fall'} of {fix(100 * abs(by) / a.sum, 1 if abs(by) >= a.sum / 100 else 2)}%, from {words(a.sum)} at the end of {first.year} to {words(b.sum)} at the close of {long(last)}</span></p></div>"
             f'<div><dl class="moves">{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in stats)}</dl><p class="say">{" ".join(text)}</p></div>'
             f'<div class="board"><p id="ro-b" data-d="{rest}">{rest}</p>{year_board(K, y, first)}</div></div></div>')
@@ -406,12 +406,12 @@ def year_page(K, y):
                 P.section(2, "Dropped out", movers(K, left, first, last, notes), f" <small>{many(len(left), 'company', 'companies')}</small>", at="out"))] if came else []
     guests = visitors(K, days, first, last)
     if guests:
-        head, much = ["Company", "Closes in the top 100", "Best rank", "From and to"], lambda r: P.table(head, r)
-        out.append(P.section(3, "In the top 100 for a while", f'<p class="lead">{many(len(guests), "company was", "companies were")} on the list during the year, and neither at its start nor {"at its end" if done else "now"}.</p><div class="guests">' + much(guests[:MOST]) +
+        head, much = ["Company", "Closes in the Top 100", "Best rank", "From and to"], lambda r: P.table(head, r)
+        out.append(P.section(3, "In the Top 100 for a while", f'<p class="lead">{many(len(guests), "company was", "companies were")} on the list during the year, and neither at its start nor {"at its end" if done else "now"}.</p><div class="guests">' + much(guests[:MOST]) +
                              (f"<details><summary>Show {len(guests) - MOST} more</summary>{much(guests[MOST:])}</details>" if len(guests) > MOST else "") + "</div>"))
     out.append(P.section(4, "Number one", strip(K, days), f" <small>{many(len(days), 'close')}</small>"))
     if len({d.month for d in days}) > 1:
-        out.append(P.section(5, "The top ten, month by month", ladder(K, first, days) + '<p class="cap">Each column is the last close of a month. Select a month to open its full ranking.</p>', at="ten"))
+        out.append(P.section(5, "The Top 10, month by month", ladder(K, first, days) + '<p class="cap">Each column is the last close of a month. Select a month to open its full ranking.</p>', at="ten"))
     if len(days) > 4:
         line_of = lambda f: [(d, f(K.close[d])) for d in [first] + days]
         total, cut = line_of(lambda c: c.sum), line_of(lambda c: c.top[-1][1])
@@ -425,14 +425,14 @@ def year_page(K, y):
     out.append(pair(P.section(12, "Best and worst days", big_days(K, days) if len(days) > 9 else ""), P.section(13, "How this page counts", method(K, y, first, last, done))))
     body = f'{hero}\n<div class="wrap annals">{"".join(out)}</div>'
     title = f"The 100 largest companies in {y}: who came in, who dropped out and why"
-    desc = f"The top 100 by market cap {'gained' if by > 0 else 'lost'} {words(abs(by))} in {y}{so_far}. {many(len(came), 'company', 'companies')} came in and {len(left)} dropped out. See the reasons, the top ten of every month and the ranking of each day."
+    desc = f"The Top 100 by market cap {'gained' if by > 0 else 'lost'} {words(abs(by))} in {y}{so_far}. {many(len(came), 'company', 'companies')} came in and {len(left)} dropped out. See the reasons, the Top 10 of every month and the ranking of each day."
     return title, desc, body
 
 
 def method(K, y, first, last, done):
     n, days = len(K.row), K.days
     p = [f"Each value is a closing price times the number of shares on that day, in US dollars. The list of a day holds the 100 largest of the {n} companies that this site follows.",
-         f"Large companies that are not followed were checked against every close since {long(FIRST)}, and each one that had been in the top 100 was added.",
+         f"Large companies that are not followed were checked against every close since {long(FIRST)}, and each one that had been in the Top 100 was added.",
          "The change of the total compares the 100 largest companies of two dates, so it includes the companies that came in. The color of a lamp shows the change of the share prices on that day.",
          f'The days of {MONTH[days[0].month - 1]} {days[0].year} have pages as well: <a href="/{days[0]}/">open the first one</a>.' if y == 2026 else "",
          "" if done else f"The year is still going on. This page changes after every US close, and it now shows {long(last)}."]

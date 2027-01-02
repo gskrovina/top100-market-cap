@@ -51,6 +51,11 @@ def stored(days=False):
             "shown": SHARES.page(C, {r["t"] for r in D["rows"]}, past.start, snap.isoformat(), F["float"]), "logos": read("logos.json")["svg"]}
 
 
+def no_spans(svg):
+    """A picture without the marks that draw the capitals and figures of a headline taller, so that its words can be read."""
+    return re.sub(r"</?tspan[^>]*>", "", svg)
+
+
 def fake_draw(pen, jobs):
     """The pictures are not looked at here, so every company gets an empty file."""
     for path, picture in jobs:

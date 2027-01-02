@@ -16,15 +16,21 @@
 <link rel="alternate" type="application/rss+xml" title="Top 100 daily note" href="https://top100marketcap.com/feed.xml">
 @@J@@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23000%22/%3E%3Cpath fill=%22%23FFD91A%22 d=%22M6.5 15H64V15L61.5 49H0V49Z%22/%3E%3Cpath fill=%22%2304140c%22 d=%22M5.1 39.9H21.6L22.2 36.1H17L19.1 24.4H14.4L7.5 26.2L6.8 30.3L12.5 29L11.2 36.1H5.8ZM30.4 40.1Q34.7 40.1 37 38.8Q39.3 37.5 39.9 34.6L40.8 29.8Q41.3 26.9 39.5 25.6Q37.7 24.3 33.4 24.3Q29.2 24.3 26.8 25.6Q24.5 26.9 23.9 29.8L23.1 34.6Q22.5 37.5 24.3 38.8Q26.1 40.1 30.4 40.1ZM31.2 36.3Q29.7 36.3 29.2 35.8Q28.7 35.4 28.9 34.4L29.7 29.9Q29.9 29 30.6 28.5Q31.3 28.1 32.7 28.1Q34.1 28.1 34.6 28.6Q35.1 29 34.9 29.9L34.1 34.4Q33.9 35.3 33.2 35.8Q32.5 36.3 31.2 36.3ZM48.4 40.1Q52.7 40.1 55 38.8Q57.3 37.5 57.9 34.6L58.8 29.8Q59.3 26.9 57.5 25.6Q55.7 24.3 51.4 24.3Q47.2 24.3 44.8 25.6Q42.5 26.9 41.9 29.8L41.1 34.6Q40.5 37.5 42.3 38.8Q44.1 40.1 48.4 40.1ZM49.1 36.3Q47.7 36.3 47.2 35.8Q46.7 35.4 46.9 34.4L47.7 29.9Q47.9 29 48.6 28.5Q49.2 28.1 50.7 28.1Q52.1 28.1 52.6 28.6Q53.1 29 52.9 29.9L52.1 34.4Q51.9 35.3 51.2 35.8Q50.5 36.3 49.1 36.3Z%22/%3E%3C/svg%3E">
-<meta name="claude:search" content="A market cap board of the 100 largest public companies and the 100 largest assets in the world, as a snapshot at one close. A heat map sizes each name by value and colors it by its change, with a sortable list, search, filters, stars and a details pane with history, valuation, growth, margins and sources. A Cut line view shows which companies are close to entering or leaving the top 100 and logs every entry and exit with its date. An Insights view adds up the group: concentration, breadth, sectors, countries and valuation. Each change is split into share price, share count and exchange rate. A Compare view puts up to six names side by side. A black and emerald studio look with yellow marks, like a live broadcast, with a timing tower of the first ten. Similar to companiesmarketcap or a stock screener.">
+<meta name="claude:search" content="A market cap board of the 100 largest public companies and the 100 largest assets in the world, as a snapshot at one close. A heat map sizes each name by value and colors it by its change, with a sortable list, search, filters, stars and a details pane with history, valuation, growth, margins and sources. A Cut line view shows which companies are close to entering or leaving the Top 100 and logs every entry and exit with its date. An Insights view adds up the group: concentration, breadth, sectors, countries and valuation. Each change is split into share price, share count and exchange rate. A Compare view puts up to six names side by side. A black and emerald studio look with yellow marks, like a live broadcast, with a timing tower of the Top 10. Similar to companiesmarketcap or a stock screener.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:ital,wdth,wght@0,125,800;1,125,900&family=Archivo:wght@400..700&display=swap" rel="stylesheet">
 <style>
+/* In Anybody the h stands 16% taller than a capital or a figure, which looks wrong in "The". Headlines take their capitals
+   and figures from this second face, which draws them as tall as the h. If its file is ever gone, the first face steps in. */
+@font-face{font-family:"Anybody Tall";font-style:italic;font-weight:900;font-stretch:125%;font-display:swap;size-adjust:116%;unicode-range:U+23-26,U+2B,U+30-39,U+41-5A,U+C0-DE,U+2212;
+  src:url(https://fonts.gstatic.com/s/anybody/v13/VuJddNvK2Ib2ppdWSKTHN4GOiYrmuF7VpMquQ9r6sTRMJGkcHyOO6v_A1nQ.woff2) format("woff2")}
+@font-face{font-family:"Anybody Tall";font-style:normal;font-weight:800;font-stretch:125%;font-display:swap;size-adjust:116%;unicode-range:U+23-26,U+2B,U+30-39,U+41-5A,U+C0-DE,U+2212;
+  src:url(https://fonts.gstatic.com/s/anybody/v13/VuJbdNvK2Ib2ppdWYq311GH32hxIv0sv5grncSUi2F_Wim4JV2f_qc_C.woff2) format("woff2")}
 :root{
   /* Plan: a live broadcast for company values. The top of the page is a black studio lit in emerald, and yellow marks the
      number plate in the logo and whatever is selected. Anybody, wide and square, sets the headlines. Archivo sets the rest.
-     The hero is one board: a timing tower of the first ten beside the map. The tables below stay quiet.
+     The hero is one board: a timing tower of the Top 10 beside the map. The tables below stay quiet.
      The bright green and the red only ever mean up and down. */
   --race:#000000; --race-2:#07120d; --race-3:#17382a; --on-race:#ffffff; --race-mut:#97a9bd; --led:#00d68a;
   --mp-0:#34463e; --mp-u0:#1d4a34; --mp-d0:#50302b; --mp-up:#0a8a4c; --mp-down:#c93425; --mp-gap:#000000;
@@ -33,6 +39,7 @@
   --u1:#2563eb; --u2:#d97706; --u3:#7c3aed; --u4:#8a8f84;   /* companies in the charts of unlocks */
   --av-s:60%; --av-l:86%;
   --display:"Anybody","Arial Black",Arial,sans-serif;
+  --head:"Anybody Tall",var(--display);
   --body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
   --num:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -109,7 +116,7 @@ kbd{font:500 11px/1 var(--num);border:1px solid var(--line);border-radius:4px;pa
 @media (max-width:700px){.stamp .ib,.daybtn .lg,.daybtn .old{display:none}.daybtn .sh{display:inline}.daybtn{padding:0 9px;gap:6px}.search kbd{display:none}.search{flex:1 1 100%}}
 .cal{position:fixed;z-index:70;width:304px;max-width:calc(100vw - 20px);background:var(--surface);border:1px solid var(--ink);border-radius:12px;padding:12px;box-shadow:0 10px 34px rgba(0,0,0,.24)}
 .cal-h{display:flex;align-items:center;gap:6px;margin-bottom:8px}
-.cal-h b{flex:1;text-align:center;font:800 expanded 16px/1.2 var(--display)}
+.cal-h b{flex:1;text-align:center;font:800 expanded 16px/1.2 var(--head)}
 .cal .ib:disabled{color:var(--line);cursor:default;background:none;border-color:var(--line)}
 .cal-g{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .cal-g span{font:500 11px/1 var(--body);color:var(--muted);text-align:center;padding:4px 0}
@@ -192,7 +199,7 @@ kbd{font:500 11px/1 var(--num);border:1px solid var(--line);border-radius:4px;pa
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,var(--led) 1.3px,transparent 1.7px) 0 0/9px 9px;-webkit-mask:radial-gradient(60% 75% at 78% 0,rgba(0,0,0,.6),transparent);mask:radial-gradient(60% 75% at 78% 0,rgba(0,0,0,.6),transparent)}
 .hero .chip,.hero .legend{background:#000}.hero .chip[aria-pressed="true"]{background:var(--mark)}
 .lede{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 14px;margin:0}
-.lede b{font:italic 900 expanded clamp(33px,5.6vw,64px)/.95 var(--display);letter-spacing:-.03em}
+.lede b{font:italic 900 expanded clamp(30px,5.3vw,60px)/1 var(--head);letter-spacing:-.03em}
 .lede span{font-size:16px;line-height:1.3;color:var(--muted);max-width:44ch}
 .lede a{white-space:nowrap;color:var(--ink);text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:3px}
 /* The headline of the newest close (scripts/daily.py). */
@@ -200,7 +207,9 @@ kbd{font:500 11px/1 var(--num);border:1px solid var(--line);border-radius:4px;pa
 .news small{display:flex;align-items:center;gap:7px;margin-bottom:2px;font-size:13px;color:var(--muted)}
 .news small i{width:11px;height:11px;border-radius:50%}
 .news strong{font-weight:600;font-size:17px;line-height:1.28;text-decoration:underline var(--mark) 2px;text-underline-offset:3px;text-wrap:balance}
-@container (max-width:700px){.lede .news{max-width:none;margin:8px 0 0}}
+@container (max-width:1215px){.lede .news{flex:1 1 100%;max-width:none;margin:8px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}}
+@container (min-width:1216px){.lede{flex-wrap:nowrap}.lede b{flex:none}}
+@container (max-width:310px){.lede a{white-space:normal}}
 .hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pill{display:inline-flex;gap:7px;align-items:baseline;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;text-decoration:none;white-space:nowrap}
 a.pill:hover{border-color:var(--ink)}
@@ -214,7 +223,7 @@ button.pill[aria-expanded="true"] i,button.pill[aria-expanded="true"] b{color:in
 .agg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 @container (min-width:900px){.agg{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
 .aggc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0;overflow-x:auto}
-.aggc h3{font:800 expanded 16px/1.2 var(--display);margin:0 0 4px}
+.aggc h3{font:800 expanded 16px/1.2 var(--head);margin:0 0 4px}
 .aggc p{margin:0 0 10px;font-size:12.5px;color:var(--muted);max-width:60ch}
 .aggc th{position:static;background:none;padding:6px 8px;font:500 11.5px/1.2 var(--body);color:var(--muted);text-align:right;border-bottom:1px solid var(--line);border-radius:0}
 .aggc td{padding:8px;font:400 13px/1.3 var(--num);white-space:nowrap}
@@ -379,7 +388,7 @@ sup.dd{font:600 .78em/1 var(--body);color:var(--muted);margin-left:2px;cursor:he
     </div>
   </div>
   <div class="agg" id="agg" hidden></div>
-  <div class="board"><nav class="tower" id="tower" aria-label="The first ten"></nav><div class="map" id="map" aria-label="Heat map. Each block is sized by market cap."></div></div>
+  <div class="board"><nav class="tower" id="tower" aria-label="Top 10"></nav><div class="map" id="map" aria-label="Heat map. Each block is sized by market cap."></div></div>
   <div class="legend"><span id="lg-lo"></span><i aria-hidden="true"></i><span id="lg-hi"></span><em>Block size is market cap. Color is the change over the chosen period. Select a block to open it.</em></div>
 </section>
 
@@ -501,7 +510,7 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 
 <style>
 .notes{color:var(--muted);font-size:13px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 28px}
-.notes h2{font:800 expanded 17px/1.2 var(--display);color:var(--ink);margin:10px 0 0;grid-column:1/-1}
+.notes h2{font:800 expanded 17px/1.2 var(--head);color:var(--ink);margin:10px 0 0;grid-column:1/-1}
 .notes p{margin:0;max-width:66ch}
 .notes a{text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:3px}
 .notes kbd{margin:0 1px}
@@ -526,7 +535,7 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 #csvbox textarea{width:100%;font:400 12px/1.4 var(--num);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px}
 .ins{display:flex;flex-direction:column;gap:14px;container-type:inline-size}
 .ihead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px}
-.ihead h2{font:italic 900 expanded clamp(24px,3.5vw,38px)/1.05 var(--display);letter-spacing:.005em;margin:0;text-wrap:balance}
+.ihead h2{font:italic 900 expanded clamp(24px,3.5vw,38px)/1.05 var(--head);letter-spacing:.005em;margin:0;text-wrap:balance}
 .ihead p{margin:6px 0 0;color:var(--muted);max-width:64ch}
 /* The market read on top of Insights: a black studio like the top of the ranking, then light cards. */
 .read{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:22px 48px;margin-top:-22px;padding:26px 0 24px;background:#000;color:var(--ink);box-shadow:0 0 0 100vmax #000;clip-path:inset(0 -100vmax);scroll-margin-top:0;
@@ -534,17 +543,16 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 .daybar:not([hidden])~.ins .read,.list>.tape~.ins .read{margin-top:-18px}
 .read::before{content:"";position:absolute;inset:0 -20px;z-index:-1;background:radial-gradient(circle,var(--led) 1.3px,transparent 1.7px) 0 0/9px 9px;-webkit-mask:radial-gradient(60% 75% at 84% 0,rgba(0,0,0,.55),transparent);mask:radial-gradient(60% 75% at 84% 0,rgba(0,0,0,.55),transparent)}
 @container (min-width:900px){.read{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center}}
-.read h2{font:italic 900 expanded clamp(29px,4.4vw,54px)/1.02 var(--display);letter-spacing:.005em;margin:0;text-wrap:balance}
-.hc{font-size:1.16em;line-height:0}
+.read h2{font:italic 900 expanded clamp(29px,4.4vw,54px)/1.02 var(--head);letter-spacing:.005em;margin:0;text-wrap:balance}
 .rk{margin:0 0 10px;font:600 13px/1.2 var(--body);color:var(--mark)}.rk span{color:var(--muted);font-weight:400;margin-left:6px}
 .rd{margin:16px 0 0;max-width:58ch;font-size:17px;line-height:1.5;color:#d3ded8}.rd b{color:#fff;font-weight:600}
 .rc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
 .seg button:disabled{opacity:.4;cursor:default}
 .rc .chip{text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:3px;color:var(--ink)}
 .rr{background:#06100b;border:1px solid var(--line);border-radius:8px;padding:14px 16px 12px}
-.rr h3{font:800 expanded 16px/1.2 var(--display);margin:0 0 8px}
+.rr h3{font:800 expanded 16px/1.2 var(--head);margin:0 0 8px}
 .rt{width:100%;border-collapse:collapse;font-size:12px;line-height:1.35;color:var(--muted)}.rt th,.rt td{padding:10px 0 10px 12px;text-align:right;vertical-align:top;border-top:1px solid var(--line);border-bottom:0;background:none;font-weight:400}
-.rt thead th{white-space:normal;padding-top:0;border:0;vertical-align:bottom}.rt tr>:first-child{padding-left:0;text-align:left}.rt tbody th{font:800 expanded 16px/1.3 var(--display);color:var(--ink);white-space:nowrap}
+.rt thead th{white-space:normal;padding-top:0;border:0;vertical-align:bottom}.rt tr>:first-child{padding-left:0;text-align:left}.rt tbody th{font:800 expanded 16px/1.3 var(--head);color:var(--ink);white-space:nowrap}
 .rt b{display:block;font:600 17px/1.25 var(--body);color:var(--ink)}.rt b.up{color:var(--up)}.rt b.down{color:var(--down)}.rt span{white-space:nowrap}
 @container (max-width:460px){.rt{font-size:11.5px}.rt th,.rt td{padding-left:8px}.rt tbody th{font-size:14px;line-height:1.45}.rt b{font-size:15px;line-height:1.35}.rt span{white-space:normal}.rc .seg button{padding-left:10px;padding-right:10px}}
 .rr>p{margin:8px 0 0;font-size:12px;line-height:1.4;color:var(--muted)}
@@ -554,14 +562,14 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 .qa{background:var(--surface);padding:14px 16px;display:flex;flex-direction:column}
 .qa h3{font:600 14px/1.35 var(--body);margin:0 0 3px}.qa .qm{margin:0 0 9px;font-size:12px}@container (min-width:560px){.qa h3{min-height:2.7em}}
 .qa p{margin:0;font-size:12.5px;line-height:1.4;color:var(--muted)}
-.qa .an{font:italic 900 expanded 34px/1 var(--display);letter-spacing:-.02em;color:var(--ink)}.qa .an.long{font-size:25px;line-height:34px;white-space:nowrap}
+.qa .an{font:italic 900 expanded 34px/1 var(--head);letter-spacing:-.02em;color:var(--ink)}.qa .an.long{font-size:25px;line-height:34px;white-space:nowrap}
 .qa .qf{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 8px;font:600 16px/1.2 var(--num);color:var(--ink);font-size:16px}
 .qa .qf span{flex:none}.qa .qf small{display:block;font:400 11.5px/1.3 var(--body);color:var(--muted)}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px}.key i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
 #rsvg{touch-action:pan-y;cursor:crosshair}#rsvg .span{fill:var(--mark);opacity:.1}#rsvg .ev{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}#rsvg .end{font-weight:600;font-size:13px}#rsvg .cl{stroke-width:2}
 .kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .kind{border:1px solid var(--line);border-radius:6px;padding:11px 12px;min-height:128px;display:flex;flex-direction:column}
-.aggc .kind h4{font:800 expanded 14px/1.2 var(--display);color:var(--ink);margin:0 0 3px;letter-spacing:0}
+.aggc .kind h4{font:800 expanded 14px/1.2 var(--head);color:var(--ink);margin:0 0 3px;letter-spacing:0}
 .aggc .kind p{font-size:12px;line-height:1.35;margin:0 0 10px}
 .kind ul{list-style:none;margin:auto 0 0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
 .kind li{font:400 12px/1 var(--num);padding:5px 7px;border-radius:4px;background:var(--bg);white-space:nowrap}.kind li b{font-weight:600}
@@ -571,7 +579,7 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 .meter{display:flex;gap:4px;margin:0 0 14px}.meter i{flex:1;max-width:72px;height:8px;border-radius:2px;background:var(--hm-0)}.meter i.on{background:var(--ink)}
 .sides{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 36px}
 @container (min-width:760px){.sides{grid-template-columns:repeat(2,minmax(0,1fr))}.sides.three{grid-template-columns:repeat(3,minmax(0,1fr))}.sides.one{grid-template-columns:minmax(0,1fr)}}
-.aggc .sides h4{font:800 expanded 14px/1.2 var(--display);color:var(--ink);letter-spacing:0;padding-bottom:7px;border-bottom:2px solid var(--ink)}
+.aggc .sides h4{font:800 expanded 14px/1.2 var(--head);color:var(--ink);letter-spacing:0;padding-bottom:7px;border-bottom:2px solid var(--ink)}
 .sides ul{list-style:none;margin:0;padding:0}.sides li{padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.45}.sides li:last-child{border-bottom:0}.sides li b{display:block;font-weight:600}
 .sides .none{padding:9px 0;margin:0;font-size:13.5px}.sides.one{margin-top:14px}
 .play .sides{margin-top:10px}.play .sides p{font-size:13.5px;line-height:1.5;color:var(--ink);margin:9px 0 0}
@@ -675,18 +683,18 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 <section class="ins" id="unl" hidden></section>
 <section class="ins" id="cmp" hidden></section>
 <section class="notes" id="notes">
-  <h2>The top 100 in words</h2>
+  <h2>The Top 100 in words</h2>
   <p class="wide">@@B@@</p>
   <h2>How to use this page</h2>
   <p>Select any row or map block to open its details beside the list. With details open, <kbd>&uarr;</kbd> and <kbd>&darr;</kbd> move through the list and <kbd>Esc</kbd> closes them. Press <kbd>/</kbd> to search by name, ticker, sector or country, and <kbd>Enter</kbd> to open the first match. Stars are saved in this browser only.</p>
-  <p>The Extra column menu swaps the last number column. Choosing a column also sorts the list by it. Copy as CSV copies the rows you see, with every column. The Cut line tab shows who is close to entering or leaving the top 100, and it logs every entry and exit. The Unlocks tab puts lockup releases and share issues in date order, and a calendar app can follow them. The Insights tab adds up the 100 companies, and it shows how much of their change came from share prices, share counts and exchange rates. The Compare tab puts up to 6 columns side by side, and each column has its own date. A small arrow under a rank shows places gained or lost over the chosen period, among all the names followed here. A search also finds the followed names below rank 100.</p>
+  <p>The Extra column menu swaps the last number column. Choosing a column also sorts the list by it. Copy as CSV copies the rows you see, with every column. The Cut line tab shows who is close to entering or leaving the Top 100, and it logs every entry and exit. The Unlocks tab puts lockup releases and share issues in date order, and a calendar app can follow them. The Insights tab adds up the 100 companies, and it shows how much of their change came from share prices, share counts and exchange rates. The Compare tab puts up to 6 columns side by side, and each column has its own date. A small arrow under a rank shows places gained or lost over the chosen period, among all the names followed here. A search also finds the followed names below rank 100.</p>
   <p>Select the date at the top right to see the page at any earlier US close. In the calendar, the color of a day is the total change of the 100 companies on that day. In Compare, each column has its own calendar, so you can put a company next to its own past or next to another company on another date.</p>
   <p>This page is rebuilt every evening after the US market close from Yahoo Finance daily closes. Prices are the close on {{SNAPFULL}}, read on {{READ}}. Gold, silver, platinum and Bitcoin are the price when read.{{STALELIST}} <span id="n-missing"></span></p>
   <h2>A page for each company</h2>
   <p class="wide">Each company has a page of its own. Open it from the details of the company, or type the ticker after the address of this site, as in top100marketcap.com/NVDA. When you share such a page, the link shows a picture with the latest value.</p>
   @@P@@
   <h2>A page for each day and each year</h2>
-  <p class="wide">Every US close since December 1, 2025 has a page with the 100 largest companies of that day, and it names the companies that came in and dropped out. Put the date after the address of this site, as in top100marketcap.com/2026-03-31. A weekend or a holiday leads to the close before it. The page of a year shows each close as a lamp. Below the lamps it lists who came in, who dropped out and why, and the ten largest companies at the end of every month. <a href="https://top100marketcap.com/{{YEAR}}/">Open the year {{YEAR}}</a>.</p>
+  <p class="wide">Every US close since December 1, 2025 has a page with the 100 largest companies of that day, and it names the companies that came in and dropped out. Put the date after the address of this site, as in top100marketcap.com/2026-03-31. A weekend or a holiday leads to the close before it. The page of a year shows each close as a lamp. Below the lamps it lists who came in, who dropped out and why, and the Top 10 at the end of every month. <a href="https://top100marketcap.com/{{YEAR}}/">Open the year {{YEAR}}</a>.</p>
   <h2>A page for the unlock calendar</h2>
   <p class="wide">Before a company goes public, the people who own its shares often agree to keep them for a set time. The calendar shows when such a lockup ends, how many shares it sets free and what they are worth. It lists new shares and large buyback offers as well. <a href="https://top100marketcap.com/unlocks/">Open the unlock calendar</a>.</p>
   <h2>How each number is made</h2>
@@ -735,7 +743,7 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
   <h2>Limits to keep in mind</h2>
   <ul>
     <li>The page takes the 100 largest of the companies it follows, so a company enters or leaves the list by itself. Once a week it also reads the value of about 300 other large companies. One that comes close to rank 100 is added by hand.</li>
-    <li>Group figures follow today's members. They do not rebuild who was in the top 100 a week or a month ago, so a name that just entered or left a group is not tracked. The Cut line tab lists the names that entered or left the top 100, and the page of a year compares its first and its last list.</li>
+    <li>On the Insights tab, a change over 7 days or more follows the companies that were the 100 largest at the start. The change of one day follows today's 100 companies, and so do the tables of countries and sectors. They leave out a name that has just dropped out. The Cut line tab lists the names that came in or dropped out, and the page of a year compares its first and its last list.</li>
     <li>The log on the Cut line tab starts at the Dec 1, 2025 close. Its rows before Dec 29, 2026 were worked out later from the stored closes and share counts. The pages of past days are worked out again after every close, so a corrected share count changes them.</li>
     <li>The history chart in the details shows each name's own past value. The page of a day holds the ranking of that day.</li>
     <li>For shares listed outside the US, the changes leave out currency moves against the dollar. The card “Why the value changed” in the details shows what the exchange rate added or took away.</li>
@@ -743,7 +751,7 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
     <li>The issuance and unlock lists come from company filings, exchange notices and lockup trackers, and each row links to its source. New events are added by hand, so a recent one can be missing. In the details of a company, percentages use the latest float and fully diluted counts.</li>
     <li>Many unlocks follow an earnings report, and their day is an estimate until the company sets the date of the report. When an estimated day has passed, the event stays on top of the Unlocks list until a source confirms it.</li>
     <li>The value of a coming unlock uses the price on the page. The price on the day itself will be another one.</li>
-    <li>Earlier dates rank the companies followed here. At the end of December 2026, about 300 large companies outside the list were checked against every close since Dec 1, 2025, and each one that had been in the top 100 was added. A company appears from its first day of trading. Valuation and business figures are shown for the latest close only.</li>
+    <li>Earlier dates rank the companies followed here. At the end of December 2026, about 300 large companies outside the list were checked against every close since Dec 1, 2025, and each one that had been in the Top 100 was added. A company appears from its first day of trading. Valuation and business figures are shown for the latest close only.</li>
     <li>Companies close their books on different days, so the 12 months behind sales and profit differ. The details name the last day. Some companies report only twice a year.</li>
     <li>For most US companies, sales and profit change on the evening of the day on which the full report reaches the SEC. That can be some weeks after the company announces its results. The page checks each new report against the older ones first, and a report with a surprise in it waits for a person. The reports of the other companies are entered by hand once a week. A &sect; marks a figure whose 12 months ended more than 240 days before the snapshot.</li>
     <li>Banks print income in another way than other companies. Their revenue here is net interest income plus fees and other income, or the total that the bank itself prints.</li>
@@ -770,7 +778,7 @@ a.ib:hover,button.ib:hover{border-color:var(--ink);background:color-mix(in srgb,
 .p-top .where{margin-left:auto;font:400 12px/1 var(--num);color:var(--muted)}
 .p-head{display:flex;gap:14px;align-items:flex-start}
 .p-head .av{width:60px;height:60px;border-radius:8px;font-size:26px}
-.p-head h2{font:800 expanded 25px/1.08 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.p-head h2{font:800 expanded 25px/1.08 var(--head);letter-spacing:0;margin:0;text-wrap:balance}
 .p-head .tk{font:500 12.5px/1 var(--num);color:var(--muted);margin-top:6px;display:block}
 .p-head .cgo{display:inline-block;margin:11px 0 0}
 .p-desc{margin:0;color:var(--muted);font-size:14.5px}
@@ -784,7 +792,7 @@ a.ib:hover,button.ib:hover{border-color:var(--ink);background:color-mix(in srgb,
 .st .k{font-size:11.5px;color:var(--muted)}
 .st .v{font:600 16px/1.3 var(--num);overflow-wrap:anywhere}
 .st .s{font-size:11.5px;color:var(--muted);line-height:1.3}
-.card h3{font:800 expanded 16px/1.2 var(--display);margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.card h3{font:800 expanded 16px/1.2 var(--head);margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .card h3 small{font:500 12.5px/1 var(--num);color:var(--muted)}
 .shc table{width:100%;border-collapse:collapse;margin:14px 0 0;font-size:13px}
 .shc th{position:static;background:none;font:600 11.5px/1.25 var(--body,inherit);color:var(--muted);text-align:right;vertical-align:bottom;padding:0 0 5px 8px;border-bottom:1px solid var(--line)}
@@ -1019,7 +1027,7 @@ function curve(full){
   let c = 0;
   const pt = full.map((r,i) => { c += r.m; return [i + 1, 100 * c / tot]; });
   const X = n => L + (W - L - Rt) * n / 100, Y = v => T + (H - T - B) * (1 - v / 100);
-  let s = '<svg class="ch" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Cumulative share of the top 100 by rank">';
+  let s = '<svg class="ch" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Cumulative share of the Top 100 by rank">';
   [0,25,50,75,100].forEach(g => { s += '<line class="grid" x1="' + L + '" x2="' + (W - Rt) + '" y1="' + Y(g).toFixed(1) + '" y2="' + Y(g).toFixed(1) + '"/><text class="ax" x="' + (L - 6) + '" y="' + (Y(g) + 4).toFixed(1) + '" text-anchor="end">' + g + "%</text>"; });
   [1,25,50,75,100].forEach(n => { s += '<text class="ax" x="' + X(n).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + n + "</text>"; });
   s += '<line class="eq" x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(100) + '" y2="' + Y(100) + '"/>';
@@ -1153,13 +1161,13 @@ function groupOf(k, lo, hi){
   const a = k === "d1" ? null : fromDay(k), row = t => R.companies.find(r => r.t === t) || D.rows.find(r => r.t === t);
   if (a !== null){ const g = heldFrom(a, state.day, lo, hi); g.rows.forEach(x => { x.r = row(x.t); }); return g; }
   const L = R.companies.slice(lo, hi), g = aggOf(L, k);
-  return Object.assign(g, {rows:L.filter(r => thenOf(r, k) !== null).map(r => ({r:r, then:thenOf(r, k), now:r.m, c:r[k]}))});
+  return Object.assign(g, {rows:L.filter(r => thenOf(r, k) !== null).map(r => ({r:r, then:thenOf(r, k), now:r.m, c:chgOf(r, k)}))});
 }
 const BASIS = "Figures over 7 days or more follow the companies that were the 100 largest at the start, with their price moves in US dollars. The 1-day figures follow today\u2019s 100 companies in their listing currency.";
 
 const mv1 = v => Math.abs(v) < 0.05 ? "did not move" : (v > 0 ? "gained " : "lost ") + Math.abs(v).toFixed(1) + "%", sh1 = v => (100 * v).toFixed(1) + "%", pt1 = v => Math.abs(v).toFixed(1) + (Math.abs(v).toFixed(1) === "1.0" ? " point" : " points");
 const shortN = n => esc(n.replace(/ \(.*| Platforms$| Hathaway$| Technology$/, ""));
-const big0 = v => (v > 0.049 ? "+" : v < -0.049 ? "\u2212" : "") + Math.abs(v).toFixed(1) + "%", dif = v => (v > 0.049 ? "+" : v < -0.049 ? "\u2212" : "") + pt1(v), tril = v => "$" + (v / 1e12).toFixed(2) + " T";
+const big0 = v => (v > 0.049 ? "+" : v < -0.049 ? "\u2212" : "") + Math.abs(v).toFixed(1) + "%", dif = v => (v > 0.049 ? "+" : v < -0.049 ? "\u2212" : "") + pt1(v), tril = v => "$" + (v / 1e12).toFixed(2) + "\u00a0T";
 const gr1 = v => Math.abs(v) < 0.05 ? "did not change" : (v > 0 ? "rose " : "fell ") + Math.abs(v).toFixed(1) + "%";
 // The months up to day n, each from the last close of the month before. A month that is still running ends on day n.
 function monthsTo(n){
@@ -1190,8 +1198,6 @@ function headline(x){
   if (Math.abs(hi) < 0.5 && lo < 0) return "T" + last.slice(1) + " is losing value while t" + first.slice(1) + " stands still";
   return hi < 0 ? "T" + last.slice(1) + " is losing value faster than t" + first.slice(1) : lo < 0 ? first + " is growing while " + last + " is losing value" : first + " is growing faster than " + last;
 }
-// In Anybody the h stands a good deal taller than the T, which looks wrong in "The". Larger capitals and figures bring both to one height.
-const even = t => t.replace(/[A-Z0-9]+/g, '<span class="hc">$&</span>');
 // What a change of the percentage of the Top 100 is called.
 const wayOf = (k, pts) => Math.abs(pts) < EDGE(k) ? "holding steady" : pts > 0 ? "expanding" : "contracting";
 function deck(x){
@@ -1264,7 +1270,7 @@ function readHtml(){
   const row = (name, q, v, pts) => { const way = wayOf(k, pts), pc = s => sh1(s[q] / s.t100); return '<tr><th scope="row">' + name + '</th><td><b class="' + (v >= 0.05 ? "up" : v <= -0.05 ? "down" : "") + '">' + big0(v) + "</b><span>" + tril(x.s0[q]) + " to " + tril(x.s1[q]) + "</span></td><td>" + (q === "t100" ? "<b>100%</b>" : '<b class="' + (way === "expanding" ? "up" : way === "contracting" ? "down" : "") + '">' + way.charAt(0).toUpperCase() + way.slice(1) + "</b><span>" + pc(x.s0) + " to " + pc(x.s1) + "</span>") + "</td></tr>"; };
   const d0 = dLong(x.a), d1 = state.day === null ? "{{SNAPLONG}}" : dLong(x.n), back = pro.length + " of " + C.length + " checks back this read", new50 = valsAt(state.day).top.slice(0, 50).filter(c => x.came.some(q => q.t === c.t)).slice(0, 2).map(c => shortN(c.n));
   const day = n => x.a + 300 < x.n ? dLong(n) : dShort(n), m5 = s => sh1((s.t50 - s.t10) / s.t100);
-  let h = '<section class="read" id="j-read"><div class="rl"><p class="rk">The market read <span>' + d0 + " to " + d1 + "</span></p><h2>" + even(headline(x)) + '</h2><p class="rd">' + deck(x) + "</p>" +
+  let h = '<section class="read" id="j-read"><div class="rl"><p class="rk">The market read <span>' + d0 + " to " + d1 + "</span></p><h2>" + headline(x) + '</h2><p class="rd">' + deck(x) + "</p>" +
     '<div class="rc"><div class="seg" role="group" aria-label="Period of the market read">' + K.map(q => '<button type="button" data-r="' + q + '" aria-pressed="' + (q === k) + '"' + (have.indexOf(q) < 0 ? ' disabled title="The ranking starts on ' + dLong(SESS[0]) + '"' : "") + ">" + RD[q] + "</button>").join("") + '</div><button type="button" class="chip" data-jump="j-argue">' + (x.side ? back : "See both sides") + "</button></div></div>" +
     '<div class="rr"><table class="rt" aria-label="Value and percentage of each group"><thead><tr><th scope="col">Group</th><th scope="col">Total market value</th><th scope="col">Percentage<br>of the Top&nbsp;100</th></tr></thead><tbody>' + row("Top 10", "t10", x.v10, x.pts) + row("Top 50", "t50", x.v50, x.p50) + row("Top 100", "t100", x.v100, 0) + "</tbody></table><p>The Top 50 includes the Top 10. Ranks 11 to 50 alone went from " + m5(x.s0) + " to " + m5(x.s1) + " of the Top 100. Each day counts the companies that hold the ranks on that day" + (new50.length ? ", so new listings such as " + joined(new50) + " count" : "") + ".</p></div></section>";
 
@@ -1326,7 +1332,7 @@ function renderInsights(){
   const full = R.companies, tot = wsum(full, r => r.m), p = state.period, HEAD = {d1:"1 day", d7:"7 days", d30:"30 days"}, C = D.ctx || {}, all = D.agg && D.agg.all && D.agg.all.total ? D.agg.all : null;
   const on = all && D.agg.asof, share = all && (100 * wsum(topAt(dn(on)), r => r.m) / all.total).toFixed(1) + "%";   // both sides at the close of the last full count
   const card = (title, take, body, src, id) => '<div class="aggc"' + (id ? ' id="' + id + '"' : "") + "><h3>" + title + "</h3>" + (take ? '<p class="take">' + take + "</p>" : "") + body + (src ? '<p class="src">' + src + "</p>" : "") + "</div>";
-  let h = readHtml() + '<div class="ihead" id="j-add"><div><h2>' + even("What the Top " + full.length + " adds up to") + '</h2><p>Size, change, concentration, make-up and valuation. Every figure is computed from the rows in the Companies list, ' + (state.day === null ? "at the {{SNAPLONG}} close" : "at the " + dLong(state.day) + " close") + '. The list ranks companies with listed shares. It takes the largest of the ' + ALL.companies.length + ' that this site follows. SpaceX listed in June 2026 and Anthropic in November 2026.</p></div>' +
+  let h = readHtml() + '<div class="ihead" id="j-add"><div><h2>What the Top ' + full.length + ' adds up to</h2><p>Size, change, concentration, make-up and valuation. Every figure is computed from the rows in the Companies list, ' + (state.day === null ? "at the {{SNAPLONG}} close" : "at the " + dLong(state.day) + " close") + '. The list ranks companies with listed shares. It takes the largest of the ' + ALL.companies.length + ' that this site follows. SpaceX listed in June 2026 and Anthropic in November 2026.</p></div>' +
     '<div class="seg" role="group" aria-label="Period for the change figures">' + ["d1","d7","d30"].map(k => '<button type="button" data-p="' + k + '" aria-pressed="' + (k === p) + '">' + (k === "d1" && state.day === null ? "Today" : HEAD[k]) + "</button>").join("") + "</div></div>";
 
   let st = '<div class="st"><div class="k">Combined value</div><div class="v">' + cap(tot) + '</div><div class="s">' + full.length + ' companies</div></div>';
@@ -1428,7 +1434,7 @@ function crossings(t, n){
   if (LOG) LOG.days.forEach(d => { if (dn(d[0]) <= n) [d[3], d[4]].forEach((side, i) => side.forEach(x => { if (x[0] === t) out.push([dn(d[0]), !i, x[1], x[2]]); })); });
   return out;
 }
-// The top 100 after the last logged close, and what changed on the page since then.
+// The Top 100 after the last logged close, and what changed on the page since then.
 function sinceLog(){
   if (!LOG || state.day !== null) return {came:[], left:[]};
   const was = new Set(LOG.first), now = new Set(R.companies.map(r => r.t));
@@ -1516,10 +1522,11 @@ const mKey = n => dt(n).getUTCFullYear() * 12 + dt(n).getUTCMonth(), mName = k =
 const sig3 = v => String(+v.toPrecision(3)), usd3 = v => "$" + (v >= 999.5e9 ? sig3(v / 1e12) + " T" : v >= 999.5e6 ? sig3(v / 1e9) + " B" : sig3(v / 1e6) + " M");
 const usdW = v => "$" + (v >= 999.5e9 ? sig3(v / 1e12) + " trillion" : v >= 999.5e6 ? sig3(v / 1e9) + " billion" : sig3(v / 1e6) + " million");
 const cnt3 = n => n >= 999.5 ? sig3(n / 1e3) + " B" : sig3(n) + " M", cntW = n => n >= 999.5 ? sig3(n / 1e3) + " billion" : sig3(n) + " million";
-// What one share was worth on day n, in dollars. With two listings, the events here are shares of the main one.
+// What one share was worth on day n, in dollars. With two listings, the events here are shares of the main one. The last close counts for two weeks,
+// because exchanges pause that long: Taiwan closes for 12 days at the lunar new year.
 function perShare(t, n){
   const b = baseRow(t), o = b && (n >= SNAP ? b : rowAt(b, n));
-  if (!o || !o.pd || (n < SNAP && n - dn(o.pd) > 5)) return null;
+  if (!o || !o.pd || (n < SNAP && n - dn(o.pd) > 14)) return null;
   return b.ls ? o.p : o.m / (HX.sh[t].now[1] * 1e6 * shareAt(t, dn(o.pd)));
 }
 // An event is worth its shares at the close of its own day, or at the close on the page when it is still to come.
@@ -1536,6 +1543,8 @@ const comingUp = at => EVS.filter(x => !x.e.o && x.d > at);
 const isLate = (x, at) => !!x.e.e && x.d <= at && at >= SNAP, isDue = (x, at) => x.d > at || isLate(x, at);
 // The unlocks that count in a total are the coming ones that have a number.
 const counted = (list, days) => list.filter(x => x.e.k === "unlock" && x.e.n && !(x.d > days)), worthOf = (list, at) => list.reduce((a,x) => a + (evWorth(x, at) || 0), 0);
+// Shares of a company that is not listed yet have no price, so a day before the listing shows how many there are.
+const worthOr = (list, at, money, count) => { const v = worthOf(list, at); return v ? money(v) : count(list.reduce((a,x) => a + (x.e.n || 0), 0)) + " shares"; };
 // The next unlock: its day and every release on that day.
 function nextUnlock(at){
   const up = counted(comingUp(at)), a = up.filter(x => x.d === up[0].d);
@@ -1570,7 +1579,7 @@ function monthChart(ms){
   const max = Math.max.apply(null, ms.map(m => m.m)), st = niceStep(max), top = Math.ceil(max / st - 1e-9) * st, hi = ms.findIndex(m => m.m === max), first = ms.findIndex(m => m.m > 0), y = v => (100 * v / top).toFixed(2) + "%";
   let h = '<div class="ulg">' + byName(ms.reduce((a,m) => { Object.keys(m.by).forEach(c => { a[c] = (a[c] || 0) + m.by[c]; }); return a; }, {})).map(c => '<span><i style="background:' + uCol(c[2]) + '"></i>' + esc(c[0]) + "</span>").join("") + '</div><div class="uch">';
   for (let g = 0; g <= top + st / 2; g += st) h += '<i style="bottom:' + y(g) + '"><span>' + capShort(g) + "</span></i>";
-  return h + "<div>" + ms.map((m,i) => '<button type="button" class="um" data-um="' + m.k + '" aria-label="' + mName(m.k) + ": " + (m.m ? usdW(m.m) + ". " + byName(m.by).map(c => esc(c[0]) + " " + usdW(c[1])).join(", ") : "no unlock") + '">' +
+  return h + "<div>" + ms.map((m,i) => '<button type="button" class="um" data-um="' + m.k + '" aria-label="' + mName(m.k) + ": " + (m.m ? usdW(m.m) + ". " + byName(m.by).map(c => esc(c[0]) + " " + usdW(c[1])).join(", ") : m.list.length ? "no price yet" : "no unlock") + '">' +
     byName(m.by).map(c => '<u style="height:' + y(c[1]) + ";background-color:" + uCol(c[2]) + '"></u>').join("") + (i === hi || i === first ? (i === hi ? "<b>" : '<b class="fst">') + usd3(m.m) + "</b>" : "") + "<em>" + MON[m.k % 12].replace(/(.)(.*)/, "$1<span>$2</span>") + (i && m.k % 12 ? "" : "<small>" + Math.floor(m.k / 12) + "</small>") + "</em></button>").join("") + "</div></div>";
 }
 function agenda(at){
@@ -1592,7 +1601,7 @@ function lockedCard(at){
   const rows = Object.keys(g).map(t => g[t]).filter(c => c.n).sort((a,b) => b.m - a.m); if (!rows.length) return "";
   const pc = c => Math.min(100, 100 * c.n / allShares(c.t)), bar = c => '<i style="width:' + pc(c).toFixed(1) + "%;background:" + uCol(c.t) + '"></i>';
   return '<div class="aggc evt"><h3>Still locked, by company</h3><p class="take">' + esc(nameOf(rows[0].t)) + " has " + cntW(rows[0].n) + " shares left to release, " + pct1(pc(rows[0])) + ' of all its shares. The bars show the locked part of each company.</p><table><thead><tr><th class="l">Company</th><th class="hn"></th><th>% of all shares</th><th class="hn">Shares</th><th class="hn">Value</th><th class="hn">Next release</th><th class="hn">Last release</th></tr></thead><tbody>' +
-    rows.map(c => '<tr><td class="l">' + goTo(c.t) + (c.more ? "<small>plus a release that has no number yet</small>" : "") + '<small class="vn mt">' + bar(c) + '</small></td><td class="hn mtc"><span class="mt">' + bar(c) + "</span></td><td>" + pct1(pc(c)) + '<small class="vn">' + cnt3(c.n) + "<br>" + usd3(c.m) + '</small></td><td class="hn">' + cnt3(c.n) + '</td><td class="hn">' + usd3(c.m) + '</td><td class="hn dt">' + evDay(c.a) + '</td><td class="hn dt">' + evDay(c.z) + "</td></tr>").join("") + "</tbody></table></div>";
+    rows.map(c => '<tr><td class="l">' + goTo(c.t) + (c.more ? "<small>plus a release that has no number yet</small>" : "") + '<small class="vn mt">' + bar(c) + '</small></td><td class="hn mtc"><span class="mt">' + bar(c) + "</span></td><td>" + pct1(pc(c)) + '<small class="vn">' + cnt3(c.n) + (c.m ? "<br>" + usd3(c.m) : "") + '</small></td><td class="hn">' + cnt3(c.n) + '</td><td class="hn">' + (c.m ? usd3(c.m) : '<span class="na">&ndash;</span>') + '</td><td class="hn dt">' + evDay(c.a) + '</td><td class="hn dt">' + evDay(c.z) + "</td></tr>").join("") + "</tbody></table></div>";
 }
 function unlCsv(){
   const q = v => /[",]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v, open = x => x.d > dn("9000-01-01");
@@ -1608,19 +1617,19 @@ function renderUnl(){
   let h = '<div class="ihead"><div>';
   if (nx){
     const x = nx.list[0], one = nx.list.every(y => y.t === x.t), n = nx.list.reduce((a,y) => a + y.e.n, 0), f = one ? floatAt(x.t, at) : null;
-    h += "<h2>" + usdW(nx.m) + (past ? " was next to unlock, " : " unlocks ") + (nx.w ? low1(nx.w) : "on " + dWord(nx.d) + (yearOn(at) === dt(nx.d).getUTCFullYear() || nx.d - at < 120 ? "" : ", " + dt(nx.d).getUTCFullYear())) + "</h2><p>" +
+    h += "<h2>" + worthOr(nx.list, at, usdW, cntW) + (past ? (nx.m ? " was" : " were") + " next to unlock, " : nx.m ? " unlocks " : " unlock ") + (nx.w ? low1(nx.w) : "on " + dWord(nx.d) + (yearOn(at) === dt(nx.d).getUTCFullYear() || nx.d - at < 120 ? "" : ", " + dt(nx.d).getUTCFullYear())) + "</h2><p>" +
       (one ? cntW(n) + " " + goTo(x.t) + " shares can trade from that day" + (f ? ", " + pct1(100 * n / f) + " of the shares that trade freely " + (past ? "then" : "now") : "") + "." : "Shares of " + nx.list.map(y => goTo(y.t)).filter((v,i,a) => a.indexOf(v) === i).join(" and ") + " can trade from that day.") +
       " An unlock is the most that can be sold, and the holders may keep their shares. Values are " + close + ".</p>";
   } else h += "<h2>Unlocks and new shares</h2><p>No unlock with a number and a day is stored after " + dLong(at) + ".</p>";
   h += (past ? "" : '<p><a href="' + SITE + 'unlocks/">Open the calendar as a page that you can share</a></p>') + "</div></div>";
   const ms = unlockMonths(at), tot = ms.reduce((a,m) => a + m.m, 0), hi = ms.reduce((a,m) => m.m > a.m ? m : a, ms[0]);
   const near = days => counted(comingUp(at), at + days);
-  const tile = days => { const l = near(days); return "<div><b>" + (l.length ? usd3(worthOf(l, at)) : "$0") + "</b>next " + days + " days<br>" + l.length + (l.length === 1 ? " unlock" : " unlocks") + "</div>"; };
+  const tile = days => { const l = near(days); return "<div><b>" + (l.length ? worthOr(l, at, usd3, cnt3) : "$0") + "</b>next " + days + " days<br>" + l.length + (l.length === 1 ? " unlock" : " unlocks") + "</div>"; };
   const top = near(90).sort((a,b) => evWorth(b, at) - evWorth(a, at))[0];
   if (tot){
     const big = hi.list.slice().sort((a,b) => evWorth(b, at) - evWorth(a, at))[0], bv = evWorth(big, at);
     h += '<div class="igrid"><div class="aggc"><h3>What unlocks each month</h3><p class="take">' + usdW(tot) + " of shares " + (past ? "were due to leave" : "leave") + " their lockups in these 12 months. " + MONL[hi.k % 12] + " is the largest month" + (hi.list.length > 1 ? ", and " + (big.e.h ? esc(big.e.h) + "\u2019s " + esc(nameOf(big.t)) + " shares" : "one " + esc(nameOf(big.t)) + " release") + " make" + (big.e.h ? "" : "s") + " up " + usdW(bv) + " of it" : "") + ".</p>" + monthChart(ms) +
-      '<p class="src">Select a month to see its dates.</p></div><div class="icol"><div class="aggc"><h3>How soon</h3><p class="take">' + (top ? "The largest release in the next 90 days " + (past ? "was due " : "comes ") + (top.e.w ? low1(evDay(top)) : "on " + dLong(top.d)) + ": " + cntW(top.e.n) + " " + esc(nameOf(top.t)) + " shares, worth " + usdW(evWorth(top, at)) + "." : "No unlock is due in the next 90 days.") + '</p><div class="sums">' + tile(30) + tile(90) + tile(180) + "</div></div>" + feedCard() + "</div></div>";
+      '<p class="src">Select a month to see its dates.</p></div><div class="icol"><div class="aggc"><h3>How soon</h3><p class="take">' + (top ? "The largest release in the next 90 days " + (past ? "was due " : "comes ") + (top.e.w ? low1(evDay(top)) : "on " + dLong(top.d)) + ": " + cntW(top.e.n) + " " + esc(nameOf(top.t)) + " shares" + (evWorth(top, at) ? ", worth " + usdW(evWorth(top, at)) : "") + "." : "No unlock is due in the next 90 days.") + '</p><div class="sums">' + tile(30) + tile(90) + tile(180) + "</div></div>" + feedCard() + "</div></div>";
   } else h += feedCard();
   h += agenda(at);
   const open = EVS.filter(x => x.e.o && isDue(x, at)), done = EVS.filter(x => !isDue(x, at)).reverse();
@@ -2013,8 +2022,8 @@ function renderHero(){
   $("h-total").textContent = "$" + (total/1e12).toFixed(1) + " trillion";
   $("h-what").innerHTML = state.day !== null ? "in the " + full.length + " largest " + (state.view === "companies" ? "public companies on " : "assets on ") + dLong(state.day) : state.view === "companies" ? "in the 100 largest public companies" + yearLine() : "in the 100 largest assets of any kind";
   if (state.view === "companies" && full.length === TOP) $("h-what").innerHTML += '<br><a href="#cutline">It ' + (state.day === null ? "takes " : "took ") + usd1(full[TOP - 1].m) + " B to get in</a>";
-  const nx = state.view === "companies" ? nextUnlock(state.day === null ? SNAP : state.day) : null;
-  if (nx) $("h-what").innerHTML += '<br><a href="#unlocks">Next unlock: ' + esc(nameOf(nx.list[0].t)) + ", " + usd3(nx.m) + (nx.w ? " " + low1(esc(nx.w)) : " on " + dShort(nx.d)) + "</a>";
+  const at = state.day === null ? SNAP : state.day, nx = state.view === "companies" ? nextUnlock(at) : null;
+  if (nx) $("h-what").innerHTML += '<br><a href="#unlocks">Next unlock: ' + esc(nameOf(nx.list[0].t)) + ", " + worthOr(nx.list, at, usd3, cnt3) + (nx.w ? " " + low1(esc(nx.w)) : " on " + dShort(nx.d)) + "</a>";
   const have = full.filter(r => chgOf(r, p) !== null);
   const up = have.filter(r => chgOf(r, p) > 0.004).length, down = have.filter(r => chgOf(r, p) < -0.004).length;
   $("h-breadth").innerHTML = '<b class="up">' + up + ' up</b><b class="down">' + down + " down</b><i>" + PLABEL[p] + "</i>";
@@ -2031,10 +2040,10 @@ function renderHero(){
   $("n-missing").textContent = miss ? "A dash in the 30-day column means there is no close from " + (state.day === null ? "{{D30REF}}" : dShort(state.day - 30)) + ". That applies to " + miss + (miss === 1 ? " row" : " rows") + " in this view." : "";
 }
 
-// The first ten like a timing tower: the leader's value, then how far each one is behind the place above.
+// The Top 10 like a timing tower: the leader's value, then how far each one is behind the place above.
 function renderTower(){
   const top = R[state.view].slice(0, 10), mv = rankMoves(ALL[state.view], state.period);
-  $("tower").innerHTML = "<p><span>First ten</span><span>Behind the place above</span></p>" + top.map((r,i) =>
+  $("tower").innerHTML = "<p><span>Top 10</span><span>Behind the place above</span></p>" + top.map((r,i) =>
     '<a href="#' + slug(r.t) + '" data-t="' + esc(r.t) + '"' + (state.sel === r.t ? ' class="on"' : "") + '><span class="pos">' + r.rank + "</span>" + av(r) + '<span class="who">' + esc(r.n.replace(/ \(.*| Platforms$| Hathaway$/, "")) + (mv[r.t] ? moveTag(mv[r.t], state.period) : "") + '</span><span class="gap">' + (i ? "\u2212" + capShort(top[i - 1].m - r.m) : cap(r.m)) + "</span></a>").join("");
 }
 // The 30 largest moves of the period, twice in a row so that the tape can loop.
@@ -2077,7 +2086,7 @@ function renderAgg(target){
 
   const cell = a => a ? '<td><span class="' + (a.chg >= 0 ? "up" : "down") + '">' + pct(a.chg) + "</span><small>" + money(a.now - a.then) + (a.miss ? "*" : "") + "</small></td>" : '<td class="na">&ndash;</td>';
   const aR = {}; KS.forEach(k => { aR[k] = grp(k, 10, TOP); });
-  const valsOf = k => co ? a100[k].rows.map(x => x.c) : full.map(r => r[k]);
+  const valsOf = k => co ? a100[k].rows.map(x => x.c) : full.map(r => chgOf(r, k));
   const avgCell = k => { const v = valsOf(k).filter(x => x !== null && x !== undefined), a = v.reduce((x,y) => x + y, 0) / v.length;
     return '<td><span class="' + (a >= 0 ? "up" : "down") + '">' + pct(a) + "</span><small>" + v.length + " names" + (v.length < full.length ? "*" : "") + "</small></td>"; };
   const LA = (label, v, sub) => '<tr><td class="l">' + label + (sub ? "<small>" + sub + "</small>" : "") + '<small class="vn">' + v + '</small></td><td class="hn">' + v + "</td>";
@@ -2114,7 +2123,7 @@ function renderAgg(target){
   }
   const miss30 = co ? 0 : a100.d30.miss;
   const fn30 = miss30 ? '<p class="fn">* Like for like. Leaves out ' + full.filter(r => r.d30 === null || r.d30 === undefined).map(r => esc(r.n)).join(", ") + ", which " + (miss30 === 1 ? "has" : "have") + " no price 30 days ago.</p>" : "";
-  const note = co ? "Total change: " + BASIS + " Concentration compares the ten largest companies of each day with the 100 largest of the same day." : "Each figure follows today's members and compares each name's value now with its own value then. Names that entered or left a group in between are not tracked. Changes for shares listed outside the US are in the listing currency, so currency moves are left out." +
+  const note = co ? "Total change: " + BASIS + " Concentration compares the Top 10 of each day with the Top 100 of the same day." : "Each figure follows today's members and compares each name's value now with its own value then. Names that entered or left a group in between are not tracked. Changes for shares listed outside the US are in the listing currency, so currency moves are left out." +
     (miss30 ? " The 30-day figures marked * are like for like. They leave out " + full.filter(r => r.d30 === null || r.d30 === undefined).map(r => esc(r.n) + " (" + cap(r.m) + ")").join(", ") + ", with no price 30 days ago, on both sides. That newly listed value also lowers the Top 10's percentage now by " + Math.abs((tot10 / tot100 - a10.d30.now / a100.d30.now) * 100).toFixed(2) + " points." : "");
   $(target || "agg").innerHTML = '<div class="aggc" data-j="j-change"><h3>Total change</h3><p>How much value each group gained or lost. The average name row shows the change of a typical name, because the totals follow the largest names.</p><table><thead>' + headA + "</thead><tbody>" + rowsA + "</tbody></table>" + fn30 + '<p class="verdict">' + verdictA + "</p></div>" +
     '<div class="aggc" data-j="j-conc"><h3>Concentration</h3><p>A rising share means value is gathering in fewer names. The equal-size equivalent is the number of same-sized names that would be just as concentrated, so a lower number means more concentration. The small figure is the change since then.</p><table><thead>' + headC + "</thead><tbody>" + rowsC + "</tbody></table>" + fn30 + (verdict ? '<p class="verdict">' + verdict + "</p>" : "") + "</div>" +
@@ -2273,9 +2282,9 @@ function pstat(k, v, why){
   return stat(k, pct(v), v > 0.004 ? "up" : v < -0.004 ? "down" : "");
 }
 function peers(r){
-  if (r.k !== "co") return {label:"Other " + (r.k === "etf" ? "ETFs" : r.k === "metal" ? "metals" : "assets") + " in the top 100", rows:D.rows.filter(x => x.k !== "co" && x.t !== r.t && (r.k === "crypto" || x.k === r.k)).sort((a,b) => b.m - a.m).slice(0,5)};
-  let p = R.companies.filter(x => x.t !== r.t && r.ind && x.ind === r.ind), label = "Same industry in the top 100";
-  if (p.length < 3){ p = R.companies.filter(x => x.t !== r.t && r.sec && x.sec === r.sec); label = "Same sector in the top 100"; }
+  if (r.k !== "co") return {label:"Other " + (r.k === "etf" ? "ETFs" : r.k === "metal" ? "metals" : "assets") + " in the Top 100", rows:D.rows.filter(x => x.k !== "co" && x.t !== r.t && (r.k === "crypto" || x.k === r.k)).sort((a,b) => b.m - a.m).slice(0,5)};
+  let p = R.companies.filter(x => x.t !== r.t && r.ind && x.ind === r.ind), label = "Same industry in the Top 100";
+  if (p.length < 3){ p = R.companies.filter(x => x.t !== r.t && r.sec && x.sec === r.sec); label = "Same sector in the Top 100"; }
   p = p.sort((a,b) => Math.abs(Math.log(a.m / r.m)) - Math.abs(Math.log(b.m / r.m))).slice(0,5).sort((a,b) => b.m - a.m);
   return {label:label, rows:p};
 }
@@ -2326,7 +2335,7 @@ function placeCard(r){
   if (!to) return "";
   const at = state.day === null ? SNAP : state.day, on = x.rank <= TOP, g = toCross(x), nd = normalDay(r.t, at), ev = crossings(r.t, at).reverse();
   if (!ev.length && Math.abs(g) > 10) return "";
-  return '<div class="card shc"><h3>Place in the top 100</h3><dl>' + fact("Change that takes it " + (on ? "off" : "onto") + " the list", pct(g) + "<small>" + gapB(to.m - x.m) + ", level with " + esc(to.n) + " at #" + to.rank + "</small>", 1) +
+  return '<div class="card shc"><h3>Place in the Top 100</h3><dl>' + fact("Change that takes it " + (on ? "off" : "onto") + " the list", pct(g) + "<small>" + gapB(to.m - x.m) + ", level with " + esc(to.n) + " at #" + to.rank + "</small>", 1) +
     fact("Normal day<small>average daily price move, last 60 closes</small>", nd === null ? "" : "\u00b1" + nd.toFixed(1) + "%", 1) + "</dl>" +
     (ev.length ? '<table><thead><tr><th class="l">Logged at the close of</th><th>Rank</th><th>Value</th></tr></thead><tbody>' + ev.map(e => '<tr><td class="l"><b>' + dLong(e[0]) + '</b><span class="evk">' + (e[1] ? "Came in" : "Dropped out") + "</span></td><td>" + (e[2] ? "#" + e[2] : "&ndash;") + "</td><td>" + (e[3] ? "$" + e[3].toFixed(1) + " B" : "&ndash;") + "</td></tr>").join("") + "</tbody></table>" : "") +
     '<p class="cap"><a href="#cutline">See every company close to the cut line</a></p></div>';
@@ -2343,7 +2352,7 @@ function renderPane(r){
     '<button type="button" class="ib tx" data-cmp="' + esc(r.t) + '" aria-pressed="' + inC + '" title="' + (inC ? "Remove from Compare" : "Add to Compare" + (state.day === null ? "" : " at " + dLong(state.day))) + '">' + CMPICON + (inC ? "In Compare" : "Compare") + "</button>" +
     (cmp.length && inC ? '<a class="cgo" href="#compare">Compare ' + (cmp.length > 1 ? cmp.length + " " : "") + "\u2192</a>" : "") +
     "</div>";
-  h += '<div class="p-head">' + av(r) + "<div><h2>" + esc(r.n) + '</h2><span class="tk">' + esc(r.t) + (r.ex ? " · " + esc(r.ex) : "") + '</span><span class="where">' + (rc >= 0 ? "#" + (rc + 1) + " company · " : "") + "#" + (ra + 1) + " asset" + (rc >= TOP ? " · outside the top 100" : "") + (state.day === null ? "" : " \u00b7 " + dLong(state.day)) + "</span>" + (r.page ? '<a class="cgo" href="https://top100marketcap.com/' + r.page + '/">Open the full page</a>' : "") + "</div></div>";
+  h += '<div class="p-head">' + av(r) + "<div><h2>" + esc(r.n) + '</h2><span class="tk">' + esc(r.t) + (r.ex ? " · " + esc(r.ex) : "") + '</span><span class="where">' + (rc >= 0 ? "#" + (rc + 1) + " company · " : "") + "#" + (ra + 1) + " asset" + (rc >= TOP ? " · outside the Top 100" : "") + (state.day === null ? "" : " \u00b7 " + dLong(state.day)) + "</span>" + (r.page ? '<a class="cgo" href="https://top100marketcap.com/' + r.page + '/">Open the full page</a>' : "") + "</div></div>";
   if (state.day !== null && dn(r.pd) !== state.day) h += '<p class="cap" style="margin:0;font-size:12px;color:var(--muted)">' + (dn(r.pd) < state.day ? "No close on this day. The figures use the close of " : "No free source gives this company\u2019s daily closes. The figures use the close of ") + dLong(dn(r.pd)) + ".</p>";
   if (r.desc) h += '<p class="p-desc">' + esc(r.desc) + "</p>";
   h += '<div class="tags"><span class="tag k">' + KINDLONG[r.k] + "</span>" + (r.cats || []).slice(0, 4).map(c => '<span class="tag">' + esc(c) + "</span>").join("") + "</div>";
@@ -2553,7 +2562,7 @@ function start(saved){
   });
   const monthTip = (el, x, y) => {
     const m = unlockMonths(state.day === null ? SNAP : state.day).find(k => k.k === +el.dataset.um); if (!m) return;
-    tip.innerHTML = "<b>" + mName(m.k) + "</b><span>" + (m.m ? usd3(m.m) + ", " + m.list.length + (m.list.length === 1 ? " unlock" : " unlocks") : "No unlock") + "</span>" + byName(m.by).map(c => "<span>" + esc(c[0]) + " " + usd3(c[1]) + "</span>").join("");
+    tip.innerHTML = "<b>" + mName(m.k) + "</b><span>" + (m.list.length ? (m.m ? usd3(m.m) + ", " : "") + m.list.length + (m.list.length === 1 ? " unlock" : " unlocks") : "No unlock") + "</span>" + byName(m.by).map(c => "<span>" + esc(c[0]) + " " + usd3(c[1]) + "</span>").join("");
     tip.dataset.t = ""; tip.hidden = false;
     tip.style.left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, x + 14)) + "px";
     tip.style.top = (y + 18 + tip.offsetHeight > window.innerHeight ? y - tip.offsetHeight - 12 : y + 18) + "px";

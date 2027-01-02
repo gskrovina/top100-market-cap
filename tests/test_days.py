@@ -87,11 +87,11 @@ def test_a_company_page_shows_its_past_ranks(made):
     sessions, order = w["closes"]
     days = [d for d in sessions if CUT.START <= d <= w["snap"]]
     rank = lambda t: [(d, i + 1) for d in days for i, (x, _) in enumerate(order(d)) if x == t]
-    section = lambda a: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.search(r"<h2>Place in the top 100</h2>.*?</section>", page(site, a), re.S)[0]))
+    section = lambda a: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.search(r"<h2>Place in the Top 100</h2>.*?</section>", page(site, a), re.S)[0]))
     for t, a in (("NVDA", "nvidia"), ("SU.PA", "schneider-electric"), ("SPCX", "spacex")):
         there, end = [(k, d) for d, k in rank(t) if k <= 100], [k for d, k in rank(t) if d == dt.date(2025, 12, 31)]
         best, on = min(there)
-        assert f"Closes in the top 100 since Dec 1, 2025 {len(there)} of {len(days)}" in section(a), section(a)
+        assert f"Closes in the Top 100 since Dec 1, 2025 {len(there)} of {len(days)}" in section(a), section(a)
         assert re.search(rf"Best rank (first )?on {P.long(on)} #{best} ", section(a)), (section(a), best, on)
         assert "Rank at the end of 2025 " + ("not listed yet" if not end else f"#{end[0]}" if end[0] <= 100 else "below 100") in section(a), section(a)
     assert "earlier crossings" in section("schneider-electric") and "crossings" not in section("nvidia")
@@ -158,7 +158,7 @@ def test_a_year_ends_and_the_next_one_begins(tmp_path):
     came, left = y[y.index('id="in"'):y.index('id="out"')], y[y.index('id="out"'):]
     assert "It grew &amp; grew." in came and 'href="https://example.com/a"' in came and "<td>$10.00 B</td>" in came and "#2<small>$45.00 B</small>" in came and "+350%" in came
     assert "Bbb" in left and "Share price \u221225.0%" in left and "#2<small>$40.00 B</small>" in left and "<td>$30.00 B</td>" in left     # no rank below the list
-    guest = y[y.index("In the top 100 for a while"):y.index("Number one")]
+    guest = y[y.index("In the Top 100 for a while"):y.index("Number one")]
     assert "New" in guest and '#2<small><a href="/2026-12-30/">' in guest     # NEW was #3 on Jan 5 and #2 on Dec 30
     after = at("2027")
     assert "Rank 100 now" in after and "still going on" in after and "2027 so far" in after and "Bbb" in after[after.index('id="in"'):after.index('id="out"')]
