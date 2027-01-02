@@ -528,6 +528,7 @@ td.c-ctry,td.c-yr{font-family:var(--body)}
 .read::before{content:"";position:absolute;inset:0 -20px;z-index:-1;background:radial-gradient(circle,var(--led) 1.3px,transparent 1.7px) 0 0/9px 9px;-webkit-mask:radial-gradient(60% 75% at 84% 0,rgba(0,0,0,.55),transparent);mask:radial-gradient(60% 75% at 84% 0,rgba(0,0,0,.55),transparent)}
 @container (min-width:900px){.read{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center}}
 .read h2{font:italic 900 expanded clamp(29px,4.4vw,54px)/1.02 var(--display);letter-spacing:.005em;margin:0;text-wrap:balance}
+.hc{font-size:1.16em;line-height:0}
 .rk{margin:0 0 10px;font:600 13px/1.2 var(--body);color:var(--mark)}.rk span{color:var(--muted);font-weight:400;margin-left:6px}
 .rd{margin:16px 0 0;max-width:58ch;font-size:17px;line-height:1.5;color:#d3ded8}.rd b{color:#fff;font-weight:600}
 .rc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
@@ -1174,6 +1175,8 @@ function headline(x){
   if (Math.abs(hi) < 0.5 && lo < 0) return "T" + last.slice(1) + " is losing value while t" + first.slice(1) + " stands still";
   return hi < 0 ? "T" + last.slice(1) + " is losing value faster than t" + first.slice(1) : lo < 0 ? first + " is growing while " + last + " is losing value" : first + " is growing faster than " + last;
 }
+// In Anybody the h stands a good deal taller than the T, which looks wrong in "The". Larger capitals and figures bring both to one height.
+const even = t => t.replace(/[A-Z0-9]+/g, '<span class="hc">$&</span>');
 // What a change of the percentage of the Top 100 is called.
 const wayOf = (k, pts) => Math.abs(pts) < EDGE(k) ? "holding steady" : pts > 0 ? "expanding" : "contracting";
 function deck(x){
@@ -1246,7 +1249,7 @@ function readHtml(){
   const row = (name, q, v, pts) => { const way = wayOf(k, pts), pc = s => sh1(s[q] / s.t100); return '<tr><th scope="row">' + name + '</th><td><b class="' + (v >= 0.05 ? "up" : v <= -0.05 ? "down" : "") + '">' + big0(v) + "</b><span>" + tril(x.s0[q]) + " to " + tril(x.s1[q]) + "</span></td><td>" + (q === "t100" ? "<b>100%</b>" : '<b class="' + (way === "expanding" ? "up" : way === "contracting" ? "down" : "") + '">' + way.charAt(0).toUpperCase() + way.slice(1) + "</b><span>" + pc(x.s0) + " to " + pc(x.s1) + "</span>") + "</td></tr>"; };
   const d0 = dLong(x.a), d1 = state.day === null ? "{{SNAPLONG}}" : dLong(x.n), back = pro.length + " of " + C.length + " checks back this read", new50 = valsAt(state.day).top.slice(0, 50).filter(c => x.came.some(q => q.t === c.t)).slice(0, 2).map(c => shortN(c.n));
   const day = n => x.a + 300 < x.n ? dLong(n) : dShort(n), m5 = s => sh1((s.t50 - s.t10) / s.t100);
-  let h = '<section class="read" id="j-read"><div class="rl"><p class="rk">The market read <span>' + d0 + " to " + d1 + "</span></p><h2>" + headline(x) + '</h2><p class="rd">' + deck(x) + "</p>" +
+  let h = '<section class="read" id="j-read"><div class="rl"><p class="rk">The market read <span>' + d0 + " to " + d1 + "</span></p><h2>" + even(headline(x)) + '</h2><p class="rd">' + deck(x) + "</p>" +
     '<div class="rc"><div class="seg" role="group" aria-label="Period of the market read">' + K.map(q => '<button type="button" data-r="' + q + '" aria-pressed="' + (q === k) + '"' + (have.indexOf(q) < 0 ? ' disabled title="The ranking starts on ' + dLong(SESS[0]) + '"' : "") + ">" + RD[q] + "</button>").join("") + '</div><button type="button" class="chip" data-jump="j-argue">' + (x.side ? back : "See both sides") + "</button></div></div>" +
     '<div class="rr"><table class="rt" aria-label="Value and percentage of each group"><thead><tr><th scope="col">Group</th><th scope="col">Total market value</th><th scope="col">Percentage<br>of the Top&nbsp;100</th></tr></thead><tbody>' + row("Top 10", "t10", x.v10, x.pts) + row("Top 50", "t50", x.v50, x.p50) + row("Top 100", "t100", x.v100, 0) + "</tbody></table><p>The Top 50 includes the Top 10. Ranks 11 to 50 alone went from " + m5(x.s0) + " to " + m5(x.s1) + " of the Top 100. Each day counts the companies that hold the ranks on that day" + (new50.length ? ", so new listings such as " + joined(new50) + " count" : "") + ".</p></div></section>";
 
@@ -1308,7 +1311,7 @@ function renderInsights(){
   const full = R.companies, tot = wsum(full, r => r.m), p = state.period, HEAD = {d1:"1 day", d7:"7 days", d30:"30 days"}, C = D.ctx || {}, all = D.agg && D.agg.all && D.agg.all.total ? D.agg.all : null;
   const on = all && D.agg.asof, share = all && (100 * wsum(topAt(dn(on)), r => r.m) / all.total).toFixed(1) + "%";   // both sides at the close of the last full count
   const card = (title, take, body, src, id) => '<div class="aggc"' + (id ? ' id="' + id + '"' : "") + "><h3>" + title + "</h3>" + (take ? '<p class="take">' + take + "</p>" : "") + body + (src ? '<p class="src">' + src + "</p>" : "") + "</div>";
-  let h = readHtml() + '<div class="ihead" id="j-add"><div><h2>What the Top ' + full.length + ' adds up to</h2><p>Size, change, concentration, make-up and valuation. Every figure is computed from the rows in the Companies list, ' + (state.day === null ? "at the {{SNAPLONG}} close" : "at the " + dLong(state.day) + " close") + '. The list ranks companies with listed shares. It takes the largest of the ' + ALL.companies.length + ' that this site follows. SpaceX listed in June 2026 and Anthropic in November 2026.</p></div>' +
+  let h = readHtml() + '<div class="ihead" id="j-add"><div><h2>' + even("What the Top " + full.length + " adds up to") + '</h2><p>Size, change, concentration, make-up and valuation. Every figure is computed from the rows in the Companies list, ' + (state.day === null ? "at the {{SNAPLONG}} close" : "at the " + dLong(state.day) + " close") + '. The list ranks companies with listed shares. It takes the largest of the ' + ALL.companies.length + ' that this site follows. SpaceX listed in June 2026 and Anthropic in November 2026.</p></div>' +
     '<div class="seg" role="group" aria-label="Period for the change figures">' + ["d1","d7","d30"].map(k => '<button type="button" data-p="' + k + '" aria-pressed="' + (k === p) + '">' + (k === "d1" && state.day === null ? "Today" : HEAD[k]) + "</button>").join("") + "</div></div>";
 
   let st = '<div class="st"><div class="k">Combined value</div><div class="v">' + cap(tot) + '</div><div class="s">' + full.length + ' companies</div></div>';
