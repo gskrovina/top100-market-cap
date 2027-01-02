@@ -47,6 +47,25 @@ The US shares of a company from abroad follow the shares at home. Their price is
 
 The part of the share count is only as good as the stored counts. A count that is wrong for one quarter end moves dollars between the price and the count. `data/shares.json` holds them, and "Stored data" below says where they come from. To correct one, look it up on the balance sheet of the report.
 
+## The market read
+
+The Insights tab opens with one sentence about the market, and it is made from the closes. The question behind it is always the same: is the Top 10 gaining or losing ground in the Top 50 and the Top 100? The code stands above `readHtml()` in `data/template.html`, and the reader picks 30 days, 3, 6 or 12 months.
+
+The groups are always called Top 10, Top 50 and Top 100. Parts of them go by "ranks 11 to 50", "ranks 51 to 100" and "the rest of the Top 100". Three measures appear, and the page names the one it uses next to each figure:
+
+- **Total market value** adds up the companies that hold the ranks on each day, so new listings such as SpaceX count. In 2026 the Top 10 rose 3.6% by this measure, and the Top 100 rose 13.2%.
+- **Percentage of the Top 100** (and of the Top 50) divides the value of the Top 10 by the value of the larger group on the same day. In 2026 it fell from 48.1% to 44.1%.
+- **Stock price** follows the companies that held the ranks on the first day of the period, in US dollars and without dividends. A company weighs as much as it was worth on that day. Today's ten largest are there because they rose, so a look back from today's list makes the Top 10 look better than it was. For the 30 days before December 31, 2026 that list gave a loss of 0.1%. The ten companies that led on December 1 lost 3.5%.
+
+How the page decides:
+
+- `headline()` compares the change in total market value of the Top 10 and the Top 50, such as "The Top 50 is growing faster than the Top 10". Less than 1% apart counts as a similar pace (0.5% over 30 days).
+- `deck()` adds what happened to the percentage of the Top 100. A group is "expanding" or "contracting" from 0.2 points over 30 days and from 0.5 points over longer periods (`EDGE`), and "holding steady" below that. The words belong to the percentage only, because a group can gain value and contract at the same time.
+- `checksOf()` holds the facts for and against the sentence, for example the result without the one company that moved the Top 10 the most. Each fact speaks for the Top 10, for the rest or for neither, and the page counts how many back the sentence. To add one, call `add()` with a name, a side and a text.
+- Every month falls into one of four kinds: the Top 100 grows or shrinks, and the Top 10 makes up more or less of it.
+
+The periods reach back to December 1, 2025, because the ranking is complete from that day on. The cards "Total change", "Breadth" and "What moved the total" use the stock price of the same groups for periods of 7 days or more.
+
 ## Which companies are followed
 
 The page shows the 100 largest of the companies in `data/data.json`, so a company enters or leaves the list by itself. The run report names the ones that did, and it gives the value at rank 100.
