@@ -1,21 +1,21 @@
 {
  "close": "2026-12-31",
- "at": "2027-01-01T11:56:24Z",
+ "at": "2027-01-01T21:32:03Z",
  "mode": "close",
  "total": 100,
  "fresh": 99,
  "stale": [
   "International Holding Company"
  ],
- "updated": 154,
- "rows": 155,
+ "updated": 178,
+ "rows": 179,
  "sources": {
-  "yahoo": 154
+  "yahoo": 178
  },
  "target": 95,
  "pct": 99.0,
- "followed": 144,
+ "followed": 168,
  "entered": [],
  "left": [],
- "pages": 144
+ "pages": 168
 }
