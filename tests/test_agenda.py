@@ -1,9 +1,9 @@
 """The page of the unlock calendar, made from the stored events and from a small world of four companies."""
-import datetime as dt, json, os, re
+import datetime as dt, json, os, re, shutil, subprocess
 
 import pytest
 
-from test_pages import DATA, Tags, stored   # this import also makes scripts/ known
+from test_pages import DATA, Tags, no_spans, stored   # this import also makes scripts/ known
 import agenda as AGENDA
 import cards as CARDS
 import history as HIST
@@ -179,7 +179,30 @@ def test_words_on_the_picture_stay_inside():
     months = [(i / 12, m) for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())]
     for place in (0.01, 0.5, 0.99):
         svg = CARDS.gates(PEN, "Nov 24", "$1.03 trillion", "27.8 billion shares", [(place, 1, 0), (0.3, 0.2, 3)], months, ("$1.03 trillion", "China Construction Bank and 2 others, Nov 24"), "<svg></svg>")
-        for x, size, weight, words in re.findall(r'<text x="([\d.-]+)".*?font-weight="(\d+)".*?font-size="([\d.]+)".*?>(.*?)</text>', svg):
+        for x, size, weight, words in re.findall(r'<text x="([\d.-]+)".*?font-weight="(\d+)".*?font-size="([\d.]+)".*?>(.*?)</text>', no_spans(svg)):
             font = "Anybody-900-italic" if size == "900" else f"Archivo-{size}"
             assert float(x) + PEN.width(words, float(weight), font) < CARDS.W - 30, (place, words)
         assert svg.count("China Construction Bank") == 1
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node to run the script of the page")
+def test_shares_without_a_price_show_their_number():
+    """On a day before the listing of a company, the main page names the number of shares that unlock next."""
+    main = open(os.path.join(DATA, "template.html"), encoding="utf-8").read()
+    lines = [re.search(rf"^const {name} = .*$", main, re.M)[0] for name in ("sig3", "cnt3", "counted", "worthOr")]
+    ask = ["const evWorth = (x, at) => at < 10 ? null : x.e.n * 1e6 * 83;", *lines, "const a = [{e:{n:315}}, {e:{n:2}}];",
+           "console.log(JSON.stringify([worthOr(a, 5, usd3, cnt3), worthOr(a, 10, usd3, cnt3), worthOr(a.slice(1), 5, usd3, cnt3)]));"]
+    r = subprocess.run(["node", "-e", "\n".join(ask)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert json.loads(r.stdout) == ["317 M shares", "$26.3 B", "2 M shares"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node to run the script of the page")
+def test_a_long_holiday_keeps_the_last_price():
+    """China closes for a week in October, and its shares keep the value of the last close on the days in between."""
+    main = open(os.path.join(DATA, "template.html"), encoding="utf-8").read()
+    ask = ["const SNAP = 1000, dn = s => +s, baseRow = t => ({ls:1}), rowAt = (b, n) => n < 100 ? null : {pd:'100', p:7.5};", re.search(r"^function perShare\(.*?^}$", main, re.M | re.S)[0],
+           "console.log(JSON.stringify([99, 100, 108, 112, 115].map(n => perShare('X', n))));"]
+    r = subprocess.run(["node", "-e", "\n".join(ask)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert json.loads(r.stdout) == [None, 7.5, 7.5, 7.5, None]

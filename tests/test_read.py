@@ -41,6 +41,19 @@ def test_groups_are_the_companies_that_held_the_ranks_at_the_start():
     assert x["early"] is None and x["fine"] == 170                           # no period from before the ranking starts
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node to run the script of the page")
+def test_over_one_day_a_closed_exchange_adds_no_change():
+    """The cards then agree with the calendar and the pages of the days, which count from the US close before."""
+    text = open(PAGE, encoding="utf-8").read()
+    of = lambda name: re.search(rf"^function {name}\(.*?^}}$|^function {name}\(.*}}$", text, re.M | re.S)[0]
+    rows = [{"t": "A", "m": 110, "d1": 10, "dc": 10}, {"t": "B", "m": 50, "d1": None, "dc": 0}, {"t": "C", "m": 90, "d1": -10, "dc": -10}, {"t": "NEW", "m": 70, "d1": None, "dc": None}]
+    ask = f"const R = {{companies:{json.dumps(rows)}}}, D = {{rows:[]}}, state = {{day:null}};" + "".join(map(of, ("chgOf", "thenOf", "aggOf", "groupOf")))
+    r = subprocess.run(["node", "-e", ask + "const g = groupOf('d1', 0, 100); console.log(JSON.stringify([g.rows.map(x => [x.r.t, x.c]), g.chg, g.miss]))"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    each, chg, miss = json.loads(r.stdout)
+    assert each == [["A", 10], ["B", 0], ["C", -10]] and chg == pytest.approx(0) and miss == 1
+
+
 def test_every_period_button_has_words():
     text = open(PAGE, encoding="utf-8").read()
     words = re.search(r"RD = (\{[^}]*\})", text)[1]

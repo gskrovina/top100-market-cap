@@ -46,7 +46,7 @@ def by_day(names, sessions, order, size):
 
 def moves(names, L, size):
     rows = [(x[0], word, t, names.get(t, t), k) for x in (L or {}).get("days", []) for side, word in ((x[3], "in"), (x[4], "out")) for t, k, _ in side]
-    return SimpleNamespace(name="entries-and-exits", title=f"Who came into the top {size} and who dropped out", rows=rows, latest=True,
+    return SimpleNamespace(name="entries-and-exits", title=f"Who came into the Top {size} and who dropped out", rows=rows, latest=True,
         text="Each row is a company that crossed the line at that close. A company that dropped out comes with its new rank. Some of them cross it many times, because they stand close to rank 100.",
         cols=[("date", "date", "The first close with the new list"), ("change", "string", "in or out"), ("ticker", "string", TICKER), ("company", "string", "Name of the company"),
               ("rank", "integer", "Its rank at that close")])
@@ -109,7 +109,7 @@ def companies(co, at, B, N):
         rows.append((t, r["n"], LAND.get(r["c"], r["c"]), r.get("sec") or "", r.get("ind") or "", r.get("ex") or "", r.get("hq") or "", u.get("hq", ""), r.get("ceo") or "", u.get("ceo", ""),
                      r["emp"] if staff else None, str(r.get("empd") or "") if staff else "", u.get("emp", "") if staff else "", r.get("web") or "", cik, f"{HOME}{at[t]}/"))
     return SimpleNamespace(name="companies", title="Facts about each company", rows=rows, latest=False,
-        text=f"All {len(rows)} companies that this site follows, in the top 100 and below it. Head office, chief executive and staff come with the page that they were read from.",
+        text=f"All {len(rows)} companies that this site follows, in the Top 100 and below it. Head office, chief executive and staff come with the page that they were read from.",
         cols=[("ticker", "string", TICKER), ("company", "string", "Name of the company"), ("country", "string", "Country that the company counts for on this site"), ("sector", "string", "Sector of its largest business. A label of this site"),
               ("industry", "string", "The same in more detail"), ("exchange", "string", "Exchange of the shares that this site follows"), ("head_office", "string", "City and country or state"), ("head_office_source", "string", "Address of the source"),
               ("chief_executive", "string", "Name"), ("chief_executive_source", "string", "Address of the source"), ("employees", "integer", "Number of employees"), ("employees_date", "string", "Day or year of that number"),
@@ -272,7 +272,7 @@ def build(site, tpl, foot, xs, snap, look, followed, years=()):
     open(os.path.join(site, "llms.txt"), "w", encoding="utf-8").write(guide(xs, years, snap))
     url = f"{HOME}{ADDRESS}/"
     title = "Free data files on the 100 largest companies in the world (CSV, JSON)"
-    desc = "Download the top 100 of every US close since Dec 1, 2025, share counts from company reports, sales and profit, lockup releases and company facts. Free to reuse with a link."
+    desc = "Download the Top 100 of every US close since Dec 1, 2025, share counts from company reports, sales and profit, lockup releases and company facts. Free to reuse with a link."
     meta = P.meta(title, desc, url, HOME + "og.png") + "\n" + known(xs, title, desc, snap)
     with open(os.path.join(here, "index.html"), "w", encoding="utf-8") as f:
         f.write(P.fill(tpl, TITLE=esc(title), DESC=esc(desc), META=meta, STYLE=look[0] + "\n", MAIN=page(xs, here, snap, followed), FOOT=foot))

@@ -5,7 +5,7 @@ The 100 largest companies and the top assets by market cap, rebuilt every evenin
 - Page: https://top100marketcap.com/
 - A page for each company, for example: https://top100marketcap.com/nvidia/
 - The year 2026 on one page: https://top100marketcap.com/2026/
-- The top 100 at each US close since December 1, 2025, for example: https://top100marketcap.com/2026-03-31/
+- The Top 100 at each US close since December 1, 2025, for example: https://top100marketcap.com/2026-03-31/
 - The unlock calendar: https://top100marketcap.com/unlocks/, and for a calendar app: https://top100marketcap.com/unlocks.ics
 - How each number is made, with every correction: https://top100marketcap.com/method/
 - Files that anyone may reuse: https://top100marketcap.com/data/
@@ -64,13 +64,13 @@ How the page decides:
 - `checksOf()` holds the facts for and against the sentence, for example the result without the one company that moved the Top 10 the most. Each fact speaks for the Top 10, for the rest or for neither, and the page counts how many back the sentence. To add one, call `add()` with a name, a side and a text.
 - Every month falls into one of four kinds: the Top 100 grows or shrinks, and the Top 10 makes up more or less of it.
 
-The periods reach back to December 1, 2025, because the ranking is complete from that day on. The cards "Total change", "Breadth" and "What moved the total" use the stock price of the same groups for periods of 7 days or more.
+The periods reach back to December 1, 2025, because the ranking is complete from that day on. The cards "Total change", "Breadth" and "What moved the total" use the stock price of the same groups for periods of 7 days or more. Over one day they follow today's 100 companies and count from the US close before, like the pages of the days.
 
 ## Which companies are followed
 
 The page shows the 100 largest of the companies in `data/data.json`, so a company enters or leaves the list by itself. The run report names the ones that did, and it gives the value at rank 100.
 
-`data/scan.json` names the next largest companies in the world, about 290 of them. Once a week a close run reads what each one is worth (see `scripts/scan.py`). When a company reaches 90% of the value at rank 100, the weekly check asks a person to follow it. A push to a branch also ranks all of these names on every close since December 1, 2025. The run report of that push lists the ones that were in the top 100 on one of those days, because the past rankings miss them until someone adds them.
+`data/scan.json` names the next largest companies in the world, about 290 of them. Once a week a close run reads what each one is worth (see `scripts/scan.py`). When a company reaches 90% of the value at rank 100, the weekly check asks a person to follow it. A push to a branch also ranks all of these names on every close since December 1, 2025. The run report of that push lists the ones that were in the Top 100 on one of those days, because the past rankings miss them until someone adds them.
 
 To follow one more company:
 
@@ -117,7 +117,7 @@ The other 74 companies need a person. Most of them report outside the United Sta
 - the value of International Holding Company, once it is more than two weeks old
 - companies with a new report whose printed share count is not in `data/counts.json` yet
 - companies that nobody follows yet and that came close to rank 100
-- companies that came into the top 100 this year or dropped out, as long as `data/years.json` has no sentence about them
+- companies that came into the Top 100 this year or dropped out, as long as `data/years.json` has no sentence about them
 - large moves of the last three weeks that have no reason in `data/news.json` yet
 
 Work through it in this order:
@@ -137,11 +137,11 @@ Work through it in this order:
 
 ## The cut line and its log
 
-The Cut line tab shows the company at rank 100 and the ones near it. Below them it lists every company that entered or left the top 100. `data/log.json` keeps that record with one row for each US close, and the page draws from it (see `scripts/cutline.py`).
+The Cut line tab shows the company at rank 100 and the ones near it. Below them it lists every company that entered or left the Top 100. `data/log.json` keeps that record with one row for each US close, and the page draws from it (see `scripts/cutline.py`).
 
 A close run adds the row of the day. It also works the two latest rows out again, because a price that failed or came late is there by the next run. Older rows stay as they are when a share count is corrected later.
 
-The log starts at the Dec 1, 2025 close, and every company that was in the top 100 on a day since then is followed here. The site began to write the log on Dec 29, 2026. Every close run works the rows before that day out again from the stored closes and share counts, so a correction reaches them. To start the log over, delete the file, and the next close run builds it again.
+The log starts at the Dec 1, 2025 close, and every company that was in the Top 100 on a day since then is followed here. The site began to write the log on Dec 29, 2026. Every close run works the rows before that day out again from the stored closes and share counts, so a correction reaches them. To start the log over, delete the file, and the next close run builds it again.
 
 ## The unlock calendar
 
@@ -163,7 +163,7 @@ The folders of the pages stay out of the repository, because every run makes the
 
 ## A page for each close and each year
 
-Every run also makes a page for each US close since December 1, 2025 (see `scripts/days.py`). It lists the 100 largest companies of that day with their values, and it names the ones that came in or dropped out. The page of a year has a light for each close, green when the 100 companies gained and red when they lost. Below the lights stand the companies that came into the top 100 since the end of the year before, the ones that dropped out, and the ten largest at the end of every month. The page of 2027 starts by itself with the first close in January.
+Every run also makes a page for each US close since December 1, 2025 (see `scripts/days.py`). It lists the 100 largest companies of that day with their values, and it names the ones that came in or dropped out. The page of a year has a light for each close, green when the 100 companies gained and red when they lost. Below the lights stand the companies that came into the Top 100 since the end of the year before, the ones that dropped out, and the ten largest at the end of every month. The page of 2027 starts by itself with the first close in January.
 
 These pages come from the stored closes and share counts, and every run works them out again. A share count that is corrected later therefore changes an old page too, while the log on the Cut line tab keeps what was known on the day.
 
@@ -234,6 +234,8 @@ The script of the counter is pinned to one version by its fingerprint (`SCRIPT` 
 
 The look lives in the style block of `data/template.html`. Headlines use Anybody, all other text uses Archivo. Yellow marks the logo and whatever is selected. Green and red always mean up and down.
 
+In Anybody the letter h stands 16% taller than a capital or a figure, and a word like "The" looked broken at large sizes. Headlines therefore use `--head`. It is the same font with larger capitals and figures, and `size-adjust` in the style block sets by how much. `scripts/cards.py` does the same for the pictures of shared links (`TALL`). Ranks, the year and the letters in place of a logo stand alone, so they keep `--display`. Leave the letter-spacing of words in a headline at zero or above, otherwise the T runs into the h.
+
 Logos: `data/logos.json` holds one SVG per ticker under `svg`, and where it came from under `from`. To add or change one, put the SVG text or a `data:image/webp;base64,` address under the ticker. A name without a logo shows its first letter. `data/site/og.png` is the picture for a link to the main page.
 
 ## Stored data
@@ -254,6 +256,6 @@ Checks:
 - When a source skips a session, the stored close fills the gap, so a 1-day move never covers two days.
 - A move is measured inside one source, so two providers' price levels never mix.
 - A move above 25% needs a second source to agree within 2%. An exchange rate that moves more than 3% needs one too. A jump that lasts for a second session is used without one. The price of a second listing, such as ICBC in Shanghai, always waits for that second session.
-- `data/site/coverage.json` records how many of the top 100 are current. A close run fails, and GitHub emails you, when fewer than 95 are or when pages of companies or of days, the files or the method page are missing.
+- `data/site/coverage.json` records how many of the Top 100 are current. A close run fails, and GitHub emails you, when fewer than 95 are or when pages of companies or of days, the files or the method page are missing.
 
 Tests: `python -m pytest tests` (offline, no network). A push to any branch other than `main` runs the tests and then a dry run against the live sources. A failed test stops that run. The dry run publishes nothing, so its annotations list the P/E ratio, the yield and the beta of every name. In a daily run a failed test only warns, because some tests read the stored data, which changes every day. `REFRESH_SKIP=yahoo,yahoo2` rehearses an outage.

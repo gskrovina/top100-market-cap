@@ -10,6 +10,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from functools import lru_cache
 
 W, H, EDGE = 1200, 630, 64
+TALL = 1.16   # In Anybody the h stands this much taller than a capital or a figure. A headline draws both as tall as the h, like --head in template.html.
+BIG = re.compile("[A-Z\u00c0-\u00de0-9#$%&+\u2212]+")
 INK, MUTED, UP, DOWN, MARK = "#ffffff", "#97a9bd", "#4ad295", "#ff8d76", "#ffd91a"
 HUES = "#5b8df5", "#d28a12", "#9b7bef", "#8a9085"   # --u1 to --u4 of template.html, on black
 esc = html.escape
@@ -28,9 +30,9 @@ class Pen:
         self.files = [os.path.join(folder, f) for f in sorted(os.listdir(folder)) if f.endswith(".ttf")]
         self.wide = json.load(open(os.path.join(folder, "widths.json"), encoding="utf-8"))
 
-    def width(self, text, size, font="Anybody-900-italic"):
-        w = self.wide[font]
-        return size * sum(w.get(c, 0.7) for c in text)
+    def width(self, text, size, font="Anybody-900-italic", flat=False):
+        w, more = self.wide[font], 1 if flat or not font.startswith("Anybody") else TALL
+        return size * sum(w.get(c, 0.7) * (more if BIG.match(c) else 1) for c in text)
 
     def fit(self, text, room, big, small, font="Anybody-900-italic"):
         """([lines], size): the largest size at which the text fits on one line, or else on two."""
@@ -43,11 +45,14 @@ class Pen:
         return two, min(small, small * room / max(self.width(l, small, font) for l in two))
 
 
-def text(x, y, size, s, fill=INK, weight=500, end=False):
+def text(x, y, size, s, fill=INK, weight=500, end=False, flat=False):
+    """A line of text. Weight 900 is the face of the headlines. `flat` leaves its figures at their own height, for a number without words."""
     head = weight == 900
+    parts = re.split(f"({BIG.pattern})", s) if head and not flat else [s]
+    s = "".join(f'<tspan font-size="{size * TALL:.1f}">{esc(x)}</tspan>' if i % 2 else esc(x) for i, x in enumerate(parts))
     return (f'<text x="{x:.1f}" y="{y:.1f}" font-family="{"Anybody" if head else "Archivo"}" font-weight="{weight}"'
             f'{" font-style=" + chr(34) + "italic" + chr(34) if head else ""} font-size="{size:.1f}" fill="{fill}"'
-            f'{" text-anchor=" + chr(34) + "end" + chr(34) if end else ""}>{esc(s)}</text>')
+            f'{" text-anchor=" + chr(34) + "end" + chr(34) if end else ""}>{s}</text>')
 
 
 @lru_cache(None)
@@ -76,9 +81,10 @@ def svg(pen, name, sub, place, value, when, moves, days, since, logo, brand):
     `logo` is SVG text or a data address. `brand` is the mark of the site as SVG."""
     x, out = EDGE, []
     if place:   # the number plate
-        w = max(96, pen.width(place, 74) + 44)
+        wide = pen.width(place, 74, flat=True)
+        w = max(96, wide + 44)
         out.append(f'<path d="M{x + 18} {EDGE}H{x + w + 18:.0f}L{x + w:.0f} {EDGE + 96}H{x}Z" fill="{MARK}"/>')
-        out.append(text(x + 9 + (w - pen.width(place, 74)) / 2 - 4, EDGE + 75, 74, place, "#04140c", 900))
+        out.append(text(x + 9 + (w - wide) / 2 - 4, EDGE + 75, 74, place, "#04140c", 900, flat=True))
         x += w + 44
     if logo:
         src = "data:image/svg+xml;base64," + base64.b64encode(logo.encode()).decode() if logo.startswith("<") else logo
@@ -143,7 +149,7 @@ def annual(pen, year, value, under, cells, brand):
     for week, row, v in cells:
         out.append(f'<circle cx="{EDGE + step * (week + 0.5):.1f}" cy="{top + step * (row + 0.5):.1f}" r="{step * 0.41:.1f}" fill="{glow(v)}"/>')
     size = min(84, 84 * (W - 2 * EDGE) / pen.width(value, 84))
-    out += [text(EDGE, EDGE + 26, 32, "The top 100 in", MUTED), text(EDGE - 6, EDGE + 154, 156, str(year), INK, 900),
+    out += [text(EDGE, EDGE + 26, 32, "The Top 100 in", MUTED), text(EDGE - 6, EDGE + 154, 156, str(year), INK, 900, flat=True),
             text(EDGE - 3, 336, size, value, INK, 900), text(EDGE, 392, 30, under, MUTED)]
     mark = re.sub(r"^<svg[^>]*>|</svg>$", "", brand)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="#000"/>' + dots() +
@@ -158,7 +164,7 @@ def news(pen, when, head, logos, total, chg, lamps, brand):
     for logo in logos[:4]:
         src = "data:image/svg+xml;base64," + base64.b64encode(logo.encode()).decode() if logo.startswith("<") else logo
         out.append(f'<rect x="{x}" y="{EDGE + 62}" width="88" height="88" rx="13" fill="#fff"/>' + (f'<image x="{x + 11}" y="{EDGE + 73}" width="66" height="66" href="{esc(src)}"/>' if len(logo) > 1 else
-                   text(x + 42 - pen.width(logo, 54) / 2, EDGE + 125, 54, logo, "#06170e", 900)))
+                   text(x + 42 - pen.width(logo, 54, flat=True) / 2, EDGE + 125, 54, logo, "#06170e", 900, flat=True)))
         x += 104
     top, low = (238, 430) if logos else (150, 430)
     size = next(z for z in range(96, 30, -2) if len(wrap(pen, head, z, room)) * z * 1.06 <= low - top)
