@@ -3,15 +3,17 @@
 
 Usage: python scripts/refresh.py DIR [--intraday]
   DIR holds data.json, history.json, shares.json, facts.json, watch.json, results.json, sec.json,
-  earnings.json, profiles.json and template.html. The script rewrites data.json, history.json (every
-  daily close, see history.py), shares.json (share counts, see shares.py), filings.json (new reports
-  from the SEC, see filings.py), releases.json (the days of their results, see earnings.py) and
-  log.json (entries and exits, see cutline.py). It writes DIR/site/index.html,
-  DIR/site/widget-data.json, DIR/site/unlocks.ics and DIR/site/earnings.ics (the calendar feeds, see
-  unlocks.py and earnings.py), DIR/site/report.txt and DIR/site/coverage.json.
+  profiles.json and template.html. The script rewrites data.json, history.json (every daily close,
+  see history.py), shares.json (share counts, see shares.py), filings.json (new reports from the SEC,
+  see filings.py) and log.json (entries and exits, see cutline.py). It writes DIR/site/index.html,
+  DIR/site/widget-data.json, DIR/site/unlocks.ics (the calendar feed, see unlocks.py),
+  DIR/site/report.txt and DIR/site/coverage.json.
   People edit facts.json and watch.json (see worth.py), results.json (sales and profit, see
-  results.py), earnings.json (results days, see earnings.py), sec.json (see filings.py) and
-  profiles.json (see profiles.py), and the script only reads them.
+  results.py), sec.json (see filings.py) and profiles.json (see profiles.py), and the script only
+  reads them.
+
+The results days have two files of their own (see earnings.py). People edit earnings.json, and a close
+run rewrites releases.json. Every run writes DIR/site/earnings.ics, a calendar feed of these days.
 
 Rules:
 - Each name is read one at a time from a chain of sources (see sources.py): Yahoo
