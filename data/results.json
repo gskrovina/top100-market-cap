@@ -433,7 +433,6 @@
 "RO.SW": {
   "cur": "CHF",
   "names": ["Revenue", "Operating profit", "Net income attributable to Roche shareholders"],
-  "next": "2027-01-28",
   "p": [
     ["2024-01-01", "2024-06-30", 30756, 9071, 6258, 0],
     ["2024-01-01", "2024-12-31", 62395, 13417, 8277, 1],
@@ -780,7 +779,6 @@
 "OR.PA": {
   "cur": "EUR",
   "names": ["Net sales", "Operating profit", "Net profit attributable to owners of the company"],
-  "next": "2027-02-11",
   "p": [
     ["2024-01-01", "2024-06-30", 22120.8, 4599.1, 3655.6, 0],
     ["2024-01-01", "2024-12-31", 43486.8, 8687.5, 6408.7, 1],
@@ -794,7 +792,6 @@
 "NESN.SW": {
   "cur": "CHF",
   "names": ["Sales", "Trading operating profit", "Net profit attributable to shareholders of the parent"],
-  "next": "2027-02-18",
   "p": [
     ["2024-01-01", "2024-06-30", 45045, 7398, 5644, 0],
     ["2024-01-01", "2024-12-31", 91354, 14633, 10884, 1],
@@ -956,7 +953,6 @@
 "SIE.DE": {
   "cur": "EUR",
   "names": ["Revenue", "", "Net income attributable to shareholders of Siemens AG"],
-  "next": "2027-02-11",
   "p": [
     ["2023-10-01", "2024-09-30", 75930, null, 8301, 0],
     ["2024-10-01", "2025-09-30", 78914, null, 9620, 1],
@@ -1121,7 +1117,6 @@
 "ALV.DE": {
   "cur": "EUR",
   "names": ["Total business volume", "", "Net income attributable to shareholders"],
-  "next": "2027-02-24",
   "note": "The company leads with total business volume, printed in billions with one decimal.",
   "p": [
     ["2024-01-01", "2024-09-30", 133900, null, 7459, 0],
@@ -1258,7 +1253,6 @@
 "CBA.AX": {
   "cur": "AUD",
   "names": ["Total operating income", "", "Net profit after tax attributable to equity holders of the bank"],
-  "next": "2027-02-10",
   "p": [
     ["2023-07-01", "2024-06-30", 26921, null, 9394, 0],
     ["2024-07-01", "2025-06-30", 28290, null, 10116, 1],
@@ -1283,7 +1277,6 @@
 "AIR.PA": {
   "cur": "EUR",
   "names": ["Revenues", "EBIT, reported", "Net income attributable to equity owners of the parent"],
-  "next": "2027-02-18",
   "p": [
     ["2024-01-01", "2024-09-30", 44514, 2690, 1808, 0],
     ["2024-01-01", "2024-12-31", 69230, 5304, 4232, 1],
@@ -1383,7 +1376,6 @@
   "cur": "EUR",
   "names": ["Revenue", "Operating profit (EBIT)", "Net profit attributable to the parent"],
   "part": 1,
-  "next": "2027-02-24",
   "note": "The nine months of 2024 still include the Mexican business, which later periods leave out.",
   "p": [
     ["2024-01-01", "2024-09-30", 33116.8, 9071.3, 5470.7, 0],
@@ -1505,7 +1497,6 @@
 "RR.L": {
   "cur": "GBP",
   "names": ["Revenue", "Operating profit", "Profit attributable to ordinary shareholders"],
-  "next": "2027-02-25",
   "p": [
     ["2024-01-01", "2024-06-30", 8861, 1646, 1149, 0],
     ["2024-01-01", "2024-12-31", 18909, 2906, 2521, 1],
@@ -1581,7 +1572,6 @@
 "DTE.DE": {
   "cur": "EUR",
   "names": ["Net revenue", "Profit from operations (EBIT)", "Net profit attributable to owners of the parent"],
-  "next": "2027-02-25",
   "p": [
     ["2024-01-01", "2024-09-30", 84838, 17803, 7027, 0],
     ["2024-01-01", "2024-12-31", 115769, 26277, 11209, 1],
@@ -1607,7 +1597,6 @@
 "SU.PA": {
   "cur": "EUR",
   "names": ["Revenue", "Operating income", "Net profit attributable to owners of the parent"],
-  "next": "2027-02-18",
   "p": [
     ["2024-01-01", "2024-06-30", 18173, 3005, 1882, 0],
     ["2024-01-01", "2024-12-31", 38153, 6449, 4269, 1],
@@ -1634,7 +1623,6 @@
 "ABBN.SW": {
   "cur": "USD",
   "names": ["Total revenues", "Income from operations", "Net income attributable to ABB"],
-  "next": "2027-01-28",
   "p": [
     ["2024-01-01", "2024-09-30", 22587, 3641, 2948, 0],
     ["2024-01-01", "2024-12-31", 30583, 4735, 3935, 0],
@@ -1647,7 +1635,6 @@
 "SAF.PA": {
   "cur": "EUR",
   "names": ["Revenue", "Profit from operations", "Profit attributable to owners of the parent"],
-  "next": "2027-02-09",
   "p": [
     ["2024-01-01", "2024-06-30", 13204, 1944, 57, 0],
     ["2024-01-01", "2024-12-31", 27716, 4192, -667, 1],
@@ -1848,7 +1835,6 @@
 "285A.T": {
   "cur": "JPY",
   "names": ["Revenue", "Operating profit", "Profit attributable to owners of parent"],
-  "next": "2027-01-29",
   "p": [
     ["2024-04-01", "2024-09-30", 909408, 291891, 175980, 0],
     ["2024-04-01", "2025-03-31", 1706460, 451748, 272315, 1],
@@ -2012,7 +1998,6 @@
     "https://www.sec.gov/Archives/edgar/data/1144967/000119312526424680/d166042dex99.htm"]},
 "ACN": {
   "cur": "USD",
-  "next": "2027-03-18",
   "p": [
     ["2024-09-01", "2024-11-30", 17689.545, 2948.477, 2278.894, 0],
     ["2024-09-01", "2025-08-31", 69672.977, 10225.664, 7678.433, 1],

@@ -37,9 +37,9 @@ def test_each_file_holds_what_its_description_says(made):
     site, w, said = made
     package = json.loads((site / "data" / "datapackage.json").read_text(encoding="utf-8"))
     names = [x["name"] for x in package["resources"]]
-    assert names == ["top-100-by-day", "entries-and-exits", "share-counts", "results", "share-events", "companies"]
+    assert names == ["top-100-by-day", "entries-and-exits", "share-counts", "results", "results-days", "share-events", "companies"]
     line = next(x for x in said if x.startswith("data files: "))
-    assert line.startswith("data files: 6, ") and package["licenses"][0]["path"] == FILES.BY_URL
+    assert line.startswith("data files: 7, ") and package["licenses"][0]["path"] == FILES.BY_URL
     for x in package["resources"]:
         kinds, rows = {f["name"]: f["type"] for f in x["schema"]["fields"]}, table(site, x["name"])
         assert rows and list(rows[0]) == list(kinds) and f"{x['name']} {len(rows)}" in line
@@ -100,7 +100,7 @@ def test_the_page_of_the_files(made):
         assert (site / u).exists(), u
     sets = [x for x in json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', text, re.S)[1])["@graph"] if x["@type"] == "Dataset"]
     ids = re.findall(r'<section id="([^"]+)"', main)
-    assert len(sets) == 6 and len({x["name"] for x in sets}) == 6
+    assert len(sets) == 7 and len({x["name"] for x in sets}) == 7
     for x in sets:       # the limits that Google names for a data set
         assert 50 <= len(x["description"]) <= 5000 and "creativecommons.org/licenses/by/4.0" in x["license"] and x["url"].split("#")[1] in ids
         assert all((site / d["contentUrl"].replace(PAGES.HOME, "")).exists() for d in x["distribution"])
@@ -112,7 +112,7 @@ def test_the_map_for_assistants_leads_somewhere(made):
     urls = [u.rstrip(".,") for u in re.findall(r"https://top100marketcap\.com/[^\s)\]]*", text)]
     assert text.startswith("# ") and "\n> " in text and len(urls) > 15
     missing = [u for u in urls if u != PAGES.HOME and not (site / u.replace(PAGES.HOME, "")).exists()]
-    assert not missing
+    assert sorted(missing) == [PAGES.HOME + "earnings.ics", PAGES.HOME + "unlocks.ics"]      # refresh.py writes the two calendars, see test_refresh.py
 
 
 def test_a_cell_stays_one_cell():

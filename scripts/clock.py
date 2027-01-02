@@ -13,8 +13,9 @@ Kicks share one concurrency group, so a new kick waits for the running one to fi
 and picks up from the next target. Nothing fires twice.
 
 Usage: python scripts/clock.py MINUTES   (needs GH_TOKEN and the gh CLI)
+       python scripts/clock.py --skip    (asked by a refresh run, see skip() below)
 """
-import datetime as dt, json, pathlib, subprocess, sys, time
+import datetime as dt, json, os, pathlib, subprocess, sys, time
 from zoneinfo import ZoneInfo
 
 ET = ZoneInfo("America/New_York")
@@ -30,6 +31,15 @@ def targets(day):
             t += dt.timedelta(minutes=15)
     out.append((dt.datetime.combine(day, dt.time(16, 31), ET), "close"))
     return out
+
+
+def skip(now, merged):
+    """True when a run has to leave the site as it is. An intraday run that starts late, after
+    the close, must not replace the page of the close. The close run of a merge must not
+    replace the live prices of an open market."""
+    t = now.astimezone(ET)
+    live = t.weekday() < 5 and dt.time(9, 30) <= t.time() < dt.time(16, 20)
+    return live == merged
 
 
 GRACE = dt.timedelta(minutes=10)
@@ -87,6 +97,10 @@ def fire(mode, dry, workflow="refresh.yml"):
 
 
 def main():
+    if "--skip" in sys.argv:
+        stop = skip(dt.datetime.now(dt.timezone.utc), os.environ.get("MERGED") == "true")
+        print("skip=" + str(stop).lower())
+        return
     budget = float(sys.argv[1]) if len(sys.argv) > 1 else 340
     dry = "--dry" in sys.argv
     start = dt.datetime.now(dt.timezone.utc)

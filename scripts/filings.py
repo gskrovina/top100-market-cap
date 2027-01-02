@@ -254,6 +254,19 @@ class Busy(Exception):
     """The SEC does not let the job in for now."""
 
 
+def once():
+    """ask() with a memory for the lists of filings, because the reader of the reports and the one of the results days need the same ones."""
+    seen = {}
+
+    def get(path):
+        if not path.startswith("submissions/"):
+            return ask(path)
+        if path not in seen:
+            seen[path] = ask(path)
+        return seen[path]
+    return get
+
+
 def ask(path):
     """One file of the SEC. The contact is added when the repository has one (see README)."""
     contact = os.environ.get("SEC_CONTACT", "").strip()

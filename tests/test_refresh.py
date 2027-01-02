@@ -227,6 +227,22 @@ def test_clock_catch_up_and_chain():
     assert clock.upcoming(after, after + dt.timedelta(hours=1)) == []
 
 
+def test_a_merge_publishes_outside_market_hours():
+    import clock
+    at = lambda day, hour, minute: dt.datetime(2027, 1, day, hour, minute, tzinfo=clock.ET)
+    # Monday to Friday in market hours the live page stays, and the next intraday run brings the change.
+    hours = [at(4, 9, 29), at(4, 9, 30), at(4, 16, 19), at(4, 16, 20), at(5, 21, 10), at(9, 12, 0)]
+    assert [clock.skip(t, True) for t in hours] == [False, True, True, False, False, False]
+    assert [clock.skip(t, False) for t in hours] == [True, False, False, True, True, True]
+    assert clock.skip(at(4, 20, 30).astimezone(dt.timezone.utc), True) is False
+    # Only a push to another branch stays a dry run, and every step that changes the site asks for that.
+    flow = open(os.path.join(ROOT, ".github", "workflows", "refresh.yml"), encoding="utf-8").read()
+    assert "PUBLISH: ${{ (github.event_name != 'push' || github.ref == 'refs/heads/main') && !inputs.dry_run }}" in flow
+    steps = re.split(r"\n      - ", flow)
+    change = [s for s in steps if re.search(r"git push|pages-artifact@|configure-pages@|id: deploy\n", s)]
+    assert len(change) == 4 and all("env.PUBLISH == 'true' && steps.gate.outputs.ok == 'true'" in s for s in change)
+
+
 def test_clock_kick_uses_its_whole_budget(monkeypatch):
     # Dec 23 to 25 2026: a kick with nothing left to run ended at once and started the
     # next one, about 2,500 times a day.
@@ -751,8 +767,8 @@ def test_share_count_can_pass_the_diluted_count():
     assert fd(99) == {"n": 100, "how": "read by hand"} and fd(101) == {"n": 101, "how": "read by hand"}
 
 
-# Written by every run from results.json, the closes and the dividends (see results.py and ratios.py).
-WORKED_OUT = {"rev", "op", "ni", "pe", "rg", "ng", "to", "gm", "src_u", "bc", "bx", "lines", "nx", "dv", "xd", "dy", "beta"}
+# Written by every run from results.json, the closes, the dividends and the results days (see results.py, ratios.py and earnings.py).
+WORKED_OUT = {"rev", "op", "ni", "pe", "rg", "ng", "to", "gm", "src_u", "bc", "bx", "lines", "nx", "nxw", "nxe", "lr", "lm", "dv", "xd", "dy", "beta"}
 
 
 def test_followed_list_and_facts_are_complete():
@@ -1064,7 +1080,7 @@ def test_run_works_out_the_ratios(tmp_path, monkeypatch):
     year, before = ["2025-07-01", "2026-06-30"], ["2024-07-01", "2025-06-30"]
     d = world(tmp_path, {"AAPL": 1000, "SIE.DE": 800, "NEW": 10}, px, results={
         "AAPL": book([*before, 50000, None, 8000], [*year, 60000, None, 10000]),
-        "SIE.DE": book([*before, 70000, 9000, 9500], [*year, 80000, 10000, -400], cur="EUR", next="2027-02-10", why=[year[1], "One bad deal."])},
+        "SIE.DE": book([*before, 70000, 9000, 9500], [*year, 80000, 10000, -400], cur="EUR", why=[year[1], "One bad deal."])},
         profiles={"AAPL": {"hq": "Here", "sec": "Technology", "u": {"hq": "https://example.com"}}})
     D = json.load(open(d / "data.json"))
     for r in D["rows"]:
@@ -1083,7 +1099,7 @@ def test_run_works_out_the_ratios(tmp_path, monkeypatch):
     rows, rep = {r["t"]: r for r in D["rows"]}, open(d / "site" / "report.txt").read()
     a, s = rows["AAPL"], rows["SIE.DE"]
     assert (a["rev"], a["ni"], a["pe"], a["rg"], a["ng"], a["to"]) == (6e10, 1e10, 21, 20, 25, "2026-06-30") and "op" not in a and "bc" not in a
-    assert (s["rev"], s["op"], s["ni"], s["bc"], s["bx"], s["nx"]) == (1e11, 1.25e10, -5e8, "EUR", 1.25, "2027-02-10") and "pe" not in s and "ng" not in s
+    assert (s["rev"], s["op"], s["ni"], s["bc"], s["bx"]) == (1e11, 1.25e10, -5e8, "EUR", 1.25) and "pe" not in s and "ng" not in s
     assert s["why"] == "One bad deal." and "why" not in a
     assert (a["dy"], a["xd"], s["dy"]) == (1, "2026-11-09", 5)
     assert "no reported figures: 1: NEW" in rep and "no profile: 2: " in rep
@@ -1110,7 +1126,7 @@ def test_stored_reports_and_profiles_are_complete():
             assert p[2] is None or p[2] > 0 and all(v is None or abs(v) < 100 * p[2] for v in p[3:5]), (t, p)
         x = R.last12(b)
         assert x["rev"] and x["ni"] is not None and x["u"] and x["rg"] is not None, (t, x)
-        assert "next" not in b or R.day(b["next"]) > R.day(x["to"]), t
+        assert "next" not in b, t      # the next day stands in earnings.json
         assert "why" not in b or b["why"][0] == x["to"] and len(b["why"]) == 2, t    # a new report needs a new sentence, or none
     hues = set(re.findall(r'"?([A-Z][A-Za-z ]+)"?:\d', re.search(r"const HUE = \{(.+?)\}", page).group(1)))
     for t in co:

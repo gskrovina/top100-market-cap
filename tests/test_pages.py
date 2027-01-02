@@ -9,6 +9,7 @@ DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import cards as CARDS
 import cutline as CUT
+import earnings as EARNINGS
 import history as HIST
 import notes as NOTES
 import pages as PAGES
@@ -16,6 +17,7 @@ import parts as PARTS
 import reasons as WHY
 import refresh
 import results as RESULTS
+import season as SEASON
 import shares as SHARES
 import sources as S
 import worth as WORTH
@@ -47,7 +49,9 @@ def stored(days=False):
         more["closes"] = [past.start + dt.timedelta(days=i) for i in us], functools.cache(refresh.ranking(D["rows"], past, snap))
         L = CUT.update(L, [d for d in more["closes"][0] if d <= snap], more["closes"][1], 100)
         more["daily"] = NOTES.work(D["rows"], PAGES.addresses([r for r in D["rows"] if r["k"] == "co"]), past, more["closes"], snap, NOTES.load(DATA))
-    return {**more, "rows": D["rows"], "past": past, "C": C, "B": RESULTS.load(os.path.join(DATA, "results.json")), "log": L, "snap": snap, "why": WHY.work(D["rows"], past, F["home"], snap),
+    told = EARNINGS.work(read("earnings.json"), read("releases.json"), D["rows"], past, snap)
+    EARNINGS.put(D["rows"], told, snap)
+    return {**more, "told": told, "rows": D["rows"], "past": past, "C": C, "B": RESULTS.load(os.path.join(DATA, "results.json")), "log": L, "snap": snap, "why": WHY.work(D["rows"], past, F["home"], snap),
             "shown": SHARES.page(C, {r["t"] for r in D["rows"]}, past.start, snap.isoformat(), F["float"]), "logos": read("logos.json")["svg"]}
 
 
@@ -117,7 +121,10 @@ class Tags(HTMLParser):
 def test_each_page_is_complete(made):
     site, co, said, pages = made
     assert said[0] == f"company pages: {len(co)} of {len(co)}, pictures {len(co)}"
-    assert re.fullmatch(r"unlock page: \d+ events, \d+ still to come", said[1]) and [x.split(":")[0] for x in said[2:]] == ["data files", "method page"], said
+    assert re.fullmatch(r"unlock page: \d+ events, \d+ still to come", said[1]), said
+    assert re.fullmatch(r"earnings page: \d+ past days, \d+ announced and \d+ expected", said[2]), said
+    rest = [x for x in said[3:] if not x.startswith(SEASON.MISSING)]     # a large move can wait for its reason until the weekly check
+    assert [x.split(":")[0] for x in rest] == ["data files", "method page"], said
     for r in co:
         a = PAGES.addresses(co)[r["t"]]
         text = pages[a]
@@ -237,7 +244,7 @@ def test_lists_for_visitors_and_search_engines(made):
     names = json.loads((site / "names.json").read_text(encoding="utf-8"))
     assert [n[2] for n in names] == [r["t"] for r in co]
     urls = re.findall(r"<loc>(.*?)</loc>", (site / "sitemap.xml").read_text())
-    assert urls == [PAGES.HOME] + [f"{PAGES.HOME}{n[1]}/" for n in names] + [PAGES.HOME + a for a in ("unlocks/", "data/", "method/")]
+    assert urls == [PAGES.HOME] + [f"{PAGES.HOME}{n[1]}/" for n in names] + [PAGES.HOME + a for a in ("unlocks/", "earnings/", "data/", "method/")]
     assert f"Sitemap: {PAGES.HOME}sitemap.xml" in (site / "robots.txt").read_text()
     lost = (site / "404.html").read_text(encoding="utf-8")
     assert 'id="lost"' in lost and 'content="noindex"' in lost and "{{" not in lost
@@ -262,7 +269,7 @@ def test_a_page_without_a_picture_names_the_one_of_the_site(tmp_path, monkeypatc
     n, said = PAGES.build(DATA, str(tmp_path), **stored())
     assert f'content="{PAGES.HOME}og.png"' in (tmp_path / "apple" / "index.html").read_text(encoding="utf-8")
     assert any("ModuleNotFoundError" in x for x in said) and said[0].endswith("pictures 0")
-    for a in ("unlocks", "method", "data"):
+    for a in ("unlocks", "earnings", "method", "data"):
         assert f'content="{PAGES.HOME}og.png"' in (tmp_path / a / "index.html").read_text(encoding="utf-8"), a
 
 

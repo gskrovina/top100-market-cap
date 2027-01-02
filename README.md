@@ -7,6 +7,7 @@ The 100 largest companies and the top assets by market cap, rebuilt every evenin
 - The year 2026 on one page: https://top100marketcap.com/2026/
 - The Top 100 at each US close since December 1, 2025, for example: https://top100marketcap.com/2026-03-31/
 - The unlock calendar: https://top100marketcap.com/unlocks/, and for a calendar app: https://top100marketcap.com/unlocks.ics
+- The earnings calendar: https://top100marketcap.com/earnings/, and for a calendar app: https://top100marketcap.com/earnings.ics
 - How each number is made, with every correction: https://top100marketcap.com/method/
 - Files that anyone may reuse: https://top100marketcap.com/data/
 - Widget feed: https://top100marketcap.com/widget-data.json
@@ -15,6 +16,8 @@ The 100 largest companies and the top assets by market cap, rebuilt every evenin
 ## How the refresh works
 
 `.github/workflows/refresh.yml` runs `scripts/refresh.py`. `.github/workflows/clock.yml` (see `scripts/clock.py`) starts it on time through `workflow_dispatch`: `mode=close` at 4:31 PM New York time, and `mode=intraday` every 15 minutes in market hours. On a holiday in New York those runs show closes only. If GitHub starts a kick after 4:31 PM and the close has not run, the clock runs it at once. Each kick stays awake for 340 minutes and then starts the next one, so the clock runs around the clock and mornings don't wait on GitHub's schedule. That is 4 to 5 kicks a day. Schedules every 2 hours restart it if the chain ever breaks. Five scheduled evening passes (21:40, 22:30, 00:10, 02:00 and 04:00 UTC) are a backup, because GitHub often starts scheduled runs late. Each pass is safe to repeat.
+
+A merge into `main` starts a close run at once, so the change is on the site about five minutes later. During market hours the next intraday run brings it. A failed test stops the run of a merge, and GitHub emails you. The site then keeps its last version until the next scheduled run.
 
 Each name is read on its own from a chain of sources, and the first source with the latest closed session wins:
 
@@ -110,7 +113,8 @@ The job calls itself `company-figures-reader/1.0`. The SEC asks programs to name
 The other 74 companies need a person. Most of them report outside the United States, and the SEC's data on Citigroup and NextEra Energy comes months late. `python scripts/todo.py data` prints the work:
 
 - reports that are out, with the ones that failed the checks above
-- companies whose next results day is not known yet
+- results days that have passed and that no source here confirms
+- Top 100 companies that should report within three weeks, while their day here is only an expected one
 - net incomes that need a sentence, which are losses and P/E ratios above 100 after a fall in profit
 - unlock days that were estimates and are now less than two weeks away
 - share counts that a person entered more than 92 days ago
@@ -119,12 +123,13 @@ The other 74 companies need a person. Most of them report outside the United Sta
 - companies that nobody follows yet and that came close to rank 100
 - companies that came into the Top 100 this year or dropped out, as long as `data/years.json` has no sentence about them
 - large moves of the last three weeks that have no reason in `data/news.json` yet
+- large moves after results that have no reason in `data/earnings.json` yet
 
 Work through it in this order:
 
 1. Open each report on the company's own site or on the site of its regulator. Read the lines that `names` in `data/results.json` gives.
 2. Add the rows and the link as described under "Sales, profit and the ratios".
-3. Put the day of the next results into `next` when the company has announced it. Take out a day that has passed.
+3. Enter the day of each of these reports into `data/earnings.json`, and the next day as well once the company has announced it. Past days stay in the file, because the page shows the move after each of them.
 4. Write the sentences for `why` from what the report says.
 5. Compare each estimated unlock day with the company's own report, then correct it in `data/shares.json`.
 6. Look up the newest count of each company on the list of share counts. Put it and its day into `now`, and the source into `own`. For a company without daily closes, add its newest value to `values` in `data/facts.json`.
@@ -132,8 +137,9 @@ Work through it in this order:
 8. Add the companies that came close, as "Which companies are followed" describes.
 9. Find out why each of the companies that came in or dropped out moved, and write one sentence with its source into `data/years.json`.
 10. Look up the reason of each large move on the last list, and write it with its source into `data/news.json`. Leave out prices and percentages, because the feed shows this sentence too.
-11. If a figure on the site was wrong, add a line to `data/corrections.json`.
-12. Run `python -m pytest -q tests`, push a branch and read the figures of these companies in the run report.
+11. Do the same for each large move after results. That sentence goes into `why` in `data/earnings.json`, and it names no percentage.
+12. If a figure on the site was wrong, add a line to `data/corrections.json`.
+13. Run `python -m pytest -q tests`, push a branch and read the figures of these companies in the run report.
 
 ## The cut line and its log
 
@@ -150,6 +156,21 @@ The Unlocks tab puts the share issues and lockup releases of `data/shares.json` 
 The same events have a page of their own at https://top100marketcap.com/unlocks/ (see `scripts/agenda.py`). Every run makes it again, and its text is in the file itself, so that a search engine can read it and a person can share it. The tab can go back to an earlier date, and the page always shows the latest one. Both follow the same rules, so a change to a rule in `renderUnl()` of `data/template.html` belongs into `scripts/agenda.py` as well. Each day has an address, such as `/unlocks/#on-2027-01-05`, and the events in the calendar file link to it.
 
 To add an event, write it into the `ev` list of the company in `data/shares.json`. The top of `scripts/shares.py` explains each field. A day that depends on an earnings report gets `"e": 1` and a label such as "About Feb 18, 2027". When the report is out, enter the true day and take the label and the mark away. Until then the event stays on top of the Unlocks list, and its shares count in the float from the estimated day on.
+
+## The earnings calendar
+
+https://top100marketcap.com/earnings/ shows when each company reports next and how its share price moved after its last results (see `scripts/season.py`). Each company page has a part with the same days, and so do the panels of the main page. Every run also writes `data/site/earnings.ics` with the days of the Top 100, and a calendar app can subscribe to it. That file holds no price and no percentage, because the price source does not allow a download of them.
+
+The days come from two files, and the top of `scripts/earnings.py` explains each field.
+
+- People edit `data/earnings.json`. It holds every day that a company has announced and the past days of the companies that do not file with the SEC. Each day has a link to its source. Bot commits never touch this file.
+- The close run writes `data/releases.json`. A US company sends its results to the SEC on the same day, with form 8-K and item 2.02. The run looks for this form around the day on which the results are due. Its time stamp tells if the results came before, during or after the trading hours.
+
+A company that has not announced its next day gets an expected one, and the pages write "About" in front of it. The rule takes the day of a year before and adds 364 days, which gives the same weekday. We tried it on 341 reports of 2026. It found the exact day in 57% of the cases, and 94% came within a week of it. A company that is new on the market has no day of a year before, so the page lists its name without a day.
+
+The move after the results compares the first close that knows them with the close before it, in the currency of the share. When results come after the close of trading, that is the close of the next day.
+
+To correct a day that the job has read, change its row in `data/releases.json`. The job leaves a stored row alone, apart from a row that ends with a 1. Such a row waits for the quarterly or annual report that confirms it.
 
 ## A page for each company
 
@@ -212,7 +233,7 @@ https://top100marketcap.com/method/ writes out the calculation of every company 
 
 ## Files to reuse
 
-https://top100marketcap.com/data/ offers six tables as CSV and as JSON (see `scripts/files.py`): the ranks of every US close, the entries and exits, the printed share counts, sales and profit, the share events, and facts about each company. Every run writes them again under the same addresses. `tables()` describes each table once, and the files, the page, `datapackage.json` and the facts for search engines all follow from there. Keep the names of the files and of the columns, because other people build on them. A new column goes to the end.
+https://top100marketcap.com/data/ offers seven tables as CSV and as JSON (see `scripts/files.py`): the ranks of every US close, the entries and exits, the printed share counts, sales and profit, the results days, the share events, and facts about each company. Every run writes them again under the same addresses. `tables()` describes each table once, and the files, the page, `datapackage.json` and the facts for search engines all follow from there. Keep the names of the files and of the columns, because other people build on them. A new column goes to the end.
 
 The files are under the licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Anyone may copy, change and sell them when they name top100marketcap.com, link to it and say what they changed. The licence holds for these files only. It does not cover the code, the logos or the prices on the pages.
 
@@ -256,6 +277,6 @@ Checks:
 - When a source skips a session, the stored close fills the gap, so a 1-day move never covers two days.
 - A move is measured inside one source, so two providers' price levels never mix.
 - A move above 25% needs a second source to agree within 2%. An exchange rate that moves more than 3% needs one too. A jump that lasts for a second session is used without one. The price of a second listing, such as ICBC in Shanghai, always waits for that second session.
-- `data/site/coverage.json` records how many of the Top 100 are current. A close run fails, and GitHub emails you, when fewer than 95 are or when pages of companies or of days, the files or the method page are missing.
+- `data/site/coverage.json` records how many of the Top 100 are current. A close run fails, and GitHub emails you, when fewer than 95 are or when pages of companies or of days, the earnings page, the files or the method page are missing.
 
 Tests: `python -m pytest tests` (offline, no network). A push to any branch other than `main` runs the tests and then a dry run against the live sources. A failed test stops that run. The dry run publishes nothing, so its annotations list the P/E ratio, the yield and the beta of every name. In a daily run a failed test only warns, because some tests read the stored data, which changes every day. `REFRESH_SKIP=yahoo,yahoo2` rehearses an outage.

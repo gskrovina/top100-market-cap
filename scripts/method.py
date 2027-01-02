@@ -208,6 +208,7 @@ def sections(co, names, at, C, N, B, fixes, tile, snap, size, asked, run, sec):
         ("<b>Exchange rates</b>", "Yahoo Finance, with the European Central Bank in reserve", "Together with the prices"),
         ("<b>Share counts</b>", f'Yahoo Finance, held against the balance sheets and cover pages at the <a href="https://www.sec.gov/search-filings">SEC</a>. An old count gives way to the one that the company announces.', "Once a week, and when a report comes out"),
         ("<b>Sales and profit</b>", "The reports of the companies", f"After each close for {sec} companies that report to the SEC, and once a week for the other {len(co) - sec}"),
+        ("<b>Results days</b>", 'The time stamps of the reports at the SEC, and for other companies their own calendars and press releases. Each announced day on <a href="/earnings/">the earnings calendar</a> has its own link.', "After each close, and once a week"),
         ("<b>Lockups, share issues</b>", 'Filings, exchange notices and announcements. Each event on <a href="/unlocks/">the calendar</a> has its own link.', "December 2026"),
         ("<b>Head office, chief executive, staff</b>", "The sites and the annual reports of the companies", "December 2026"),
         ("<b>Values at the end of each year before 2025</b>", '<a href="https://companiesmarketcap.com/">companiesmarketcap.com</a>. Those of ICBC and TSMC are worked out here.', "December 2026")])
@@ -226,11 +227,12 @@ def sections(co, names, at, C, N, B, fixes, tile, snap, size, asked, run, sec):
         ("Growth", "The last 12 months against the 12 months before them."),
         ("Dividend yield", "All dividends of the last year, special ones included, divided by the price."),
         ("Beta", "The weekly moves of the share over up to two years, compared with those of a fund that follows the S&amp;P 500."),
-        ("Normal day", "The average size of the daily price moves over the last 60 closes.")) + \
+        ("Normal day", "The average size of the daily price moves over the last 60 closes."),
+        ("Move after the results", "The first close of the share that knows the results, against the close before it.")) + \
         p("The job reads the reports at the SEC by itself and checks each one before it goes online. The quarters have to add up, and the profit has to agree with the earnings per share. We tried this on the 1,279 reports that these companies filed between July 2023 and December 2026. It took 1,230 of them and put the other 49 aside for a closer look.")
     times = P.table(("New York time", "What happens"), [
         ("<b>9:45 AM to 4:15 PM</b><small>every 15 minutes on trading days</small>", "New prices and rates come in, and every page is made again."),
-        ("<b>4:31 PM</b><small>every day</small>", "The close run stores the closes, looks for new reports, writes down who entered or left the Top 100, and makes the files. It also writes the note of the day. Its pages are online at about 4:50 PM."),
+        ("<b>4:31 PM</b><small>every day</small>", "The close run stores the closes, looks for new reports and the days on which they came out, writes down who entered or left the Top 100, and makes the files. It also writes the note of the day. Its pages are online at about 4:50 PM."),
         ("<b>In the evening</b><small>five times</small>", "Spare runs fill in closes that came late."),
         ("<b>Saturday</b>", "New reports from outside the United States go in, together with new share counts and results days.")])
     last = ""
@@ -243,10 +245,11 @@ def sections(co, names, at, C, N, B, fixes, tile, snap, size, asked, run, sec):
         ("Share counts from abroad", "Many companies outside the United States report their count twice a year. Yahoo can be some weeks behind them."),
         *([("International Holding Company", "No free source sends the closes of this company in Abu Dhabi. Its value comes from single documents and stands until the next one.")] if "IHC.AE" in names else []),
         ("Float", "The part of the shares that trades freely is an estimate of Yahoo, corrected for lockups. Where that estimate cannot be right, the page says that there is no reliable figure."),
+        ("Results days", "A day with the word About is not announced. It is the day of a year before, moved to the same weekday, and the company can choose another one."),
         ("Lockups and share issues", "An event can be missing here until someone finds its document. A day with the word About depends on an earnings report and can still move."))
     cite = p(f"For a figure of today, name the company and its page: <code>{FOUND.NAME}, {called(co[0])}, {HOME}{at[co[0]['t']]}/, data of {long(snap)}.</code>",
              f'An article that should stay right links to the page of a day, because its prices no longer change. The newest one is <a href="/{snap}/">{HOME.split("/")[2]}/{snap}</a>.' if run and run.get("mode") == "close" else "An article that should stay right links to the page of a day, because its prices no longer change.",
-             'The ranks of every day, the share counts, the sales and the unlocks are also <a href="/data/">files that anyone may reuse</a>.')
+             'The ranks of every day, the share counts, the sales, the results days and the unlocks are also <a href="/data/">files that anyone may reuse</a>.')
     return [("rule", "The rule", "One rule for every company", rule), ("sources", "Sources", "Where each figure comes from", sources)] + \
         ([("prices", "Two prices", "Companies with two prices", prices)] if both else []) + \
         [("members", "The list", "Who is on the list", members), ("past", "Past days", "Rankings of past days", past), ("profit", "Sales and profit", "Sales, profit and the ratios", profit),

@@ -8,6 +8,7 @@ refresh.py calls build() at the end of each run. It writes into data/site:
   2026-03-31/, 2026/     the page of each US close and of each year (scripts/days.py)
   daily/, feed.xml       the daily note and its feed (scripts/daily.py)
   unlocks/               the page of the unlock calendar (scripts/agenda.py)
+  earnings/              the page of the earnings calendar (scripts/season.py)
   method/                the page that shows how each number is made (scripts/method.py)
   data/, llms.txt        the files that anyone may reuse, and the page that describes them (scripts/files.py)
   404.html               sends /NVDA to /nvidia/ and a day without a close to the one before it, and helps out at any other wrong address
@@ -31,6 +32,7 @@ import history as HIST
 import method as METHOD
 import reasons as WHY
 import scan as SCAN
+import season as SEASON
 import shares as SHARES
 from found import HOME
 from parts import called, cap, color, DASH, day, each, esc, fact, fill, fix, growth, join, line_chart, lines, link, long, meta, mil, MINUS, months, \
@@ -42,7 +44,7 @@ SHOWN = 8          # events in a table before the rest folds away
 OLD = 240          # days after which a newer report should be out, as in template.html
 EVENT = {"issue": "Issuance", "unlock": "Unlock", "buyback": "Buyback"}
 NUMBER = {1: "One", 2: "Two", 3: "Three"}
-TAKEN = {"assets", "companies", "compare", "cutline", "insights", "unlocks", "404", "index", "about", "method", "data", "daily"}
+TAKEN = {"assets", "companies", "compare", "cutline", "insights", "unlocks", "404", "index", "about", "method", "data", "daily", "earnings"}
 
 
 def address(name):
@@ -210,7 +212,7 @@ def figures(r, snap):
             fact("Dividend yield", "" if r.get("dy") is None else fix(r["dy"], 2) + "%" if r["dy"] else "No dividend"),
             fact("Last ex-dividend day", long(day(r["xd"])) if r.get("xd") else ""),
             fact("Beta", fix(r["beta"], 2) if r.get("beta") is not None else ""), rng,
-            fact("Next results", long(day(r["nx"])) if r.get("nx") else "")]
+            fact("Next results", ("About " if r.get("nxe") else "") + long(day(r["nx"])) if r.get("nx") else "", "the company has not announced the day" if r.get("nxe") else SEASON.low(SEASON.TIME.get(r.get("nxw"), "")))]
     note = []
     if ps or r.get("pe") is not None:
         note.append(f"{'The P/E ratio and price to sales use' if ps and r.get('pe') is not None else 'Price to sales uses' if ps else 'The P/E ratio uses'} the 12 months to {long(day(r['to']))}.")
@@ -433,13 +435,13 @@ def shell(folder):
     return tpl.replace("{{HEAD}}", head + "\n" + theme + FOUND.counter()).replace("{{MARK}}", mark), mark
 
 
-def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, why=None, closes=None, run=None, daily=None):
+def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, why=None, closes=None, run=None, daily=None, told=None):
     """Write everything into `site`. Returns (number of company pages, lines for the run report).
 
     `shown` is the part of shares.json that the page gets (shares.page), `log` is data/log.json, and `clock`
     is the time of a run while the market is open, such as "2:15 PM ET". `why` is what reasons.work gives back.
     `closes` is (days with a US close, a function from a day to [(ticker, value), ...]) for the pages of days and years.
-    `run` is what coverage.json says about this run, and `daily` what notes.work() gives back."""
+    `run` is what coverage.json says about this run, `daily` what notes.work() gives back, and `told` what earnings.work() does."""
     co = sorted((r for r in rows if r["k"] == "co"), key=lambda r: -r["m"])
     at, (tpl, mark), notes, jobs, made = addresses(co), shell(folder), [], [], []
     pic = {t: ("logo.svg" if l.startswith("<") else "logo." + re.match(r"data:image/(\w+)", l)[1]) for t, l in logos.items()}
@@ -448,6 +450,7 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
     pen = CARDS.Pen(os.path.join(folder, "fonts"))
     mark = mark.replace('class="t"', 'fill="#fff"').replace('class="p"', f'fill="{CARDS.MARK}"').replace('class="n"', 'fill="#04140c"')
     sessions, ranks, N = [], {}, COUNTS.load(os.path.join(folder, "counts.json"))
+    told, over = told or {}, snap - dt.timedelta(days=1) if clock else snap   # the results days, and the last day that is over
     if closes:
         sessions = [d for d in closes[0] if DAYS.FIRST <= d <= snap and len(closes[1](d)) >= SIZE]
         for d in sessions:
@@ -471,7 +474,7 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
             when = f"read at {clock} on {long(snap)}" if clock else f"at the close of {long(day(r['pd']))}"
             rank = f", number {i + 1} in the world" if i < SIZE else ""
             title = f"{r['n']}{'' if '(' in r['n'] else f' ({t})'} market cap: {words(r['m'])}{rank}"
-            desc = f"{r['n']} is worth {words(r['m'])}{',' if clock else ''} {when}.{AGENDA.soon(shown.get(t), snap)} See the value day by day, why it changed, sales and profit, share count, unlocks, and the source of each figure."
+            desc = f"{r['n']} is worth {words(r['m'])}{',' if clock else ''} {when}.{SEASON.soon(told.get(t, ((), ()))[1], over)}{AGENDA.soon(shown.get(t), snap)} See the value day by day, why it changed, sales and profit, share count, unlocks, and the source of each figure."
             cur, abroad = past.cur_of(t), any(past.cur_of(s) not in ("USD", *past.pegs) for s in [t] + [x[0] for x in r.get("ls") or []])
             now = price(r["p"]) if cur == "USD" or not r.get("rnow") else f"{number(r['rnow'])} {cur}"
             moves = f"<div><dt>Share price</dt><dd>{now}</dd></div>" + "".join(f"<div><dt>{w}</dt><dd" + (f' class="{color(v)}">{pct(v)}' if v is not None else f' title="{esc(gone or "No earlier price")}">{DASH}') + "</dd></div>" for w, v, gone in
@@ -479,7 +482,7 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
             logo = f'<span class="tile"><img src="/{at[t]}/{pic[t]}" alt="" width="46" height="46"></span>' if t in pic else ""
             hero = (f'<div class="hero"><div class="wrap"><div><div class="who"><span class="plate"><span class="vh">Rank </span>{i + 1}</span>{logo}<div><h1>{esc(r["n"])}</h1><p>{esc(t)}{" on " + esc(r["ex"]) if r.get("ex") else ""}</p></div></div>'
                     f'<p class="worth"><b>{words(r["m"])}</b><span>market cap {when}</span></p><dl class="moves">{moves}</dl><p class="say">{say(r, i, co)}</p></div>{tower(r, i, co, tile, at)}</div></div>')
-            left = day_chart(r, days, past.start, past.F["values"].get(t, ())) + reasons(r, (why or {}).get(t), past, C.get(t), snap) + year_chart(r, snap, abroad) + books(r, B.get(t), snap) + shares(r, shown.get(t), snap)
+            left = day_chart(r, days, past.start, past.F["values"].get(t, ())) + reasons(r, (why or {}).get(t), past, C.get(t), snap) + year_chart(r, snap, abroad) + books(r, B.get(t), snap) + SEASON.own(r, *told.get(t, ((), ())), over) + shares(r, shown.get(t), snap)
             right = figures(r, snap) + worked(r, C.get(t), past, N.get(t), at[t]) + place(r, i, co, past.H, log, past.start, ranks.get(t, []), sessions) + profile(r) + peers(r, co, tile, at)
             body = f'{hero}\n<div class="wrap sheet"><div class="col">{left}</div>\n<div class="col">{right}<section style="--o:10"><a class="go" href="/#d-{address(t.replace(".", "-"))}">Open in the ranking</a></section></div></div>'
             page = fill(tpl, TITLE=esc(title), DESC=esc(desc), META=meta(title, desc, url, "@@CARD@@") + "\n" + known(r, url, snap, pic.get(t)), STYLE="", MAIN=body, FOOT=foot)
@@ -514,7 +517,14 @@ def build(folder, site, rows, past, C, B, shown, log, logos, snap, clock=None, w
     except Exception as e:
         notes.append(f"unlock page: none, {type(e).__name__}: {e}")
     try:
-        there, said = FILES.build(site, tpl, foot, FILES.tables(co, at, sessions, closes[1] if closes else None, SIZE, log, C, B, N), snap, METHOD.look(folder), len(co),
+        there, more, said = SEASON.build(site, tpl, foot, tile, at, rows, told, snap, [open(os.path.join(folder, f), encoding="utf-8").read() for f in ("days.html", "unlocks.html", "earnings.html")], mark, pen, clock, logos)
+        dated += [(there, snap)] if there else []
+        apart += more
+        notes += said
+    except Exception as e:
+        notes.append(f"earnings page: none, {type(e).__name__}: {e}")
+    try:
+        there, said = FILES.build(site, tpl, foot, FILES.tables(co, at, sessions, closes[1] if closes else None, SIZE, log, C, B, N, told, over), snap, METHOD.look(folder), len(co),
                                   [u[len(HOME):-1] for u, _ in dated if re.fullmatch(r"\d{4}/", u[len(HOME):])][::-1])
         dated.append((there, snap))
         notes.append(said)

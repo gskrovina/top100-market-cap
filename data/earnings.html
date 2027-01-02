@@ -1,0 +1,106 @@
+<style>
+/* The page of the earnings calendar (scripts/season.py). The rest of the style comes from template.html, company.html, days.html and unlocks.html. */
+.how{margin:0;font-size:14.5px;line-height:1.5;color:var(--race-mut)}
+
+/* One bar for each week. The chosen one opens its five days below. */
+.weeks{margin-top:16px}
+.bars16{--tall:106px;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:0 8px;padding:0 10px}
+.bars16 label{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:176px;border-radius:6px 6px 0 0;cursor:pointer}
+.bars16 b{margin-bottom:5px;font:600 14px/1 var(--num);color:var(--race-mut)}
+.bars16 i{flex:none;width:min(100%,44px);height:calc(var(--h)*var(--tall));min-height:2px;border-radius:4px 4px 0 0;background:#6d7f8e;transition:background .15s}
+.bars16 .old i{background:#33413a}
+.bars16 span{flex:none;width:100%;height:44px;padding-top:9px;border-top:1px solid var(--race-mut);text-align:center;font:500 13.5px/1.15 var(--num);color:var(--race-mut)}
+.bars16 small{display:block;min-height:1.2em;font:400 12px/1.3 var(--num);color:inherit}
+.bars16 label:hover i{background:#fff}
+#w0:checked~.p0,#w1:checked~.p1,#w2:checked~.p2,#w3:checked~.p3,#w4:checked~.p4,#w5:checked~.p5,#w6:checked~.p6,#w7:checked~.p7,#w8:checked~.p8,#w9:checked~.p9,#w10:checked~.p10,#w11:checked~.p11,#w12:checked~.p12,#w13:checked~.p13,#w14:checked~.p14,#w15:checked~.p15{display:block}
+#w0:checked~.bars16 [for="w0"] i,#w1:checked~.bars16 [for="w1"] i,#w2:checked~.bars16 [for="w2"] i,#w3:checked~.bars16 [for="w3"] i,#w4:checked~.bars16 [for="w4"] i,#w5:checked~.bars16 [for="w5"] i,#w6:checked~.bars16 [for="w6"] i,#w7:checked~.bars16 [for="w7"] i,#w8:checked~.bars16 [for="w8"] i,#w9:checked~.bars16 [for="w9"] i,#w10:checked~.bars16 [for="w10"] i,#w11:checked~.bars16 [for="w11"] i,#w12:checked~.bars16 [for="w12"] i,#w13:checked~.bars16 [for="w13"] i,#w14:checked~.bars16 [for="w14"] i,#w15:checked~.bars16 [for="w15"] i{background:var(--mark)}
+#w0:checked~.bars16 [for="w0"] b,#w0:checked~.bars16 [for="w0"] span,#w1:checked~.bars16 [for="w1"] b,#w1:checked~.bars16 [for="w1"] span,#w2:checked~.bars16 [for="w2"] b,#w2:checked~.bars16 [for="w2"] span,#w3:checked~.bars16 [for="w3"] b,#w3:checked~.bars16 [for="w3"] span,#w4:checked~.bars16 [for="w4"] b,#w4:checked~.bars16 [for="w4"] span,#w5:checked~.bars16 [for="w5"] b,#w5:checked~.bars16 [for="w5"] span,#w6:checked~.bars16 [for="w6"] b,#w6:checked~.bars16 [for="w6"] span,#w7:checked~.bars16 [for="w7"] b,#w7:checked~.bars16 [for="w7"] span,#w8:checked~.bars16 [for="w8"] b,#w8:checked~.bars16 [for="w8"] span,#w9:checked~.bars16 [for="w9"] b,#w9:checked~.bars16 [for="w9"] span,#w10:checked~.bars16 [for="w10"] b,#w10:checked~.bars16 [for="w10"] span,#w11:checked~.bars16 [for="w11"] b,#w11:checked~.bars16 [for="w11"] span,#w12:checked~.bars16 [for="w12"] b,#w12:checked~.bars16 [for="w12"] span,#w13:checked~.bars16 [for="w13"] b,#w13:checked~.bars16 [for="w13"] span,#w14:checked~.bars16 [for="w14"] b,#w14:checked~.bars16 [for="w14"] span,#w15:checked~.bars16 [for="w15"] b,#w15:checked~.bars16 [for="w15"] span{color:#fff}
+#w0:focus-visible~.bars16 [for="w0"],#w1:focus-visible~.bars16 [for="w1"],#w2:focus-visible~.bars16 [for="w2"],#w3:focus-visible~.bars16 [for="w3"],#w4:focus-visible~.bars16 [for="w4"],#w5:focus-visible~.bars16 [for="w5"],#w6:focus-visible~.bars16 [for="w6"],#w7:focus-visible~.bars16 [for="w7"],#w8:focus-visible~.bars16 [for="w8"],#w9:focus-visible~.bars16 [for="w9"],#w10:focus-visible~.bars16 [for="w10"],#w11:focus-visible~.bars16 [for="w11"],#w12:focus-visible~.bars16 [for="w12"],#w13:focus-visible~.bars16 [for="w13"],#w14:focus-visible~.bars16 [for="w14"],#w15:focus-visible~.bars16 [for="w15"]{outline:2px solid var(--mark);outline-offset:2px}
+.wk{position:relative;display:none;margin-top:4px;border-radius:8px;background:#00301f;box-shadow:0 0 0 1px #0b6b48,0 0 46px -4px rgba(0,214,138,.42)}
+.wk::before{content:"";position:absolute;top:-9px;left:calc(10px + var(--x)*(100% - 20px));margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom-color:#0b6b48}
+.wk h2{justify-content:flex-start;gap:4px 18px;margin:0;padding:15px 18px 14px;font-size:20px;color:#fff}
+.wk h2 small{font:400 14px/1.4 var(--body);color:#a9c4b6}
+.wk ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0;padding:0;list-style:none;border-top:1px solid #004a31}
+.wk li{min-width:0;padding:13px 12px 16px;border-left:1px solid #004a31}
+.wk li:first-child{border-left:0}
+.wk h3{margin:0 0 9px;padding-inline:6px;font:600 15px/1.3 var(--body);color:#fff}
+.wk h3 span{color:#a9c4b6;font-weight:400}
+.wk h3:not(:first-child){margin-top:16px}
+.wk h3.today span{padding:2px 7px;background:var(--mark);color:var(--on-mark);font-weight:600;border-radius:4px}
+.wk h4{margin:11px 0 3px;padding-inline:6px;font:400 12.5px/1.3 var(--body);color:#a9c4b6}
+.wk .no{margin:0;padding-inline:6px;font-size:13px;color:#7f9c8d}
+.wk a{display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:6px;color:#fff;text-decoration:none;font-size:14px;line-height:1.2}
+.wk a:hover{background:#075238}
+.wk a b{min-width:0;font-weight:600;overflow-wrap:break-word}
+.wk a small{display:block;font-weight:400;font-size:12px;color:#a9c4b6}
+.wk a em{margin-left:auto;font:600 13px/1 var(--num);font-style:normal}
+.wk .ab b{font-weight:400;color:#cfe0d7}
+.ab .av{background:none;color:#fff;outline:1.5px dashed #8fb3a1;outline-offset:-1.5px}
+.ab .av img{width:68%;height:68%;padding:2px;border-radius:5px;background:#fff;box-sizing:content-box}
+.season .keys{margin-top:14px;font-size:13.5px;line-height:1.45;color:var(--race-mut)}
+.keys i.ab{width:14px;height:14px;margin-bottom:-2px;background:none;outline:1.5px dashed #8fb3a1;outline-offset:-1.5px;border-radius:4px}
+
+/* The last moves of a company, each one above or below the line. */
+.tk{position:relative;display:inline-flex;gap:4px;height:28px;vertical-align:top}
+.tk::before{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:1px;background:var(--line)}
+.tk i{position:relative;width:9px}
+.tk i::after{content:"";position:absolute;left:0;right:0;height:var(--h);border-radius:2px}
+.tk .pos::after{bottom:50%;background:var(--hm-up)}
+.tk .neg::after{top:50%;background:var(--hm-down)}
+.days td{padding-block:7px 6px}
+.days td:first-child{min-width:124px;font-weight:400}
+.days td:nth-child(4){font-weight:400}
+.days td:nth-child(6){font-weight:600}
+.days td:nth-child(6) small{margin-top:0;line-height:1.3}
+.days .mo td{text-align:right}
+.open{margin:18px 0 0!important;font-size:15px!important}
+.open b{font-weight:600}
+
+/* The moves after the latest results, sorted. */
+.tide{margin-top:22px}
+.tide .pl{display:flex;height:300px}
+.tide .gl.z{background:var(--muted)}
+.tide a{position:relative;flex:1 1 0;min-width:0}
+.tide a i{position:absolute;left:12%;right:12%;min-height:1px;border-radius:2px}
+.tide .pos{background:var(--hm-up)}.tide .neg{background:var(--hm-down)}
+.tide a:hover i,.tide a:focus-visible i{background:var(--ink)}
+.end{position:absolute;font:400 13px/1.2 var(--num);color:var(--muted);white-space:nowrap;pointer-events:none}
+.end b{font-weight:600;color:var(--ink)}
+.end.lo{left:1.6%;transform:translateY(-100%)}
+.end.hi{right:0;transform:translateY(calc(-100% - 5px))}
+.annals .tide+.pair{margin-top:26px}
+.annals .pair h3{margin:0 0 4px;font:600 15px/1.3 var(--body)}
+.annals #ro-g{color:var(--muted)}
+.jumps td:first-child>a{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
+.jumps td:first-child>a:hover b{text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:3px}
+.jumps td:first-child small{max-width:78ch;margin-top:5px;font-size:14px;line-height:1.45;color:var(--ink)}
+.jumps td:last-child{font-weight:600}
+.jumps td:last-child.up{color:var(--up)}.jumps td:last-child.down{color:var(--down)}
+
+@media (max-width:900px){.wk ol{grid-template-columns:minmax(0,1fr)}.wk li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;padding:12px 10px 14px;border-left:0;border-top:1px solid #004a31}.wk li:first-child{border-top:0}.wk li>h3,.wk li>h4{grid-column:1/-1}.wk .nil{display:none}}
+@media (max-width:640px){.bars16{gap:0 3px;padding:0}.bars16{--tall:74px}.bars16 label{height:140px}.bars16 b{font-size:12px}.bars16 span{font-size:12px}.bars16 small{font-size:10.5px}.wk{margin-inline:-6px}.wk::before{left:calc(var(--x)*100%)}.wk h2{padding:13px 16px 12px;font-size:18px}
+  .wk a{font-size:13.5px}.tide .pl{height:220px}.tide a i{left:5%;right:5%}.days td:first-child{width:78px;min-width:78px}.jumps td:first-child small{font-size:13.5px}}
+</style>
+<script>
+(function(){
+  // The words above the sorted moves follow the pointer and the keyboard.
+  const words = document.getElementById("ro-g");
+  if (words) document.querySelectorAll(".tide a").forEach(a => {
+    const on = () => { words.textContent = a.dataset.r; }, off = () => { words.textContent = words.dataset.d; };
+    a.addEventListener("pointerenter", on); a.addEventListener("pointerleave", off); a.addEventListener("focus", on); a.addEventListener("blur", off);
+  });
+  // The day in New York stands out on the board.
+  const day = new Intl.DateTimeFormat("en-CA", {timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
+  const head = document.querySelector(`.wk h3[data-d="${day}"]`);
+  if (head){ head.classList.add("today"); head.firstElementChild.textContent = "Today"; }
+  // A link to a day opens the list that holds it. A day without results leads to the next one that has some.
+  function show(){
+    const d = (location.hash.match(/^#on-(\d{4}-\d\d-\d\d)$/) || [])[1];
+    if (!d) return;
+    const row = document.getElementById("on-" + d) || [...document.querySelectorAll('tr[id^="on-"]')].find(r => r.id.slice(3) > d), box = row && row.closest("details");
+    if (box && !box.open) box.open = true;
+    if (row && (box || row.id !== "on-" + d)) row.scrollIntoView();
+  }
+  addEventListener("hashchange", show); show();
+})();
+</script>

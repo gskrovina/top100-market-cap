@@ -7,6 +7,8 @@ name: Daily refresh
 # - intraday: every 15 minutes in US market hours, started by the clock workflow with
 #   inputs.mode = intraday. Builds from live prices and deploys Pages only. It commits
 #   nothing, so the saved closes and the Claude artifact copy stay on the last close.
+# A merge into main starts a close run at once, so the change is on the site a few minutes later.
+# In market hours that run stops early, because the next intraday run brings the change along.
 
 on:
   schedule:
@@ -18,10 +20,12 @@ on:
     - cron: "10 0 * * *"
     - cron: "0 2 * * *"
     - cron: "0 4 * * *"
-  # A push to any other branch runs a dry run: build and report from live sources,
-  # no commit, no publish. This checks a change before it reaches main.
+  # A push to main is a merge, and its run publishes. A push to any other branch runs a dry
+  # run: build and report from live sources, no commit, no publish. This checks a change
+  # before it reaches main. The data commits of the runs start nothing, because GitHub starts
+  # no workflow for a push that a run makes with its own token.
   push:
-    branches-ignore: [main]
+    branches: ["**"]
   workflow_dispatch:
     inputs:
       mode:
@@ -47,6 +51,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      MERGED: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      PUBLISH: ${{ (github.event_name != 'push' || github.ref == 'refs/heads/main') && !inputs.dry_run }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,21 +69,14 @@ jobs:
           # The pictures of shared links. A run without the package still makes every page.
           pip install -q --only-binary :all: --require-hashes -r scripts/cards.txt || echo "::warning::no package for the pictures of shared links"
       - name: Offline tests
-        # The tests check the code on a push to a branch, before it reaches main. Some of them read
+        # The tests check the code on every push, and a failed one stops the run. Some of them read
         # the stored data, which changes every day, so in a daily run a failed test only warns.
         continue-on-error: ${{ github.event_name != 'push' }}
         run: python -m pytest -q tests
       - name: Market hours check
         id: hours
-        if: ${{ inputs.mode == 'intraday' }}
-        # A late-starting intraday run after the close must not replace the close page.
-        run: |
-          python - >> "$GITHUB_OUTPUT" <<'PY'
-          import datetime as dt, zoneinfo
-          t = dt.datetime.now(zoneinfo.ZoneInfo("America/New_York"))
-          open_ = t.weekday() < 5 and (9, 30) <= (t.hour, t.minute) < (16, 20)
-          print("skip=" + ("false" if open_ else "true"))
-          PY
+        if: ${{ inputs.mode == 'intraday' || env.MERGED == 'true' }}
+        run: python scripts/clock.py --skip >> "$GITHUB_OUTPUT"
       - name: Rebuild page and widget feed
         if: ${{ steps.hours.outputs.skip != 'true' }}
         env:
@@ -97,24 +97,24 @@ jobs:
           fi
       - name: Save updated data and feed
         id: save
-        if: ${{ github.event_name != 'push' && !inputs.dry_run && steps.gate.outputs.ok == 'true' && inputs.mode != 'intraday' }}
+        if: ${{ env.PUBLISH == 'true' && steps.gate.outputs.ok == 'true' && inputs.mode != 'intraday' }}
         run: |
           echo "before=$(git show HEAD:data/site/coverage.json | python -c 'import json, sys; print(json.load(sys.stdin)["close"])')" >> "$GITHUB_OUTPUT"
           git config user.name "top100-bot"
           git config user.email "top100-bot@users.noreply.github.com"
-          git add data/data.json data/history.json data/shares.json data/counts.json data/log.json data/filings.json data/scan.json data/site
+          git add data/data.json data/history.json data/shares.json data/counts.json data/log.json data/filings.json data/releases.json data/scan.json data/site
           git diff --cached --quiet && exit 0
           git commit -q -m "Data for close $(python -c 'import json;print(json.load(open("data/site/coverage.json"))["close"])')"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q && exit 0; sleep 10; done
           exit 1
       - uses: actions/configure-pages@v5
-        if: ${{ github.event_name != 'push' && !inputs.dry_run && steps.gate.outputs.ok == 'true' }}
+        if: ${{ env.PUBLISH == 'true' && steps.gate.outputs.ok == 'true' }}
       - uses: actions/upload-pages-artifact@v3
-        if: ${{ github.event_name != 'push' && !inputs.dry_run && steps.gate.outputs.ok == 'true' }}
+        if: ${{ env.PUBLISH == 'true' && steps.gate.outputs.ok == 'true' }}
         with:
           path: data/site
       - id: deploy
-        if: ${{ github.event_name != 'push' && !inputs.dry_run && steps.gate.outputs.ok == 'true' }}
+        if: ${{ env.PUBLISH == 'true' && steps.gate.outputs.ok == 'true' }}
         continue-on-error: true
         uses: actions/deploy-pages@v4
       # About one run in ten fails here with "No artifacts named github-pages were found", because
@@ -135,9 +135,9 @@ jobs:
         run: python scripts/found.py data/site "$BEFORE"
       - name: Coverage check
         # Fails the run (and GitHub emails the repo owner) when too few names are current, or when company pages, the pages of days,
-        # the daily note, the files or the method page are missing.
+        # the daily note, the earnings page, the files or the method page are missing.
         # Close runs only, so a bad morning does not send 26 emails.
-        if: ${{ inputs.mode != 'intraday' }}
+        if: ${{ inputs.mode != 'intraday' && steps.hours.outputs.skip != 'true' }}
         run: |
           python - <<'PY'
           import json, sys
@@ -146,7 +146,7 @@ jobs:
           if c["stale"]: print("older close:", ", ".join(c["stale"]))
           print(f"{c['pages']} of {c['followed']} company pages")
           report = open("data/site/report.txt").read().splitlines()
-          made = [next((x for x in report if x.startswith(k + ": ")), k + ": none") for k in ("pages of days", "daily note", "data files", "method page")]
+          made = [next((x for x in report if x.startswith(k + ": ")), k + ": none") for k in ("pages of days", "daily note", "earnings page", "data files", "method page")]
           print(*made, sep="\n")
           sys.exit(0 if c["pct"] >= c["target"] and c["pages"] == c["followed"] and not any(x.split(": ")[1].startswith("none") for x in made) else 1)
           PY
